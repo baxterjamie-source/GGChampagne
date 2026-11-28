@@ -35,6 +35,16 @@ const LESSON_ART = {
     m_bag: 'lessons/marche/marchande_bag.jfif',
     m_clock: 'lessons/marche/marchande_clock.jfif',
   },
+  aeroport: {
+    bg: 'lessons/aeroport/aeroport_merged_fixed.jpg',
+    sj_arriving: 'lessons/aeroport/sj_arriving.jfif',
+    sj_passports: 'lessons/aeroport/sj_passports.jfif',
+    sj_trolley: 'lessons/aeroport/sj_trolley.jfif',
+    sj_arrived: 'lessons/aeroport/sj_arrived.jfif',
+    a_hello: 'lessons/aeroport/agent.jfif',
+    a_stamp: 'lessons/aeroport/agent_stamp.jfif',
+    a_point: 'lessons/aeroport/agent_point.jfif',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -471,6 +481,129 @@ ${extras([
   ['chaussures', [['r', 310, 570, 90, 45]]],
   ['tablier', [['r', 487, 315, 98, 185]]],
   ['chaussures', [['r', 490, 570, 90, 42]]],
+])}
+</svg>`;
+  },
+
+  /* Lesson 4: the arrivals hall, one room seen from the luggage carousel towards passport control (the user's merged
+     background, 28 Nov, belts redrawn so the queue zig-zags properly). 1280x800, exactly 16:10 (x0.78125). In the
+     viewBox: the windows and the plane x 0-330, the carousel bottom left (to x 330, y 395-555) with the two suitcases,
+     the trolleys x 268-390 (y 350-428), the olive tree x 370-457, the painting x 463-559 (y 258-338), the arrivals board
+     x 466-797 (y 60-195, written on here), the queue posts x 441-813 (y 355-488), the three booths x 584-955.
+     S & J stand right of centre facing the officer, who stands behind her desk on the right: the luggage side of the
+     room (carousel, suitcases, trolleys, plane) stays clear on the left. */
+  aeroport() {
+    const ART = LESSON_ART.aeroport, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152, the same framing in all four poses: content x 143-790 (89-823 with the trolley), feet at y 1087).
+    // Their right edge (J's suitcase) at x 780, feet at y 615.
+    const sj = { s: 0.4 }; sj.x = 780 - 790 * sj.s; sj.y = 615 - 1087 * sj.s;
+    const sjImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${sj.x.toFixed(1)}" y="${sj.y.toFixed(1)}" width="${(864 * sj.s).toFixed(1)}" height="${(1152 * sj.s).toFixed(1)}"/>`;
+    // the officer and her desk in one cut-out (832x1248: content x 115-635, feet at y 1191; all three poses face left,
+    // none mirrored). A little further back than S & J, so a touch smaller; her right edge at x 985, feet at y 592.
+    const a = { s: 0.37 }; a.x = 985 - 635 * a.s; a.y = 592 - 1191 * a.s;
+    const aImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${a.x.toFixed(1)}" y="${a.y.toFixed(1)}" width="${(832 * a.s).toFixed(1)}" height="${(1248 * a.s).toFixed(1)}"/>`;
+    // tap shapes given in a picture's own pixels (S & J's or the officer's), for extras([...])
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rA = rIn(a), eA = eIn(a);
+    // the arrivals board: two blank screens seen slightly from below and to the left, so their tops slope up to the
+    // right. Each is written on in its own flat frame, sheared to follow the screen.
+    const ROWS = [['07:40', '1182', 'Atterri', '#8BE28B'], ['07:55', '214', 'Atterri', '#8BE28B'], ['08:10', '637', "À l'heure", '#F5F0E0'],
+      ['08:25', '905', "À l'heure", '#F5F0E0'], ['08:40', '318', "À l'heure", '#F5F0E0'], ['08:55', '772', 'Retardé', '#FF8A7A'],
+      ['09:10', '1046', 'Prévu', '#FFC94A'], ['09:30', '459', 'Prévu', '#FFC94A'], ['09:45', '286', 'Prévu', '#FFC94A'], ['10:05', '811', 'Prévu', '#FFC94A']];
+    const row = ([t, v, st, c], y) => `<text y="${y}" font-size="8.5"><tspan x="8">${t}</tspan><tspan x="50">${v}</tspan><tspan x="84" fill="${c}">${st}</tspan></text>`;
+    const head = y => `<text y="${y}" font-size="6" fill="#B89A5A" letter-spacing=".6"><tspan x="8">HEURE</tspan><tspan x="50">VOL</tspan><tspan x="84">STATUT</tspan></text>`;
+    const board = `<g font-family="'Courier New', monospace" font-weight="700" fill="#FFC94A">
+      <g transform="matrix(1 -0.085 0 1 471 100)">
+        <text x="70" y="17" font-size="12.5" text-anchor="middle" fill="#FFE08A" letter-spacing="2">ARRIVÉES</text>
+        <line x1="8" y1="23" x2="132" y2="23" stroke="#FFC94A" stroke-opacity=".5" stroke-width=".8"/>
+        ${head(33)}${ROWS.slice(0, 4).map((r, i) => row(r, 46 + i * 13)).join('')}
+      </g>
+      <g transform="matrix(1 -0.1 0 1 621 84)">
+        ${head(15)}${ROWS.slice(4).map((r, i) => row(r, 28 + i * 13)).join('')}
+      </g>
+    </g>`;
+    const hit = 'fill="#000" fill-opacity="0"';
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An airport arrivals hall: the luggage carousel and passport control" data-pose='{"sj":"arriving","agente":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
+${board}
+
+<g class="layer-agente"><g class="waiter">
+  ${aImg('a_hello', 'hello', true)}${aImg('a_stamp', 'stamp')}${aImg('a_point', 'point')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_arriving', 'arriving', true)}${sjImg('sj_passports', 'passports')}${sjImg('sj_trolley', 'trolley')}${sjImg('sj_arrived', 'arrived')}
+</g>
+
+${extras([
+  ['fenetre', [['r', 0, 0, 335, 400]]],
+  ['ciel', [['r', 0, 20, 330, 205]]],
+  ['passerelle', [['r', 225, 282, 88, 80]]],
+  ['plafond', [['r', 330, 0, 670, 100]]],
+  ['poutres', [['r', 350, 22, 650, 62]]],
+  ['mur', [['r', 330, 100, 670, 330]]],
+  ['sol', [['r', 0, 430, 1000, 195]]],
+  ['guichet', [['r', 584, 248, 372, 178]]],
+  ['tableau', [['r', 463, 258, 97, 80]]],
+  ['olivier', [['r', 370, 262, 88, 145]]],
+])}
+
+<g class="obj" data-id="avion">
+  <ellipse class="hl" cx="130" cy="300" rx="140" ry="75"/><rect x="0" y="232" width="262" height="136" ${hit}/>
+</g>
+<g class="obj" data-id="tapis">
+  <ellipse class="hl" cx="150" cy="470" rx="190" ry="90"/><rect x="0" y="330" width="68" height="100" ${hit}/>
+  <path d="M0 400 L230 398 L300 410 L330 440 L330 500 L300 530 L200 548 L0 556 Z" ${hit}/>
+</g>
+<g class="obj" data-id="valise">
+  <ellipse class="hl" cx="220" cy="400" rx="70" ry="55"/><rect x="164" y="383" width="66" height="44" ${hit}/><rect x="228" y="354" width="48" height="88" ${hit}/>
+</g>
+<g class="obj" data-id="chariot">
+  <ellipse class="hl" cx="329" cy="390" rx="75" ry="50"/><rect x="268" y="350" width="122" height="78" ${hit}/>
+</g>
+<g class="obj" data-id="panneau">
+  <ellipse class="hl" cx="106" cy="131" rx="65" ry="42"/><ellipse class="hl" cx="412" cy="179" rx="55" ry="32"/>
+  <rect x="55" y="100" width="102" height="62" ${hit}/><rect x="370" y="158" width="84" height="43" ${hit}/>
+</g>
+<g class="obj" data-id="arrivees">
+  <ellipse class="hl" cx="632" cy="128" rx="190" ry="85"/><path d="M466 100 L797 60 L797 168 L466 198 Z" ${hit}/>
+</g>
+<g class="obj" data-id="file">
+  <ellipse class="hl" cx="480" cy="415" rx="55" ry="70"/><rect x="438" y="352" width="85" height="125" ${hit}/>
+</g>
+<g class="obj" data-id="agente">
+  <ellipse class="hl" cx="890" cy="395" rx="105" ry="210"/><rect x="790" y="185" width="197" height="408" ${hit}/>
+</g>
+<g class="obj" data-id="tampon">
+  ${(([, cx, cy]) => `<circle class="hl" cx="${cx}" cy="${cy}" r="30"/><circle cx="${cx}" cy="${cy}" r="16" ${hit}/>`)(eA(242, 579, 0, 0))}
+</g>
+<g class="obj" data-id="passeport">
+  ${(([, cx, cy]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="55" ry="40"/><ellipse cx="${cx}" cy="${cy}" rx="42" ry="26" ${hit}/>`)(eS(397, 485, 0, 0))}
+</g>
+
+${extras([
+  ['cheveux', [eS(300, 253, 138, 200)]],
+  ['cheveux', [eS(502, 138, 69, 35)]],
+  ['lunettes', [rS(415, 203, 530, 235)]],
+  ['trench', [rS(161, 346, 415, 760)]],
+  ['robe', [rS(173, 668, 415, 910)]],
+  ['echarpe', [eS(300, 403, 46, 69)]],
+  ['sac', [rS(150, 588, 253, 703)]],
+  ['bottines', [rS(196, 956, 380, 1060)]],
+  ['pull', [rS(415, 323, 691, 634)]],
+  ['pantalon', [rS(438, 634, 611, 979)]],
+  ['chaussures', [rS(403, 979, 611, 1065)]],
+  ['montre', [eS(668, 611, 23, 23)]],
+  ['roulettes', [rS(611, 657, 795, 1083)], 'sj:arriving'],
+  ['cheveux', [eA(449, 175, 87, 75)]],
+  ['uniforme', [rA(300, 275, 637, 587)]],
+  ['bureau', [rA(112, 587, 537, 1186)]],
 ])}
 </svg>`;
   },

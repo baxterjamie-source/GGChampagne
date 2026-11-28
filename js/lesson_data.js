@@ -311,6 +311,107 @@ const LESSONS = [
       { fr: 'Mon anniversaire est en août.', en: 'My birthday is in August.', hint: 'mohn nah-nee-vair-SAIR ay ahn OOT' },
     ],
   },
+
+  /* Lesson 4 « À l'aéroport » (v1.13). Week 4, so it opens with the "How we're getting there" reveal and can't give
+     away that we fly before then. Nothing names the airport, the airline or the city. Lesson 3 isn't written yet. */
+  {
+    week: 4, unlock: '2027-01-22T08:00:00', scene: 'aeroport', music: 'accordion',
+    titleFr: "À l'aéroport", titleEn: 'Passport control, luggage and the way out',
+    dialogueView: { x: 328, y: 195, w: 672, h: 420 },
+
+    // the arrivals hall: the luggage carousel on the left, passport control on the right
+    objects: [
+      { id: 'agente', fr: "l'agente", g: 'f', en: 'the (passport) officer', hint: 'lah-ZHAHNT', tip: 'A man would be « l\'agent ». In full: « l\'agente de la police aux frontières », the border police.', link: { fr: 'Bonjour, madame !', en: 'Good morning, madam!' } },
+      { id: 'passeport', fr: 'le passeport', en: 'the passport', hint: 'luh pass-POR', tip: 'The final t is silent. Passport control is « le contrôle des passeports ».', link: { fr: 'Voici nos passeports.', en: 'Here are our passports.' } },
+      { id: 'tampon', fr: 'le tampon', en: 'the stamp', hint: 'luh tahn-POHN', tip: 'To stamp is « tamponner ». A postage stamp is a different word: « un timbre ».', link: { fr: 'Bon séjour en France !', en: 'Enjoy your stay in France!' } },
+      { id: 'file', fr: "la file d'attente", en: 'the queue', hint: 'lah FEEL dah-TAHNT', tip: 'Literally "the line of waiting". To queue is « faire la queue ».', link: { fr: "C'est la file pour les passeports ?", en: 'Is this the queue for passports?' } },
+      { id: 'panneau', fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Airport signs often have only a picture: a suitcase for the luggage, a little officer for passport control.', link: { fr: 'Les bagages, c\'est par là !', en: 'The luggage is that way!' } },
+      { id: 'arrivees', fr: 'le tableau des arrivées', en: 'the arrivals board', hint: 'luh tah-BLOH dayz ah-ree-VAY', tip: 'It reads « Atterri » (landed), « À l\'heure » (on time), « Retardé » (delayed), « Prévu » (expected). « Un tableau » is also a painting, like the vines on the wall.', link: { fr: 'Notre vol est à l\'heure !', en: 'Our flight is on time!' } },
+      { id: 'avion', fr: "l'avion", g: 'm', en: 'the plane', hint: 'lah-VYOHN', tip: 'The flight is « le vol ». To land is « atterrir »: « terre » is the ground.', link: { fr: 'Le vol était très agréable.', en: 'The flight was very pleasant.' } },
+      { id: 'tapis', fr: 'le tapis à bagages', en: 'the luggage carousel', hint: 'luh tah-PEE ah bah-GAHZH', tip: '« Un tapis » is a rug or carpet: here, a moving "carpet" for the bags. Luggage is « les bagages », always plural.', link: { fr: "Où sont les bagages, s'il vous plaît ?", en: 'Where is the luggage, please?' } },
+      { id: 'valise', fr: 'la valise', en: 'the suitcase', hint: 'lah vah-LEEZ', tip: 'To pack is « faire sa valise » (to do one\'s suitcase).', link: { fr: "C'est notre valise !", en: "That's our suitcase!" } },
+      { id: 'chariot', fr: 'le chariot', en: 'the luggage trolley', hint: 'luh shah-RYOH', tip: 'The same word is used for a supermarket trolley (shopping cart).', link: { fr: 'Il nous faut un chariot.', en: 'We need a trolley.' } },
+    ],
+
+    // poses: sj arriving | passports | trolley | arrived; agente hello | stamp | point. Default { sj: 'arriving', agente: 'hello' }
+    dialogue: [
+      { who: 'agente', fr: "Bonjour, madame, monsieur. Vos passeports, s'il vous plaît.", en: 'Good morning, madam, sir. Your passports, please.', pose: { sj: 'arriving', agente: 'hello' } },
+      { who: 'vous', fr: 'Bonjour, madame ! Voici nos passeports.', en: 'Good morning! Here are our passports.', pose: { sj: 'passports' }, tip: '« Voici » = here is / here are, as you hand something over.' },
+      { who: 'agente', fr: 'Merci. Vous êtes ici en vacances ?', en: 'Thank you. Are you here on holiday?' },
+      { who: 'vous', fr: "Oui, en vacances. C'est pour mon anniversaire !", en: "Yes, on holiday. It's for my birthday!", tip: 'For work it would be « pour le travail ».' },
+      { who: 'agente', fr: 'Joyeux anniversaire ! Vous restez combien de temps ?', en: 'Happy birthday! How long are you staying?' },
+      { who: 'vous', fr: 'Une semaine.', en: 'One week.', tip: 'Seven days: « une semaine ». A fortnight is « quinze jours » (fifteen days!).' },
+      { who: 'agente', fr: 'Très bien. Bon séjour en France !', en: 'Very good. Enjoy your stay in France!', pose: { sj: 'arriving', agente: 'stamp' }, tip: '« Un séjour » is a stay. You\'ll hear « Bon séjour ! » at every hotel too.' },
+      { who: 'vous', fr: 'Merci ! Où sont les bagages, s\'il vous plaît ?', en: 'Thank you! Where is the luggage, please?' },
+      { who: 'agente', fr: 'Tout droit, puis à gauche.', en: 'Straight on, then left.', pose: { agente: 'point' }, tip: 'Look where she points: the carousel is on the left! Right is « à droite ».' },
+      { who: 'vous', fr: 'Merci, bonne journée !', en: 'Thank you, have a nice day!' },
+      { who: 'vous', fr: "Voilà nos valises ! La sortie, c'est par là.", en: "There are our suitcases! The way out is that way.", pose: { sj: 'trolley', agente: 'hello' }, tip: '« Par là » = that way, over there. « Par ici » = this way.' },
+      { who: 'vous', fr: 'On est en France !', en: "We're in France!", pose: { sj: 'arrived' }, tip: '« On » is the everyday spoken "we".' },
+    ],
+
+    cards: [
+      { emoji: '🛂', en: 'Here are our passports', fr: 'Voici nos passeports.', hint: 'vwah-SEE noh pass-POR', tip: '« Nos » = our, for more than one thing. One passport: « notre passeport ».' },
+      { emoji: '🏖️', en: "We're on holiday", fr: 'Nous sommes en vacances.', hint: 'noo SUM ahn vah-KAHNS', tip: '« Les vacances » is always plural.' },
+      { emoji: '📅', en: "We're staying for a week", fr: 'Nous restons une semaine.', hint: 'noo res-TOHN ün suh-MEN', tip: 'Careful: « rester » means to stay, not to rest. To rest is « se reposer ».' },
+      { emoji: '🧳', en: 'Where is the luggage, please?', fr: "Où sont les bagages, s'il vous plaît ?", hint: 'oo sohn lay bah-GAHZH', tip: '« Les bagages » is plural, so it\'s « où SONT ».' },
+      { emoji: '⬆️', en: 'Straight on, then left', fr: 'Tout droit, puis à gauche.', hint: 'too DRWAH, pwee ah GOHSH', tip: '« Tout droit » (straight on) and « à droite » (on the right) sound alike: listen for the « -te » at the end of droite.' },
+      { emoji: '🛒', en: 'We need a trolley', fr: 'Il nous faut un chariot.', hint: 'eel noo FOH uhn shah-RYOH', tip: '« Il nous faut… » = we need… Very handy: « Il nous faut un taxi. »' },
+      { emoji: '🚪', en: 'Where is the way out?', fr: 'Où est la sortie ?', hint: 'oo ay lah sor-TEE', tip: 'Follow the signs marked « Sortie ». The way in is « l\'entrée ».' },
+      { emoji: '🚕', en: 'Where are the taxis?', fr: 'Où sont les taxis ?', hint: 'oo sohn lay tak-SEE' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez le chariot.', en: 'Tap the right thing in the picture.', answer: 'chariot', why: 'Le chariot, waiting at the end of the carousel.' },
+      { type: 'choice', prompt: "L'agente : « Vos passeports, s'il vous plaît. »", en: 'You hand them over. You say…', options: [
+        { t: 'Voici nos passeports.', why: 'Here are our passports. « Voici » as you hand them over.' },
+        { t: 'Où sont les bagages ?', why: 'Where is the luggage? You\'ll need that in a moment, but first the passports!' },
+        { t: 'Bon séjour !', why: 'Enjoy your stay! That\'s HER line, once she has stamped them.' },
+      ], answer: 'Voici nos passeports.' },
+      { type: 'order', prompt: 'Here are our passports.', en: 'Tap the words in order.', words: ['Voici', 'nos', 'passeports.'], why: '« Voici » first, then what you\'re handing over.',
+        hints: [
+          { about: ['Voici'], t: '« Voici » (here is / here are) opens the sentence, like "here are" in English.' },
+          { about: ['nos', 'passeports.'], t: '« Nos » (our) goes in front of the noun: « nos passeports ». It\'s « nos », not « notre », because there are two.' },
+        ] },
+      { type: 'choice', prompt: "L'agente : « Vous restez combien de temps ? »", en: 'How long are you staying? You answer…', options: [
+        { t: 'Une semaine.', why: 'One week. Just right.' },
+        { t: 'En vacances.', why: 'On holiday: the answer to « pourquoi ? » (why?), not « combien de temps ? » (how long?).' },
+        { t: 'Il est dix heures.', why: 'It\'s ten o\'clock: the answer to « Quelle heure est-il ? ».' },
+      ], answer: 'Une semaine.' },
+      { type: 'tap', prompt: 'Touchez le tapis à bagages.', en: 'Tap the right thing in the picture.', answer: 'tapis', why: 'Le tapis à bagages. « Tout droit, puis à gauche » !' },
+      { type: 'order', prompt: 'Where is the luggage, please?', en: 'Tap the words in order.', words: ['Où', 'sont', 'les', 'bagages,', "s'il", 'vous', 'plaît ?'], why: 'Just like « Où sont les toilettes ? » at the restaurant: « les bagages » is plural, so « sont ».',
+        hints: [
+          { about: ['Où', 'sont'], t: 'The question word first, then the verb: « Où sont… ? » (Where are…?).' },
+          { about: ['les', 'bagages,'], t: '« Les » (the) sits right in front of its noun: « les bagages ». Luggage is always plural in French.' },
+          { about: ["s'il", 'vous', 'plaît ?'], t: '« S\'il vous plaît » is one fixed block, always s\'il · vous · plaît, and it goes at the end.' },
+        ] },
+      { type: 'choice', prompt: '« Tout droit, puis à gauche. »', en: 'Which way do you go?', options: [
+        { t: 'Straight on, then left', why: 'Yes! « Tout droit » = straight on, « puis » = then, « à gauche » = on the left.' },
+        { t: 'On the right, then left', why: '« Tout droit » sounds like « à droite » (on the right), but it means straight on. Listen for the « -te » of droite.' },
+        { t: 'Straight on, then right', why: '« À gauche » is left. Right is « à droite ».' },
+      ], answer: 'Straight on, then left' },
+      { type: 'tap', prompt: 'Touchez le tableau des arrivées.', en: 'Tap the right thing in the picture.', answer: 'arrivees', why: 'Le tableau des arrivées. Notre vol a atterri !' },
+      { type: 'order', prompt: 'The way out is that way!', en: 'Tap the words in order.', words: ['La', 'sortie,', "c'est", 'par', 'là !'], why: 'Like « Le marché, c\'est le samedi »: name the thing, then « c\'est ».',
+        hints: [
+          { about: ['La', 'sortie,'], t: 'Say what you\'re talking about first: « La sortie, … » (the way out).' },
+          { about: ["c'est"], t: '« C\'est » (it is) comes straight after the comma.' },
+          { about: ['par', 'là !'], t: '« Par là » (that way) is one block, « par » before « là ».' },
+        ] },
+      { type: 'choice', prompt: "L'agente : « Bon séjour en France ! »", en: 'You reply…', options: [
+        { t: 'Merci, bonne journée !', why: 'Thank you, have a nice day! The perfect reply.' },
+        { t: 'Je vous en prie.', why: 'You\'re welcome: the answer to « merci », and she didn\'t thank you.' },
+        { t: 'Bon séjour !', why: 'She\'s not on holiday, you are! Wish her « bonne journée » instead.' },
+      ], answer: 'Merci, bonne journée !' },
+    ],
+
+    sayIt: [
+      { fr: 'Bonjour, madame ! Voici nos passeports.', en: 'Good morning! Here are our passports.', hint: 'bohn-ZHOOR, mah-DAM ! vwah-SEE noh pass-POR' },
+      { fr: 'Nous sommes en vacances. Nous restons une semaine.', en: "We're on holiday. We're staying for a week.", hint: 'noo SUM ahn vah-KAHNS. noo res-TOHN ün suh-MEN' },
+      { fr: "Où sont les bagages, s'il vous plaît ?", en: 'Where is the luggage, please?', hint: 'oo sohn lay bah-GAHZH, seel voo PLAY' },
+      { fr: 'Il nous faut un chariot.', en: 'We need a trolley.', hint: 'eel noo FOH uhn shah-RYOH' },
+      { fr: 'Où est la sortie ?', en: 'Where is the way out?', hint: 'oo ay lah sor-TEE' },
+      { fr: 'On est en France !', en: "We're in France!", hint: 'ohn ay ahn FRAHNS' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -354,6 +455,14 @@ const VOCAB = {
   etal: { fr: "l'étal", g: 'm', en: 'the market stall', hint: 'lay-TAL', tip: 'The table the goods are laid out on. The whole stand is also « le stand ».' },
   cagette: { fr: 'la cagette', en: 'the wooden crate', hint: 'lah kah-ZHET' },
   seauzinc: { fr: 'le seau', en: 'the bucket', hint: 'luh SOH', tip: 'Like « le seau à champagne » at the restaurant: the same word, a different bucket.' },
+  // the airport
+  guichet: { fr: 'le guichet', en: 'the booth (the counter window)', hint: 'luh ghee-SHAY', tip: 'Any service window: at the station, the bank, the post office. « Le guichet est fermé » = the window is closed.' },
+  tableau: { fr: 'le tableau', en: 'the painting', hint: 'luh tah-BLOH', tip: 'The same word as the arrivals board, « le tableau des arrivées ». A blackboard is « un tableau » too.' },
+  olivier: { fr: "l'olivier", g: 'm', en: 'the olive tree', hint: 'loh-lee-VYAY', tip: 'The olive itself is « une olive ». Fruit trees often end in -ier: « le cerisier » (cherry tree), « le pommier » (apple tree).' },
+  passerelle: { fr: 'la passerelle', en: 'the jet bridge (the walkway)', hint: 'lah pass-REL', tip: 'Any footbridge or gangway. « Passer » = to go across.' },
+  bureau: { fr: 'le bureau', en: 'the desk', hint: 'luh bü-ROH', tip: 'Also the office. « Un bureau de change » is a currency exchange.' },
+  uniforme: { fr: "l'uniforme", g: 'm', en: 'the uniform', hint: 'lü-nee-FORM' },
+  roulettes: { fr: 'la valise à roulettes', en: 'the wheeled suitcase', hint: 'lah vah-LEEZ ah roo-LET', tip: '« Les roulettes » are little wheels. Hand luggage is « le bagage à main ».' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },
   lunettes: { fr: 'les lunettes', g: 'f', en: 'the glasses (spectacles)', hint: 'lay lü-NET', tip: 'Always plural, even for one pair. Sunglasses: « les lunettes de soleil ».' },
