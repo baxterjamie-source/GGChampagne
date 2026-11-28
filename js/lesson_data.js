@@ -312,10 +312,11 @@ const LESSONS = [
     ],
   },
 
-  /* Lesson 4 « À l'aéroport » (v1.13). Week 4, so it opens with the "How we're getting there" reveal and can't give
-     away that we fly before then. Nothing names the airport, the airline or the city. Lesson 3 isn't written yet. */
+  /* Lesson 3 « À l'aéroport » (v1.13; numbered 3 in v1.14, the user's call: the order gets sorted out later). It shows
+     that we fly, while the draft schedule reveals "How we're getting there" in week 4: line the two up when the
+     lessons and reveals are reordered. Nothing names the airport, the airline or the city. */
   {
-    week: 4, unlock: '2027-01-22T08:00:00', scene: 'aeroport', music: 'accordion',
+    week: 3, unlock: '2027-01-15T08:00:00', scene: 'aeroport', music: 'accordion',
     titleFr: "À l'aéroport", titleEn: 'Passport control, luggage and the way out',
     dialogueView: { x: 328, y: 195, w: 672, h: 420 },
 
