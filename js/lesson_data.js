@@ -616,6 +616,107 @@ const LESSONS = [
       { fr: "Une limousine ! C'est magnifique !", en: "A limousine! It's magnificent!", hint: 'ün lee-moo-ZEEN ! say mahn-yee-FEEK' },
     ],
   },
+
+  /* Lesson 6 « À la réception »: check-in, the afternoon the limousine drops them off. Opens with the draft schedule's
+     week-6 hotel-name reveal. SECRECY: the hall is a generic country-house hotel; nothing names it, and the dialogue
+     states no real fact about the stay (no number of nights, no room type that could be checked). */
+  {
+    week: 6, unlock: '2027-02-05T08:00:00', scene: 'hotel', music: 'accordion',
+    titleFr: 'À la réception', titleEn: 'Checking in at the hotel',
+    dialogueView: { x: 320, y: 185, w: 680, h: 425 },
+
+    // the reception hall: the staircase and the luggage trolley on the left, the desk on the right
+    objects: [
+      { id: 'receptionniste', fr: 'la réceptionniste', en: 'the receptionist', hint: 'lah ray-sep-syoh-NEEST', tip: 'The same word for a man, with « le »: « le réceptionniste ».', link: { fr: 'Bonjour, et bienvenue !', en: 'Hello, and welcome!' } },
+      { id: 'reception', fr: 'la réception', en: 'the reception (the front desk)', hint: 'lah ray-sep-SYOHN', tip: 'Also a party: « une réception » after a wedding.', link: { fr: 'La réception est ouverte jour et nuit.', en: 'Reception is open day and night.' } },
+      { id: 'sonnette', fr: 'la sonnette', en: 'the desk bell', hint: 'lah soh-NET', tip: 'From « sonner », to ring. The doorbell at home is « la sonnette » too.', link: { fr: 'Ding ! Il y a quelqu\'un ?', en: 'Ding! Is anyone there?' } },
+      { id: 'registre', fr: 'le registre', en: 'the guest book', hint: 'luh ruh-ZHEESTR', tip: 'Today you usually fill in « une fiche » (a form) instead.', link: { fr: 'Vous pouvez signer ici ?', en: 'Could you sign here?' } },
+      { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', tip: 'Like "lustre" in English: the shine of all that crystal (« le cristal »).', link: { fr: 'Quel beau lustre !', en: 'What a beautiful chandelier!' } },
+      { id: 'escalier', fr: "l'escalier", g: 'm', en: 'the staircase', hint: 'less-kah-LYAY', tip: 'One step is « une marche ». The lift (elevator) is « l\'ascenseur ».', link: { fr: "L'escalier est à gauche.", en: 'The stairs are on the left.' } },
+      { id: 'chariot', fr: 'le chariot à bagages', en: 'the luggage trolley', hint: 'luh shah-RYOH ah bah-GAHZH', tip: 'Our suitcases are already on it! The porter is « le bagagiste ».', link: { fr: 'Nos valises sont déjà là !', en: 'Our suitcases are already here!' } },
+      { id: 'bouquet', fr: 'le bouquet', en: 'the bouquet', hint: 'luh boo-KAY', tip: 'White and pink roses: « des roses blanches et roses ». Yes, « rose » is the flower and the colour.', link: { fr: 'Ça sent bon les roses !', en: 'The roses smell lovely!' } },
+      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'A glass of champagne is « une coupe » (even in a flute!). A welcome glass: « une coupe de bienvenue ».', link: { fr: 'Une coupe de champagne de bienvenue ?', en: 'A welcome glass of champagne?' } },
+      { id: 'tapis', fr: 'le tapis', en: 'the rug', hint: 'luh tah-PEE', tip: 'The same word as the airport\'s « tapis à bagages »: anything you lay on the floor, or a moving belt.', link: { fr: 'Quel joli tapis !', en: 'What a pretty rug!' } },
+    ],
+
+    // poses: sj checkin | key | stairs; receptionniste hello | key | point. Default { sj: 'checkin', receptionniste: 'hello' }
+    dialogue: [
+      { who: 'receptionniste', fr: 'Bonjour, madame, monsieur, et bienvenue !', en: 'Good afternoon, madam, sir, and welcome!', pose: { sj: 'checkin', receptionniste: 'hello' }, tip: '« Bonjour » works all day until the evening; then it\'s « bonsoir ».' },
+      { who: 'vous', fr: 'Bonjour ! Nous avons une réservation au nom de B-W.', en: 'Good afternoon! We have a reservation in the name of B-W.', tip: '« Au nom de… » = in the name of… Spell it out if you need to: the French alphabet is worth a lesson of its own!' },
+      { who: 'receptionniste', fr: 'Oui, je vois. Une chambre double, c\'est bien ça ?', en: 'Yes, I see it. A double room, is that right?', tip: '« C\'est bien ça ? » = is that right? Answer « Oui, c\'est ça. »' },
+      { who: 'vous', fr: "Oui, c'est ça.", en: "Yes, that's right." },
+      { who: 'receptionniste', fr: 'Une coupe de champagne de bienvenue ?', en: 'A welcome glass of champagne?', tip: 'Look at the little table: the flutes are ready!' },
+      { who: 'vous', fr: 'Avec plaisir, merci !', en: 'With pleasure, thank you!' },
+      { who: 'vous', fr: 'Le petit-déjeuner est à quelle heure ?', en: 'What time is breakfast?', tip: '« Le petit-déjeuner » = the "little lunch". Lunch is « le déjeuner », dinner « le dîner ».' },
+      { who: 'receptionniste', fr: 'De sept heures à dix heures et demie.', en: 'From seven to half past ten.', tip: '« De… à… » = from… to…. « Et demie » = and a half.' },
+      { who: 'vous', fr: 'Et quel est le code du wifi ?', en: "And what's the wifi password?", tip: 'Wifi is said « wee-FEE ». The password is « le code » or « le mot de passe ».' },
+      { who: 'receptionniste', fr: 'Il est dans la chambre. Voici votre clé : chambre douze, au premier étage.', en: "It's in the room. Here's your key: room twelve, on the first floor.", pose: { receptionniste: 'key' }, tip: '« Le premier étage » is one floor up (the American second floor). The ground floor is « le rez-de-chaussée ».' },
+      { who: 'vous', fr: 'Merci ! Quelle belle clé !', en: 'Thank you! What a beautiful key!', pose: { sj: 'key' }, tip: '« Quelle belle… ! » = what a beautiful…! « Clé » is feminine, so « belle ».' },
+      { who: 'receptionniste', fr: "L'escalier est à gauche. Bon séjour !", en: 'The stairs are on the left. Enjoy your stay!', pose: { receptionniste: 'point' } },
+      { who: 'vous', fr: 'Allons voir la chambre !', en: "Let's go and see the room!", pose: { sj: 'stairs' }, tip: '« Allons… ! » = let\'s go…! From « aller », to go.' },
+    ],
+
+    cards: [
+      { emoji: '🛎️', en: 'We have a reservation in the name of…', fr: 'Nous avons une réservation au nom de…', hint: 'nooz ah-VOHN ün ray-zair-vah-SYOHN oh NOHM duh', tip: 'The s of « nous » joins on to « avons »: nooz-ah-VOHN.' },
+      { emoji: '🛏️', en: 'A double room', fr: 'Une chambre double', hint: 'ün SHAHMBR DOOBL', tip: 'Two separate beds: « une chambre avec deux lits » or « lits jumeaux » (twin beds).' },
+      { emoji: '🥐', en: 'What time is breakfast?', fr: 'Le petit-déjeuner est à quelle heure ?', hint: 'luh puh-TEE day-zhuh-NAY ay tah kel UR' },
+      { emoji: '🕢', en: 'From seven to half past ten', fr: 'De sept heures à dix heures et demie.', hint: 'duh SET UR ah DEEZ UR ay duh-MEE', tip: 'Quarter past is « et quart », quarter to is « moins le quart ».' },
+      { emoji: '📶', en: "What's the wifi password?", fr: 'Quel est le code du wifi ?', hint: 'kel ay luh KOD dü wee-FEE' },
+      { emoji: '🔑', en: 'Here is your key', fr: 'Voici votre clé.', hint: 'vwah-SEE VOTR KLAY', tip: '« Votre » = your, for one thing. Several keys: « vos clés ».' },
+      { emoji: '⬆️', en: 'On the first floor', fr: 'Au premier étage', hint: 'oh pruh-MYAY ay-TAHZH', tip: 'One floor up from the ground floor, « le rez-de-chaussée ».' },
+      { emoji: '🥂', en: 'With pleasure!', fr: 'Avec plaisir !', hint: 'ah-VEK play-ZEER', tip: 'A warm way to say yes to any offer.' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez la sonnette.', en: 'Tap the right thing in the picture.', answer: 'sonnette', why: 'La sonnette, the little brass bell on the desk. Ding !' },
+      { type: 'choice', prompt: 'La réceptionniste : « Bonjour, et bienvenue ! »', en: 'You say…', options: [
+        { t: 'Nous avons une réservation au nom de B-W.', why: 'We have a reservation in the name of B-W. The perfect start.' },
+        { t: 'Quel est le code du wifi ?', why: 'What\'s the wifi password? A fine question, but check in first!' },
+        { t: 'Bon séjour !', why: 'Enjoy your stay! That\'s HER line as you leave the desk.' },
+      ], answer: 'Nous avons une réservation au nom de B-W.' },
+      { type: 'order', prompt: 'We have a reservation.', en: 'Tap the words in order.', words: ['Nous', 'avons', 'une', 'réservation.'], why: 'Subject, verb, then what you have: just like English.',
+        hints: [
+          { about: ['Nous', 'avons'], t: '« Nous avons » = we have, from « avoir ». « Nous » comes first.' },
+          { about: ['une', 'réservation.'], t: '« Une » (a) sits right in front of its noun: « une réservation ».' },
+        ] },
+      { type: 'tap', prompt: 'Touchez le lustre.', en: 'Tap the right thing in the picture.', answer: 'lustre', why: 'Le lustre, all crystal and candles.' },
+      { type: 'choice', prompt: '« De sept heures à dix heures et demie. »', en: 'When is breakfast?', options: [
+        { t: '7:00 to 10:30', why: 'Yes! « Et demie » = and a half: half past ten.' },
+        { t: '7:00 to 10:15', why: 'Quarter past would be « dix heures et quart ».' },
+        { t: '7:30 to 10:00', why: 'That would be « de sept heures et demie à dix heures ».' },
+      ], answer: '7:00 to 10:30' },
+      { type: 'order', prompt: 'What time is breakfast?', en: 'Tap the words in order.', words: ['Le', 'petit-déjeuner', 'est', 'à', 'quelle', 'heure ?'], why: 'Like « Le train est à l\'heure ? »: the thing first, then « est à quelle heure ? ».',
+        hints: [
+          { about: ['Le', 'petit-déjeuner'], t: 'Start with what you\'re asking about: « Le petit-déjeuner… ».' },
+          { about: ['est'], t: 'Then the verb: « est » (is).' },
+          { about: ['à', 'quelle', 'heure ?'], t: '« À quelle heure ? » (at what time?) is one block: à · quelle · heure.' },
+        ] },
+      { type: 'choice', prompt: '« Chambre douze, au premier étage. »', en: 'Where is your room?', options: [
+        { t: 'One floor up', why: 'Yes! « Le premier étage » is the first floor above the ground floor (an American "second floor").' },
+        { t: 'On the ground floor', why: 'The ground floor is « le rez-de-chaussée ».' },
+        { t: 'On the top floor', why: 'The top floor is « le dernier étage » (the last floor).' },
+      ], answer: 'One floor up' },
+      { type: 'tap', prompt: "Touchez l'escalier.", en: 'Tap the right thing in the picture.', answer: 'escalier', why: "L'escalier. « L'escalier est à gauche » : allons voir la chambre !" },
+      { type: 'order', prompt: 'Here is your key.', en: 'Tap the words in order.', words: ['Voici', 'votre', 'clé.'], why: '« Voici » first, then what you\'re handing over, as at the airport: « Voici nos passeports ».',
+        hints: [
+          { about: ['Voici'], t: '« Voici » (here is) opens the sentence.' },
+          { about: ['votre', 'clé.'], t: '« Votre » (your) goes in front of the noun: « votre clé ». One key, so « votre », not « vos ».' },
+        ] },
+      { type: 'choice', prompt: '« Une coupe de champagne de bienvenue ? »', en: 'You reply…', options: [
+        { t: 'Avec plaisir, merci !', why: 'With pleasure, thank you! Santé !' },
+        { t: 'Je vous en prie.', why: "You're welcome: the answer to « merci », and she didn't thank you." },
+        { t: "L'addition, s'il vous plaît.", why: 'The bill, please! It\'s a welcome glass: there\'s no bill.' },
+      ], answer: 'Avec plaisir, merci !' },
+    ],
+
+    sayIt: [
+      { fr: 'Bonjour ! Nous avons une réservation au nom de B-W.', en: 'Good afternoon! We have a reservation in the name of B-W.', hint: 'bohn-ZHOOR ! nooz ah-VOHN ün ray-zair-vah-SYOHN oh NOHM duh…' },
+      { fr: 'Le petit-déjeuner est à quelle heure ?', en: 'What time is breakfast?', hint: 'luh puh-TEE day-zhuh-NAY ay tah kel UR' },
+      { fr: 'Quel est le code du wifi ?', en: "What's the wifi password?", hint: 'kel ay luh KOD dü wee-FEE' },
+      { fr: 'Avec plaisir, merci !', en: 'With pleasure, thank you!', hint: 'ah-VEK play-ZEER, mair-SEE' },
+      { fr: 'Merci ! Quelle belle clé !', en: 'Thank you! What a beautiful key!', hint: 'mair-SEE ! kel bel KLAY' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -679,6 +780,14 @@ const VOCAB = {
   phares: { fr: 'les phares', g: 'm', en: 'the headlights', hint: 'lay FAR', tip: '« Un phare » is also a lighthouse.' },
   immatriculation: { fr: "la plaque d'immatriculation", en: 'the number plate', hint: 'lah PLAK dee-mah-tree-kü-lah-SYOHN', tip: 'Usually just « la plaque ». French plates have a blue strip with F for France.' },
   roue: { fr: 'la roue', en: 'the wheel', hint: 'lah ROO', tip: 'The little wheels on a suitcase are « les roulettes ». The steering wheel is « le volant ».' },
+  // the hotel
+  boiseries: { fr: 'les boiseries', g: 'f', en: 'the wood panelling', hint: 'lay bwahz-REE', tip: 'From « le bois », wood. Painted panelling like this is typical of old French houses.' },
+  rideaux: { fr: 'les rideaux', g: 'm', en: 'the curtains', hint: 'lay ree-DOH', tip: 'One curtain: « un rideau ». At the theatre, « le rideau » goes up!' },
+  casiercles: { fr: 'le casier à clés', en: 'the key rack (the pigeonholes)', hint: 'luh kah-ZYAY ah KLAY', tip: '« Un casier » is any set of little boxes: the wine rack at the restaurant was « un casier à vin ».' },
+  gueridon: { fr: 'le guéridon', en: 'the little round table', hint: 'luh gay-ree-DOHN', tip: 'A small round table on one leg: a very French piece of furniture.' },
+  veste: { fr: 'la veste', en: 'the jacket', hint: 'lah VEST', tip: 'Careful: a vest (undershirt) is « un débardeur », and a waistcoat is « un gilet ».' },
+  chemisier: { fr: 'le chemisier', en: 'the blouse', hint: 'luh shuh-mee-ZYAY', tip: 'A man\'s shirt is « une chemise ».' },
+  rose: { fr: 'la rose', en: 'the rose', hint: 'lah ROZ', tip: 'The colour pink is « rose » too, and so is rosé champagne: « le champagne rosé ».' },
   costume: { fr: 'le costume', en: 'the suit', hint: 'luh koss-TÜM', tip: 'A man\'s suit. A woman\'s suit is « un tailleur ».' },
   barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people

@@ -64,6 +64,15 @@ const LESSON_ART = {
     c_suitcase: 'lessons/chauffeur/chauffeur_suitcase.jpg',
     c_door: 'lessons/chauffeur/chauffeur_door.jfif',
   },
+  hotel: {
+    bg: 'lessons/hotel/hotel_bg.jfif',
+    sj_checkin: 'lessons/hotel/sj_checkin.jfif',
+    sj_key: 'lessons/hotel/sj_key.jfif',
+    sj_stairs: 'lessons/hotel/sj_stairs.jfif',
+    r_hello: 'lessons/hotel/receptioniste.jfif',
+    r_key: 'lessons/hotel/receptioniste_key.jfif',
+    r_point: 'lessons/hotel/receptioniste_point.jfif',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -844,6 +853,104 @@ ${extras([
   ['costume', [rC(321, 290, 622, 1100)]],
   ['cravate', [rC(400, 320, 442, 460)]],
   ['chaussures', [rC(299, 1103, 555, 1181)]],
+])}
+</svg>`;
+  },
+
+  /* Lesson 6: the reception hall of an elegant country-house hotel (generic on purpose: no name, crest or real
+     features). The background (1280x800) is exactly 16:10 (x0.78125). In the viewBox: the windows x 0-109, the brass
+     luggage trolley with their three suitcases x 70-254 (y 246-539), the staircase x 250-580, the chandelier x 437-562
+     (y 0-168), the blank brass plaque x 480-539 (y 245-281, written on here: « Réception »), the side table with the
+     bouquet and six flutes x 406-512 (y 285-434), the armchair and palm x 586-754 (behind S & J), the rug x 379-750
+     (y 441-523), the wall of key pigeonholes x 816-965 (y 125-523, mostly behind the receptionist). */
+  hotel() {
+    const ART = LESSON_ART.hotel, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152; checkin and key share the chauffeur's sj_wow framing: content x 165-674, feet at y 1070).
+    // Centred on x 640, feet at y 612: the flutes, the bouquet and the plaque stay clear on their left. The stairs
+    // picture is drawn smaller by Gemini (content x 38-715, y 218-988; J head to shoes 748 px vs 938), so it's scaled
+    // up to the same body height and set nearer the staircase.
+    const sj = { s: 0.4 }; sj.x = 640 - (165 + 674) / 2 * sj.s; sj.y = 612 - 1070 * sj.s;
+    const st = { s: 0.502 }; st.x = 470 - (38 + 715) / 2 * st.s; st.y = 612 - 988 * st.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152), stImg = img(st, 864, 1152);
+    // the receptionist and her desk in one cut-out (832x1248: content x 115-625, feet at y 1193; all three poses face
+    // left, none mirrored). The station clerk's size, her body (x ~237-570) centred on x 860, in front of the key wall
+    const r = { s: 0.37 }; r.x = 860 - 400 * r.s; r.y = 597 - 1193 * r.s;
+    const rImg = img(r, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rR = rIn(r), eR = eIn(r);
+    // the brass plaque, engraved here
+    const plaque = `<text x="509.5" y="267" font-size="10.5" font-style="italic" font-weight="700" text-anchor="middle" fill="#5A3E12" fill-opacity=".85" font-family="'Playfair Display', Georgia, serif" letter-spacing=".4">Réception</text>`;
+    // a soft sparkle over the chandelier's candles
+    const sparkle = [[452, 108], [470, 96], [484, 88], [516, 88], [530, 96], [548, 108], [500, 78]]
+      .map(([x, y], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="9" fill="url(#h-candle)" style="animation-delay:${(i % 4) * .5}s"/>`).join('');
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, shapes, glow = []) => `<g class="obj" data-id="${id}">${glow.map(([cx, cy, rx, ry]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      if (k === 'p') return `<path d="${a[0]}" ${hit}/>`;
+      const [x, y, w, h] = a; return `<ellipse class="hl" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The reception hall of an elegant country-house hotel" data-pose='{"sj":"checkin","receptionniste":"hello"}'>
+<defs>
+  <radialGradient id="h-candle"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".8"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
+${plaque}
+${sparkle}
+
+<g class="layer-receptionniste"><g class="waiter">
+  ${rImg('r_hello', 'hello', true)}${rImg('r_key', 'key')}${rImg('r_point', 'point')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_checkin', 'checkin', true)}${sjImg('sj_key', 'key')}${stImg('sj_stairs', 'stairs')}
+</g>
+
+${extras([
+  ['plafond', [['r', 0, 0, 1000, 70]]],
+  ['mur', [['r', 0, 70, 1000, 360]]],
+  ['sol', [['r', 0, 430, 1000, 195]]],
+  ['boiseries', [['r', 187, 78, 100, 150], ['r', 965, 70, 35, 450]]],
+  ['fenetre', [['r', 23, 78, 86, 420]]],
+  ['rideaux', [['r', 0, 31, 22, 508], ['r', 117, 70, 47, 200]]],
+  ['casiercles', [['r', 923, 125, 42, 400], ['r', 816, 125, 149, 60]]],
+  ['gueridon', [['r', 410, 359, 102, 75]]],
+])}
+
+${obj('tapis', [['p', 'M422 443 L707 443 L750 522 L379 522 Z']], [[565, 482, 190, 45]])}
+${obj('escalier', [['r', 255, 225, 160, 280], ['p', 'M330 230 L460 120 L570 82 L578 110 L470 195 L420 300 Z']], [[370, 330, 110, 190]])}
+${obj('chariot', [['r', 70, 246, 184, 293]])}
+${obj('lustre', [['e', 500, 92, 62, 76]])}
+${obj('reception', [['r', 476, 241, 67, 44]])}
+${obj('bouquet', [['e', 443, 315, 36, 30]])}
+${obj('flutes', [['e', 481, 351, 22, 14]])}
+${obj('receptionniste', [rR(237, 94, 570, 600)])}
+${obj('sonnette', [eR(215, 583, 30, 24)])}
+${obj('registre', [eR(314, 604, 55, 20)])}
+
+${extras([
+  ['roulettes', [['r', 90, 363, 144, 129]]],
+  ['cheveux', [eS(296, 259, 111, 136)]],
+  ['cheveux', [eS(506, 148, 70, 35)]],
+  ['lunettes', [rS(415, 198, 573, 240)]],
+  ['trench', [rS(173, 346, 395, 741)]],
+  ['robe', [rS(173, 741, 407, 914)]],
+  ['echarpe', [eS(333, 395, 40, 70)]],
+  ['sac', [rS(168, 593, 284, 704)]],
+  ['bottines', [rS(185, 951, 395, 1062)]],
+  ['pull', [rS(407, 309, 667, 642)]],
+  ['pantalon', [rS(432, 642, 617, 988)]],
+  ['chaussures', [rS(395, 988, 605, 1074)]],
+  ['montre', [eS(637, 622, 22, 22)]],
+  ['cheveux', [eR(448, 147, 60, 50)]],
+  ['veste', [rR(247, 308, 649, 575)]],
+  ['bureau', [rR(127, 625, 528, 1190)]],
+  ['chemisier', [eR(448, 374, 30, 50)]],
+  ['rose', [eR(167, 562, 18, 30)]],
 ])}
 </svg>`;
   },
