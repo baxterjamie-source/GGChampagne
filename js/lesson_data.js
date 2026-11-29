@@ -413,6 +413,108 @@ const LESSONS = [
       { fr: 'On est en France !', en: "We're in France!", hint: 'ohn ay ahn FRAHNS' },
     ],
   },
+
+  /* Lesson 4 « À la gare », in trip order after the airport (the same day, the same clothes and luggage). It shows a
+     train journey, which fits the week-4 "How we're getting there" reveal. SECRECY: no city of the trip is named. Their
+     own train is « le train de neuf heures dix », and the departures board shows it as « Surprise ! ». */
+  {
+    week: 4, unlock: '2027-01-22T08:00:00', scene: 'gare', music: 'accordion',
+    titleFr: 'À la gare', titleEn: 'Tickets, platforms and times',
+    dialogueView: { x: 285, y: 175, w: 700, h: 437.5 },
+
+    // the ticket hall: the doorway to the platform on the left, the ticket window on the right
+    objects: [
+      { id: 'guichetier', fr: 'le guichetier', en: 'the ticket clerk', hint: 'luh ghee-shuh-TYAY', tip: 'The person behind « le guichet » (the ticket window). A woman would be « la guichetière ».', link: { fr: 'Bonjour, monsieur !', en: 'Good morning, sir!' } },
+      { id: 'guichet', fr: 'le guichet', en: 'the ticket window', hint: 'luh ghee-SHAY', tip: 'Any service window: at the station, the bank, the post office. Signs say « Guichets » or « Vente de billets » (ticket sales).', link: { fr: 'Le guichet est ouvert ?', en: 'Is the ticket window open?' } },
+      { id: 'billet', fr: 'le billet', en: 'the ticket', hint: 'luh bee-YAY', tip: 'The double l sounds like a y. A banknote is « un billet » too: « un billet de vingt euros ».', link: { fr: "Deux billets, s'il vous plaît.", en: 'Two tickets, please.' } },
+      { id: 'departs', fr: 'le tableau des départs', en: 'the departures board', hint: 'luh tah-BLOH day day-PAR', tip: 'The twin of the airport\'s « tableau des arrivées ». It reads « À l\'heure » (on time), « Retardé » (delayed), « Prévu » (expected). Look for our train at 09:10!', link: { fr: 'Notre train est à l\'heure !', en: 'Our train is on time!' } },
+      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: 'A big clock on a wall or a tower. A watch is « une montre », an alarm clock « un réveil ».', link: { fr: 'Il est neuf heures cinq.', en: "It's five past nine." } },
+      { id: 'composteur', fr: 'le composteur', en: 'the ticket validator', hint: 'luh kohn-poss-TUR', tip: 'You slide a paper ticket in and it stamps the date and time on it: « composter son billet ». An e-ticket on your phone doesn\'t need it.', link: { fr: "N'oubliez pas de composter !", en: "Don't forget to validate (your ticket)!" } },
+      { id: 'voie', fr: 'la voie', en: 'the track (the platform number)', hint: 'lah VWAH', tip: 'Trains leave from « la voie 2 », track 2. The platform you stand on is « le quai ».', link: { fr: 'Le train part de quelle voie ?', en: 'Which track does the train leave from?' } },
+      { id: 'quai', fr: 'le quai', en: 'the platform', hint: 'luh KAY', tip: 'Also a riverside street: in Paris, « les quais de la Seine ».', link: { fr: "C'est le bon quai ?", en: 'Is this the right platform?' } },
+      { id: 'train', fr: 'le train', en: 'the train', hint: 'luh TRAN', tip: 'A local train is « un TER », a high-speed one « un TGV » (said tay-zhay-VAY). « Le prochain train » is the next train.', link: { fr: 'Le train part dans cinq minutes !', en: 'The train leaves in five minutes!' } },
+      { id: 'banc', fr: 'le banc', en: 'the bench', hint: 'luh BAHN', tip: 'The c is silent. The same root as « la banque »: the first bankers sat on benches!', link: { fr: 'On attend sur le banc ?', en: 'Shall we wait on the bench?' } },
+    ],
+
+    // poses: sj luggage | asking | tickets | hurry; guichetier hello | tickets | point. Default { sj: 'luggage', guichetier: 'hello' }
+    dialogue: [
+      { who: 'guichetier', fr: 'Bonjour, madame, monsieur !', en: 'Good morning, madam, sir!', pose: { sj: 'luggage', guichetier: 'hello' } },
+      { who: 'vous', fr: "Bonjour ! Deux billets pour le train de neuf heures dix, s'il vous plaît.", en: 'Good morning! Two tickets for the 9:10 train, please.', pose: { sj: 'asking' }, tip: 'Stations use the 24-hour clock: 9 h 10 is « neuf heures dix ». The 9:10 in the evening would be « vingt et une heures dix ».' },
+      { who: 'guichetier', fr: 'Un aller simple ou un aller-retour ?', en: 'A single or a return?', tip: '« Aller » = to go, « retour » = coming back. In American English: one-way or round trip.' },
+      { who: 'vous', fr: "Deux allers simples, s'il vous plaît.", en: 'Two singles, please.', tip: 'Two of them, so both words take an s: « deux allers simples ». The s is silent.' },
+      { who: 'guichetier', fr: 'Ça fait vingt-quatre euros.', en: "That's twenty-four euros.", tip: '« Ça fait… » (that makes…) is how you hear a price at any till.' },
+      { who: 'vous', fr: 'Je peux payer par carte ?', en: 'Can I pay by card?', tip: 'Cash is « en espèces ».' },
+      { who: 'guichetier', fr: 'Bien sûr. Voilà vos billets. Bon voyage !', en: 'Of course. Here are your tickets. Have a good trip!', pose: { guichetier: 'tickets' } },
+      { who: 'vous', fr: 'Merci ! Le train part de quelle voie ?', en: 'Thank you! Which track does the train leave from?', pose: { sj: 'tickets', guichetier: 'hello' } },
+      { who: 'guichetier', fr: 'Voie deux, à gauche. Compostez vos billets !', en: 'Track two, on the left. Validate your tickets!', pose: { guichetier: 'point' }, tip: 'The little yellow machine by the door is « le composteur ».' },
+      { who: 'vous', fr: "Le train est à l'heure ?", en: 'Is the train on time?' },
+      { who: 'guichetier', fr: 'Oui, mais dépêchez-vous : il est déjà neuf heures cinq !', en: "Yes, but hurry: it's already five past nine!", pose: { guichetier: 'hello' }, tip: 'Look at the clock! « Dépêchez-vous » = hurry up. Late is « en retard ».' },
+      { who: 'vous', fr: 'Vite, le train part dans cinq minutes !', en: 'Quick, the train leaves in five minutes!', pose: { sj: 'hurry' }, tip: '« Dans cinq minutes » = in five minutes\' time.' },
+    ],
+
+    cards: [
+      { emoji: '🎫', en: 'Two tickets for the 9:10 train, please', fr: "Deux billets pour le train de neuf heures dix, s'il vous plaît.", hint: 'duh bee-YAY poor luh TRAN duh nuhv UR DEESS', tip: '« Le train de 9 h 10 » = the 9:10 train. The « de » links the train to its time.' },
+      { emoji: '➡️', en: 'A single (one-way) ticket', fr: 'Un aller simple', hint: 'uhn ah-LAY SANPL' },
+      { emoji: '🔁', en: 'A return (round-trip) ticket', fr: 'Un aller-retour', hint: 'uhn ah-LAY ruh-TOOR' },
+      { emoji: '💳', en: 'Can I pay by card?', fr: 'Je peux payer par carte ?', hint: 'zhuh puh pay-YAY par KART', tip: 'Turn any sentence into a question just by raising your voice at the end.' },
+      { emoji: '🛤️', en: 'Which track does the train leave from?', fr: 'Le train part de quelle voie ?', hint: 'luh TRAN par duh kel VWAH', tip: '« Quel » / « quelle » = which. « Voie » is feminine, so « quelle ».' },
+      { emoji: '⏰', en: 'Is the train on time?', fr: "Le train est à l'heure ?", hint: 'luh TRAN ay ah LUR' },
+      { emoji: '🐌', en: 'The train is late', fr: 'Le train est en retard.', hint: 'luh TRAN ay ahn ruh-TAR', tip: 'And if YOU are late: « Je suis en retard ! »' },
+      { emoji: '🏃', en: 'Quick, the train leaves in five minutes!', fr: 'Vite, le train part dans cinq minutes !', hint: 'VEET, luh TRAN par dahn SANK mee-NÜT' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez le composteur.', en: 'Tap the right thing in the picture.', answer: 'composteur', why: 'Le composteur, the little yellow machine by the door. Slide the ticket in: clac !' },
+      { type: 'choice', prompt: '« Un aller simple ou un aller-retour ? »', en: "You're coming back tonight. You say…", options: [
+        { t: "Un aller-retour, s'il vous plaît.", why: 'A return, please. There and back: « aller » then « retour ».' },
+        { t: "Un aller simple, s'il vous plaît.", why: 'A single: just going, not coming back. Not if you\'re back tonight!' },
+        { t: 'Bon voyage !', why: 'Have a good trip! That\'s HIS line as he hands over the tickets.' },
+      ], answer: "Un aller-retour, s'il vous plaît." },
+      { type: 'order', prompt: 'Two singles, please.', en: 'Tap the words in order.', words: ['Deux', 'allers', 'simples,', "s'il", 'vous', 'plaît.'], why: 'The number, then the ticket: « deux allers simples », with an s on both words.',
+        hints: [
+          { about: ['Deux'], t: 'Start with how many: « Deux… » (two…).' },
+          { about: ['allers', 'simples,'], t: 'In French the describing word usually comes after the noun: « aller » then « simple ». Two of them, so both take an s.' },
+          { about: ["s'il", 'vous', 'plaît.'], t: '« S\'il vous plaît » is one fixed block, always s\'il · vous · plaît, and it goes at the end.' },
+        ] },
+      { type: 'tap', prompt: 'Touchez le tableau des départs.', en: 'Tap the right thing in the picture.', answer: 'departs', why: 'Le tableau des départs. Notre train : 9 h 10, voie 2… destination : Surprise !' },
+      { type: 'choice', prompt: '« Voie deux, à gauche. »', en: 'Where is your train?', options: [
+        { t: 'Track 2, on the left', why: 'Yes! « Voie deux » = track 2, « à gauche » = on the left. Look where he points.' },
+        { t: 'Track 2, on the right', why: '« À gauche » is left. Right is « à droite ».' },
+        { t: 'Track 12, straight on', why: 'Twelve is « douze », and straight on is « tout droit ».' },
+      ], answer: 'Track 2, on the left' },
+      { type: 'order', prompt: 'Which track does the train leave from?', en: 'Tap the words in order.', words: ['Le', 'train', 'part', 'de', 'quelle', 'voie ?'], why: 'Say what you\'re asking about first, the question word at the end: « Le train part de quelle voie ? ».',
+        hints: [
+          { about: ['Le', 'train'], t: 'Start with the subject: « Le train… ».' },
+          { about: ['part'], t: 'Then the verb: « part » (leaves), from « partir ».' },
+          { about: ['de', 'quelle', 'voie ?'], t: '« De quelle voie ? » (from which track?) stays together: « de » first, then « quelle », then « voie ».' },
+        ] },
+      { type: 'choice', prompt: 'Lyon, 08:52 : « Retardé »', en: 'What does the board say about the Lyon train?', options: [
+        { t: "It's delayed", why: 'Yes: « retardé » = delayed. You\'d say « le train est en retard ».' },
+        { t: "It's on time", why: 'On time is « à l\'heure », like our 9:10.' },
+        { t: "It's cancelled", why: 'Cancelled would be « supprimé » or « annulé ».' },
+      ], answer: "It's delayed" },
+      { type: 'tap', prompt: "Touchez l'horloge.", en: 'Tap the right thing in the picture.', answer: 'horloge', why: "L'horloge. Il est neuf heures cinq : vite !" },
+      { type: 'order', prompt: 'Is the train on time?', en: 'Tap the words in order.', words: ['Le', 'train', 'est', 'à', "l'heure ?"], why: 'A plain statement turned into a question by your voice going up at the end.',
+        hints: [
+          { about: ['Le', 'train', 'est'], t: 'Same order as in English, minus the "is" at the front: « Le train est… ».' },
+          { about: ['à', "l'heure ?"], t: '« À l\'heure » (on time) is one block: « à » then « l\'heure ».' },
+        ] },
+      { type: 'choice', prompt: '« Ça fait vingt-quatre euros. »', en: 'You want to pay by card. You say…', options: [
+        { t: 'Je peux payer par carte ?', why: 'Can I pay by card? Just right.' },
+        { t: "C'est combien ?", why: 'How much is it? He has just told you: 24 euros.' },
+        { t: 'En espèces.', why: 'In cash: the opposite of what you want here.' },
+      ], answer: 'Je peux payer par carte ?' },
+    ],
+
+    sayIt: [
+      { fr: "Deux billets pour le train de neuf heures dix, s'il vous plaît.", en: 'Two tickets for the 9:10 train, please.', hint: 'duh bee-YAY poor luh TRAN duh nuhv UR DEESS, seel voo PLAY' },
+      { fr: 'Un aller-retour, s\'il vous plaît.', en: 'A return ticket, please.', hint: 'uhn ah-LAY ruh-TOOR, seel voo PLAY' },
+      { fr: 'Je peux payer par carte ?', en: 'Can I pay by card?', hint: 'zhuh puh pay-YAY par KART' },
+      { fr: 'Le train part de quelle voie ?', en: 'Which track does the train leave from?', hint: 'luh TRAN par duh kel VWAH' },
+      { fr: "Le train est à l'heure ?", en: 'Is the train on time?', hint: 'luh TRAN ay ah LUR' },
+      { fr: 'Vite, le train part dans cinq minutes !', en: 'Quick, the train leaves in five minutes!', hint: 'VEET, luh TRAN par dahn SANK mee-NÜT' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -464,6 +566,12 @@ const VOCAB = {
   bureau: { fr: 'le bureau', en: 'the desk', hint: 'luh bü-ROH', tip: 'Also the office. « Un bureau de change » is a currency exchange.' },
   uniforme: { fr: "l'uniforme", g: 'm', en: 'the uniform', hint: 'lü-nee-FORM' },
   roulettes: { fr: 'la valise à roulettes', en: 'the wheeled suitcase', hint: 'lah vah-LEEZ ah roo-LET', tip: '« Les roulettes » are little wheels. Hand luggage is « le bagage à main ».' },
+  // the station
+  charpente: { fr: 'la charpente', en: 'the roof frame (the iron beams)', hint: 'lah shar-PAHNT', tip: 'Here it\'s iron, « une charpente métallique », typical of old French stations built in Eiffel\'s day.' },
+  terminal: { fr: 'le terminal de paiement', en: 'the card machine', hint: 'luh tair-mee-NAL duh pay-MAHN', tip: 'You\'ll hear « Vous pouvez insérer votre carte » (insert your card) or « sans contact » (contactless).' },
+  gilet: { fr: 'le gilet', en: 'the waistcoat (vest)', hint: 'luh zhee-LAY', tip: 'A cardigan is also « un gilet ». A life jacket is « un gilet de sauvetage ».' },
+  cravate: { fr: 'la cravate', en: 'the tie', hint: 'lah krah-VAT', tip: 'From « Croate »: Croatian soldiers wore them in 17th-century Paris.' },
+  barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },
   lunettes: { fr: 'les lunettes', g: 'f', en: 'the glasses (spectacles)', hint: 'lay lü-NET', tip: 'Always plural, even for one pair. Sunglasses: « les lunettes de soleil ».' },

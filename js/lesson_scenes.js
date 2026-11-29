@@ -45,6 +45,16 @@ const LESSON_ART = {
     a_stamp: 'lessons/aeroport/agent_stamp.jfif',
     a_point: 'lessons/aeroport/agent_point.jfif',
   },
+  gare: {
+    bg: 'lessons/gare/gare_bg.jfif',
+    sj_luggage: 'lessons/gare/sj_luggage.jfif',
+    sj_asking: 'lessons/gare/sj_asking.jfif',
+    sj_tickets: 'lessons/gare/sj_tickets.jfif',
+    sj_hurry: 'lessons/gare/sj_hurry.jfif',
+    g_hello: 'lessons/gare/guichetier.jfif',
+    g_tickets: 'lessons/gare/guichetier_tickets.jfif',
+    g_point: 'lessons/gare/guichetier_point.jfif',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -604,6 +614,128 @@ ${extras([
   ['cheveux', [eA(449, 175, 87, 75)]],
   ['uniforme', [rA(300, 275, 637, 587)]],
   ['bureau', [rA(112, 587, 537, 1186)]],
+])}
+</svg>`;
+  },
+
+  /* Lesson 4: the ticket hall of a small country station on a June morning. The background (1344x756) is 16:9, so it
+     is scaled to the full height (x0.82672) and trimmed ~56 px each side, as in the restaurant. In the viewBox: the
+     doorway to the platform x 130-259 (y 116-488) with the train (x 140-240, y 310-395) and the blank platform sign
+     (x 151-231, y 213-253, written on here: « Voie 2 »), the yellow validator x 292-326 (y 358-405, its post to 478),
+     the departures board as two screens x 463-794 (y 64-186, written on here), the clock at (700.3, 232.9) (hands
+     drawn here), the bench x 546-742 (y 376-460), the ticket window x 792-932 (y 211-409), the floor from y 446.
+     S & J stand left of centre; the clerk stands behind his counter in front of the ticket window. */
+  gare() {
+    const ART = LESSON_ART.gare, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152; luggage, asking and tickets share one framing: content x 40-821, suitcase wheels at y 1092).
+    // Centred on x 480, wheels at y 612. The hurry picture is drawn smaller by Gemini (content x 25-842, y 218-988),
+    // so it is scaled up to the same body height (J head to shoes: 938 px vs 743) and set a little nearer the doorway.
+    const sj = { s: 0.4 }; sj.x = 480 - (40 + 821) / 2 * sj.s; sj.y = 612 - 1092 * sj.s;
+    const sh = { s: 0.505 }; sh.x = 430 - (25 + 842) / 2 * sh.s; sh.y = 612 - 988 * sh.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152), shImg = img(sh, 864, 1152);
+    // the clerk and his counter in one cut-out (832x1248: content x 115-635, feet at y 1193; all three poses face
+    // left, none mirrored). The airport officer's size, centred on the ticket window (x 862), feet at y 597: his
+    // counter top then lines up with the window's ledge.
+    const g = { s: 0.37 }; g.x = 862 - 375 * g.s; g.y = 597 - 1193 * g.s;
+    const gImg = img(g, 832, 1248);
+    // tap shapes given in a picture's own pixels (S & J's or the clerk's), for extras([...]) and the objects
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rG = rIn(g), eG = eIn(g);
+    // the clock, painted with no hands: five past nine (« il est déjà neuf heures cinq »)
+    const ck = { x: 700.3, y: 232.9 };
+    const hand = (deg, len, w) => { const a = (deg - 90) * Math.PI / 180; return `<line x1="${ck.x}" y1="${ck.y}" x2="${(ck.x + len * Math.cos(a)).toFixed(2)}" y2="${(ck.y + len * Math.sin(a)).toFixed(2)}" stroke="#2B2520" stroke-width="${w}" stroke-linecap="round"/>`; };
+    const clock = `${hand(272.5, 11, 2.4)}${hand(30, 17, 1.5)}<line x1="${ck.x}" y1="${ck.y}" x2="${ck.x}" y2="${ck.y - 18}" stroke="#C0392B" stroke-width=".7" transform="rotate(150 ${ck.x} ${ck.y})"/><circle cx="${ck.x}" cy="${ck.y}" r="1.6" fill="#2B2520"/>`;
+    // the platform sign over the doorway, seen at an angle (its edges slope down to the right)
+    const sign = `<g transform="matrix(1 0.155 0 1 151.1 213.6)" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" fill="#F5F0E0" text-anchor="middle">
+      <text x="40" y="18.5" font-size="14" letter-spacing=".5">Voie 2</text>
+    </g>`;
+    // the departures board: two blank screens seen slightly from below, their tops sloping up to the right. Each is
+    // written on in its own flat frame, sheared to follow the screen. Their own train says « Surprise ! » so no city
+    // of the trip is given away; the others are real towns elsewhere in France.
+    const ROWS = [['08:52', 'Lyon', '1', 'Retardé', '#FF8A7A'], ['09:10', 'Surprise !', '2', "À l'heure", '#8BE28B', true], ['09:25', 'Strasbourg', '1', "À l'heure", '#F5F0E0'],
+      ['09:40', 'Dijon', '3', 'Prévu', '#FFC94A'], ['09:55', 'Lille', '1', 'Prévu', '#FFC94A'], ['10:20', 'Nancy', '3', 'Prévu', '#FFC94A'], ['10:45', 'Metz', '2', 'Prévu', '#FFC94A']];
+    const row = ([t, d, v, st, c, ours], y) => `<text y="${y}" font-size="8"${ours ? ' fill="#FFE08A"' : ''}><tspan x="5">${t}</tspan><tspan x="34">${d}</tspan><tspan x="88">${v}</tspan><tspan x="101" fill="${c}">${st}</tspan></text>`;
+    const head = y => `<text y="${y}" font-size="5.5" fill="#B89A5A" letter-spacing=".3"><tspan x="5">HEURE</tspan><tspan x="34">DESTINATION</tspan><tspan x="83.5">VOIE</tspan><tspan x="101">ÉTAT</tspan></text>`;
+    const board = `<g font-family="'Courier New', monospace" font-weight="700" fill="#FFC94A">
+      <g transform="matrix(1 -0.127 0 1 465 106)">
+        <text x="72" y="17" font-size="12.5" text-anchor="middle" fill="#FFE08A" letter-spacing="2">DÉPARTS</text>
+        <line x1="5" y1="23" x2="140" y2="23" stroke="#FFC94A" stroke-opacity=".5" stroke-width=".8"/>
+        ${head(33)}${ROWS.slice(0, 3).map((r, i) => row(r, 46 + i * 13)).join('')}
+      </g>
+      <g transform="matrix(1 -0.136 0 1 630 89)">
+        ${head(16)}${ROWS.slice(3).map((r, i) => row(r, 31 + i * 15)).join('')}
+      </g>
+    </g>`;
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, [k, ...a], extra = '') => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<g class="obj" data-id="${id}"><ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>${extra}</g>`; }
+      const [x, y, w, h] = a; return `<g class="obj" data-id="${id}"><ellipse class="hl" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" ${hit}/>${extra}</g>`;
+    };
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The ticket hall of a small country railway station" data-pose='{"sj":"luggage","guichetier":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${board}
+${clock}
+${sign}
+
+<g class="layer-guichetier"><g class="waiter">
+  ${gImg('g_hello', 'hello', true)}${gImg('g_tickets', 'tickets')}${gImg('g_point', 'point')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_luggage', 'luggage', true)}${sjImg('sj_asking', 'asking')}${sjImg('sj_tickets', 'tickets')}${shImg('sj_hurry', 'hurry')}
+</g>
+
+${extras([
+  ['mur', [['r', 0, 0, 1000, 446]]],
+  ['sol', [['r', 0, 446, 1000, 179]]],
+  ['plafond', [['p', 'M316 0 L978 0 L978 116 L700 60 L470 100 L316 116 Z']]],
+  ['charpente', [['r', 330, 0, 640, 60], ['p', 'M64 0 L135 0 L135 91 L64 91 Z'], ['p', 'M370 70 L430 50 L430 120 L380 170 L370 170 Z']]],
+  ['porte', [['r', 130, 116, 129, 372]]],
+  ['ciel', [['r', 135, 132, 107, 78]]],
+  ['vignes', [['r', 135, 262, 107, 46]]],
+])}
+
+${obj('quai', ['r', 132, 397, 106, 88])}
+${obj('train', ['r', 140, 310, 100, 86])}
+${obj('voie', ['r', 148, 208, 88, 50])}
+${obj('composteur', ['r', 284, 352, 50, 128])}
+<g class="obj" data-id="departs">
+  <ellipse class="hl" cx="628" cy="125" rx="190" ry="80"/><path d="M460 102 L797 60 L797 164 L460 190 Z" ${hit}/>
+</g>
+${obj('horloge', ['e', ck.x, ck.y, 30, 30])}
+${obj('banc', ['r', 640, 376, 105, 84])}
+${obj('guichet', ['r', 840, 211, 95, 170])}
+${obj('guichetier', rG(170, 85, 640, 600))}
+${obj('billet', eG(332, 608, 45, 22))}
+
+${extras([
+  ['cheveux', [eS(251, 260, 112, 140)]],
+  ['cheveux', [eS(487, 139, 75, 35)]],
+  ['lunettes', [rS(446, 186, 576, 232)]],
+  ['trench', [rS(121, 353, 372, 781)]],
+  ['robe', [rS(214, 743, 372, 892)]],
+  ['echarpe', [eS(288, 400, 45, 70)]],
+  ['sac', [rS(112, 558, 232, 678)]],
+  ['bottines', [rS(204, 948, 362, 1041)]],
+  ['pull', [rS(390, 307, 660, 613)]],
+  ['pantalon', [rS(428, 613, 595, 976)]],
+  ['chaussures', [rS(390, 967, 595, 1041)]],
+  ['montre', [eS(638, 598, 22, 22)]],
+  ['roulettes', [rS(41, 669, 219, 1059), rS(567, 641, 809, 1069)], 'sj:luggage'],
+  ['cheveux', [eG(453, 125, 75, 45)]],
+  ['gilet', [rG(352, 302, 554, 584)]],
+  ['comptoir', [rG(121, 640, 533, 1188)]],
+  ['barbe', [eG(447, 252, 55, 30)]],
+  ['cravate', [rG(410, 320, 445, 440)]],
+  ['terminal', [eG(246, 588, 50, 25)]],
+  ['montre', [eG(509, 578, 20, 20)]],
 ])}
 </svg>`;
   },
