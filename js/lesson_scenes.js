@@ -73,6 +73,15 @@ const LESSON_ART = {
     r_key: 'lessons/hotel/receptioniste_key.jfif',
     r_point: 'lessons/hotel/receptioniste_point.jfif',
   },
+  chambre: {
+    bg: 'lessons/chambre/chambre_bg.jfif',
+    sj_robes: 'lessons/chambre/sj_robes.jfif',
+    sj_asking: 'lessons/chambre/sj_robes_asking.jfif',
+    sj_breakfast: 'lessons/chambre/sj_robes_breakfast.jfif',
+    w_hello: 'lessons/chambre/serveuse.jfif',
+    w_cloche: 'lessons/chambre/serveuse_cloche.jfif',
+    w_towels: 'lessons/chambre/serveuse_towels.jfif',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -951,6 +960,117 @@ ${extras([
   ['bureau', [rR(127, 625, 528, 1190)]],
   ['chemisier', [eR(448, 374, 30, 50)]],
   ['rose', [eR(167, 562, 18, 30)]],
+])}
+</svg>`;
+  },
+
+  /* Lesson 7: their room the next morning (generic on purpose: no name, monogram or real feature). The background
+     (1344x756) is 16:9, handled like the station (x0.82672, ~56 px trimmed each side). In the viewBox: the French
+     windows x 52-312 (y 62-455) with the vines, the church spire and the balcony railing (x 56-213, y 322-368), the
+     round marble table and two green chairs x 0-234 (y 343-546), the bed x 316-722 (y 281-546) with its pillows
+     x 498-701 (y 314-384), the left bedside lamp x 430-473 (y 285-364) and the small blank card beside it x 462-474
+     (y 339-361, written on here: « Bienvenue »), the right bedside table x 715-800 (behind the waitress), the
+     painting x 544-676 (y 151-263), the corridor x 841-908 and the open door x 908-982 (y 124-508), the rug
+     x 159-789 (y 475-620), the parquet from y ~463. S & J stand left of centre, in front of the window's right-hand
+     curtain; the waitress and her trolley on the right, just in from the door. */
+  chambre() {
+    const ART = LESSON_ART.chambre, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152, the same framing in all three poses: content x 100-683, slippers at y 1072, bodies centred on
+    // x ~420). Centred on x 320, feet at y 612: the view through the window stays clear on their left, the bed and
+    // its card on their right.
+    const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1072 * sj.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152);
+    // the waitress and her trolley in one cut-out (832x1248, the same framing in all three poses: content x 73-632,
+    // wheels at y 1199; she faces left, none mirrored). A step further back than S & J, centred on x 800.
+    const w = { s: 0.35 }; w.x = 800 - 352 * w.s; w.y = 600 - 1199 * w.s;
+    const wImg = img(w, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rW = rIn(w), eW = eIn(w);
+    // the little card on the left bedside table, painted blank: a welcome note
+    const card = `<g transform="translate(468.2 349)" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" fill="#8B4A3A">
+      <text y="-1" font-size="2.6" font-weight="700">Bien-</text><text y="2.4" font-size="2.6" font-weight="700">venue</text>
+      <path d="M-1.2 5 q1.2 -1.4 2.4 0" stroke="#C98A3A" stroke-width=".35" fill="none"/>
+    </g>`;
+    // a soft glow on the bedside lamps
+    const glow = [[451, 300], [761, 300]].map(([x, y], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="16" fill="url(#h-lamp)" style="animation-delay:${i * .9}s"/>`).join('');
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, shapes, glowAt = []) => `<g class="obj" data-id="${id}">${glowAt.map(([cx, cy, rx, ry]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      if (k === 'p') return `<path d="${a[0]}" ${hit}/>`;
+      const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A sunny hotel bedroom in the morning, with a view over the vines" data-pose='{"sj":"robes","serveuse":"hello"}'>
+<defs>
+  <radialGradient id="h-lamp"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".55"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${card}
+${glow}
+
+<g class="layer-serveuse"><g class="waiter">
+  ${wImg('w_hello', 'hello', true)}${wImg('w_cloche', 'cloche')}${wImg('w_towels', 'towels')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_robes', 'robes', true)}${sjImg('sj_asking', 'asking')}${sjImg('sj_breakfast', 'breakfast')}
+</g>
+
+${extras([
+  ['plafond', [['r', 320, 0, 680, 50]]],
+  ['mur', [['r', 0, 0, 1000, 463]]],
+  ['parquet', [['r', 0, 463, 1000, 162]]],
+  ['tapis', [['p', 'M160 525 L400 500 L790 495 L720 625 L250 625 Z']]],
+  ['boiseries', [['r', 700, 80, 130, 200], ['r', 985, 70, 15, 420]]],
+  ['fenetre', [['r', 52, 62, 260, 393]]],
+  ['rideaux', [['r', 0, 12, 52, 492], ['r', 258, 95, 58, 300]]],
+  ['porte', [['r', 908, 124, 74, 384]]],
+  ['couloir', [['r', 870, 153, 38, 300]]],
+  ['nappe', [rW(75, 720, 545, 1095)]],
+])}
+
+${obj('balcon', [['r', 56, 322, 157, 46]])}
+${obj('lit', [['p', 'M316 300 L722 290 L722 546 L316 546 Z']], [[520, 420, 210, 120]])}
+${obj('oreiller', [['r', 500, 314, 200, 70]])}
+${obj('chevet', [['e', 459, 325, 16, 38]])}
+${obj('serveuse', [rW(330, 78, 615, 600)])}
+${obj('chariot', [rW(75, 715, 545, 1199)])}
+${obj('cloche', [eW(222, 665, 80, 50)])}
+${obj('croissants', [eW(290, 690, 55, 38)])}
+${obj('peignoirs', [rS(185, 370, 420, 910), rS(410, 300, 675, 900)])}
+${obj('chaussons', [rS(185, 990, 400, 1072), rS(398, 990, 610, 1072)])}
+
+${extras([
+  ['ciel', [['r', 110, 91, 99, 155]]],
+  ['vignes', [['r', 56, 248, 153, 74]]],
+  ['clocher', [['e', 180, 277, 14, 24]]],
+  ['gueridon', [['r', 64, 380, 126, 149]]],
+  ['chaises', [['r', 0, 364, 64, 182], ['r', 190, 343, 44, 161]]],
+  ['tableau', [['r', 544, 151, 132, 112]]],
+  ['couette', [['r', 560, 384, 150, 120]]],
+  ['cartebienvenue', [['e', 468, 350, 10, 14]]],
+  ['cheveux', [eS(305, 270, 115, 120)]],
+  ['cheveux', [eS(505, 140, 85, 45)]],
+  ['lunettes', [rS(410, 195, 565, 245)]],
+  ['pyjama', [eS(330, 410, 25, 40), eS(505, 365, 35, 60)], 'sj:robes'],
+  ['tasse', [eS(388, 509, 44, 33)], 'sj:breakfast'],
+  ['jus', [rS(468, 447, 520, 527)], 'sj:breakfast'],
+  ['cheveux', [eW(450, 150, 95, 75)]],
+  ['boucles', [eW(385, 252, 12, 14), eW(500, 250, 12, 14)]],
+  ['gilet', [rW(340, 300, 555, 595)]],
+  ['tablier', [rW(545, 600, 612, 940)]],
+  ['rose', [eW(300, 590, 30, 35)]],
+  ['cafetiere', [eW(372, 645, 50, 55)]],
+  ['confiture', [eW(335, 720, 18, 22)]],
+  ['tasse', [eW(395, 712, 38, 25)]],
+  ['jus', [rW(413, 655, 480, 718)]],
+  ['roue', [eW(148, 1118, 25, 30), eW(395, 1170, 25, 30), eW(505, 1105, 22, 30)]],
+  ['oeufs', [eW(192, 690, 50, 22)], 'serveuse:cloche'],
+  ['serviettes', [rW(123, 363, 385, 544)], 'serveuse:towels'],
 ])}
 </svg>`;
   },

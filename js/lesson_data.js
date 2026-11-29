@@ -717,6 +717,108 @@ const LESSONS = [
       { fr: 'Merci ! Quelle belle clé !', en: 'Thank you! What a beautiful key!', hint: 'mair-SEE ! kel bel KLAY' },
     ],
   },
+
+  /* Lesson 7 « Dans la chambre »: the next morning, room service and asking for things. SECRECY: a generic room, no
+     hotel name or real feature; nothing here is a real fact about the stay (the wake-up time is made up). */
+  {
+    week: 7, unlock: '2027-02-12T08:00:00', scene: 'chambre', music: 'accordion',
+    titleFr: 'Dans la chambre', titleEn: 'In our room',
+    dialogueView: { x: 140, y: 150, w: 760, h: 475 },
+
+    // the room: the balcony on the left, the bed in the middle, the waitress and her trolley by the door
+    objects: [
+      { id: 'serveuse', fr: 'la serveuse', en: 'the waitress', hint: 'lah sair-VUHZ', tip: 'The waiter at the terrace was « le serveur »: -eur becomes -euse for a woman.', link: { fr: 'Le service en chambre !', en: 'Room service!' } },
+      { id: 'chariot', fr: 'le chariot', en: 'the trolley (the room-service cart)', hint: 'luh shah-RYOH', tip: 'The same word as the airport\'s luggage trolley and a supermarket trolley.', link: { fr: 'Le petit-déjeuner est servi !', en: 'Breakfast is served!' } },
+      { id: 'cloche', fr: 'la cloche', en: 'the dome cover', hint: 'lah KLOSH', tip: 'Also a bell: a church bell is « une cloche ». Both have the same shape!', link: { fr: "Qu'est-ce qu'il y a sous la cloche ?", en: "What's under the cover?" } },
+      { id: 'croissants', fr: 'les croissants', g: 'm', en: 'the croissants', hint: 'lay krwah-SAHN', tip: '« Croissant » means growing, like the crescent moon. One with chocolate inside: « un pain au chocolat ».', link: { fr: 'Ils sont encore chauds !', en: "They're still warm!" } },
+      { id: 'lit', fr: 'le lit', en: 'the bed', hint: 'luh LEE', tip: 'The t is silent. A double bed: « un grand lit ». Going to bed: « aller au lit ».', link: { fr: 'Le lit est très confortable.', en: 'The bed is very comfortable.' } },
+      { id: 'oreiller', fr: "l'oreiller", g: 'm', en: 'the pillow', hint: 'loh-ray-YAY', tip: 'From « l\'oreille », the ear: the thing you rest your ear on.', link: { fr: 'Un oreiller de plus, s\'il vous plaît.', en: 'One more pillow, please.' } },
+      { id: 'chevet', fr: 'la lampe de chevet', en: 'the bedside lamp', hint: 'lah LAHMP duh shuh-VAY', tip: '« Le chevet » is the head of the bed; the bedside table is « la table de chevet ». A book you keep there is « un livre de chevet », a favourite.', link: { fr: 'Tu peux allumer la lampe ?', en: 'Can you turn on the lamp?' } },
+      { id: 'balcon', fr: 'le balcon', en: 'the balcony', hint: 'luh bahl-KOHN', tip: 'The same as in English, with the stress at the end.', link: { fr: 'Prenons le café sur le balcon !', en: "Let's have our coffee on the balcony!" } },
+      { id: 'peignoirs', fr: 'les peignoirs', g: 'm', en: 'the bathrobes', hint: 'lay pen-YWAHR', tip: 'From « peigner », to comb: once the robe you wore to have your hair done. One robe: « un peignoir ».', link: { fr: 'Les peignoirs sont si doux !', en: 'The bathrobes are so soft!' } },
+      { id: 'chaussons', fr: 'les chaussons', g: 'm', en: 'the slippers', hint: 'lay shoh-SOHN', tip: 'From « les chaussures » (shoes). Also « les pantoufles ». « Un chausson aux pommes » is an apple turnover!', link: { fr: 'Où sont mes chaussons ?', en: 'Where are my slippers?' } },
+    ],
+
+    // poses: sj robes | asking | breakfast; serveuse hello | cloche | towels. Default { sj: 'robes', serveuse: 'hello' }
+    dialogue: [
+      { who: 'serveuse', fr: 'Toc toc ! Le service en chambre !', en: 'Knock knock! Room service!', pose: { sj: 'robes', serveuse: 'hello' }, tip: '« Toc toc » is how French knocks on a door.' },
+      { who: 'vous', fr: 'Entrez ! Bonjour, madame !', en: 'Come in! Good morning!', tip: '« Entrez » = come in, the polite « vous » form of « entrer ».' },
+      { who: 'serveuse', fr: 'Bonjour ! Où est-ce que je pose le plateau ?', en: 'Good morning! Where shall I put the tray?', tip: '« Où est-ce que… ? » = where…? « Poser » = to put down.' },
+      { who: 'vous', fr: 'Sur la table, près de la fenêtre, merci.', en: 'On the table, by the window, thank you.', tip: '« Sur » = on, « près de » = near.' },
+      { who: 'serveuse', fr: "Et voilà ! Des œufs brouillés, des croissants, du café et du jus d'orange. Bon appétit !", en: 'There you are! Scrambled eggs, croissants, coffee and orange juice. Enjoy your meal!', pose: { serveuse: 'cloche' }, tip: '« Des », « du »: "some". « Du café » = (some) coffee.' },
+      { who: 'vous', fr: "Merci, ça a l'air délicieux !", en: 'Thank you, it looks delicious!', tip: '« Avoir l\'air » = to look (like). « Ça a l\'air bon ! » = that looks good!' },
+      { who: 'vous', fr: "Pourriez-vous nous apporter un oreiller de plus, s'il vous plaît ?", en: 'Could you bring us one more pillow, please?', pose: { sj: 'asking', serveuse: 'hello' }, tip: '« Pourriez-vous… ? » = could you…? The most polite way to ask. « De plus » = more, extra.' },
+      { who: 'vous', fr: 'Et il nous faut deux serviettes.', en: 'And we need two towels.', tip: '« Il nous faut… » = we need…. « Une serviette » is a towel AND a napkin.' },
+      { who: 'serveuse', fr: 'Bien sûr ! Je reviens tout de suite.', en: "Of course! I'll be right back.", tip: '« Tout de suite » = right away. You\'ll hear it everywhere.' },
+      { who: 'serveuse', fr: 'Voici vos serviettes et votre oreiller.', en: 'Here are your towels and your pillow.', pose: { serveuse: 'towels' }, tip: '« Vos » for several things (the towels), « votre » for one (the pillow).' },
+      { who: 'vous', fr: 'Merci beaucoup ! Pourriez-vous nous réveiller à sept heures demain ?', en: 'Thank you so much! Could you wake us at seven tomorrow?', tip: 'A wake-up call is « un réveil téléphonique ». An alarm clock is « un réveil ».' },
+      { who: 'serveuse', fr: "C'est noté. Bonne journée !", en: "Noted. Have a lovely day!", pose: { serveuse: 'hello' }, tip: '« C\'est noté » = I\'ve made a note of it. « Bonne journée » = have a good day.' },
+      { who: 'vous', fr: 'Quelle vue magnifique !', en: 'What a magnificent view!', pose: { sj: 'breakfast' }, tip: '« Quelle… ! » = what a…! « Vue » is feminine, so « quelle ».' },
+    ],
+
+    cards: [
+      { emoji: '🛎️', en: 'Room service!', fr: 'Le service en chambre !', hint: 'luh sair-VEES ahn SHAHMBR', tip: 'Literally "the service in room".' },
+      { emoji: '🚪', en: 'Come in!', fr: 'Entrez !', hint: 'ahn-TRAY', tip: 'To a friend: « Entre ! » (said the same, without the -ay).' },
+      { emoji: '🍽️', en: 'Where shall I put the tray?', fr: 'Où est-ce que je pose le plateau ?', hint: 'oo ESS kuh zhuh POZ luh plah-TOH' },
+      { emoji: '🛏️', en: 'Could you bring us one more pillow?', fr: 'Pourriez-vous nous apporter un oreiller de plus ?', hint: 'poo-ryay-VOO nooz ah-por-TAY uhn oh-ray-YAY duh PLÜS', tip: 'The s of « nous » joins on to « apporter »: nooz-ah-por-TAY.' },
+      { emoji: '🧺', en: 'We need two towels', fr: 'Il nous faut deux serviettes.', hint: 'eel noo FOH duh sair-VYET', tip: '« Il faut » = it is necessary. Add « nous »: we need.' },
+      { emoji: '❄️', en: "The air conditioning isn't working", fr: 'La climatisation ne marche pas.', hint: 'lah klee-mah-tee-zah-SYOHN nuh MARSH PAH', tip: '« Marcher » = to walk, and also to work (for machines). Usually just « la clim ».' },
+      { emoji: '⏰', en: 'Could you wake us at seven?', fr: 'Pourriez-vous nous réveiller à sept heures ?', hint: 'poo-ryay-VOO noo ray-vay-YAY ah SET UR' },
+      { emoji: '🌄', en: 'What a magnificent view!', fr: 'Quelle vue magnifique !', hint: 'kel VÜ mahn-yee-FEEK' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez la cloche.', en: 'Tap the right thing in the picture.', answer: 'cloche', why: 'La cloche, the silver dome on the trolley. Breakfast is under it!' },
+      { type: 'choice', prompt: '« Toc toc ! Le service en chambre ! »', en: 'You say…', options: [
+        { t: 'Entrez !', why: 'Come in! Exactly right.' },
+        { t: 'Bon appétit !', why: 'Enjoy your meal! That\'s HER line once the tray is down.' },
+        { t: 'Bonne journée !', why: 'Have a good day! That\'s for when she leaves.' },
+      ], answer: 'Entrez !' },
+      { type: 'order', prompt: 'We need two towels.', en: 'Tap the words in order.', words: ['Il', 'nous', 'faut', 'deux', 'serviettes.'], why: '« Il faut » (it is necessary) with « nous » tucked in between: « il nous faut ».',
+        hints: [
+          { about: ['Il', 'faut'], t: 'The sentence is built on « il faut » (it is necessary): « Il » comes first.' },
+          { about: ['nous'], t: '« Nous » (for us) slips in between: « il nous faut ».' },
+          { about: ['deux', 'serviettes.'], t: 'Then what you need, number first: « deux serviettes ».' },
+        ] },
+      { type: 'tap', prompt: "Touchez l'oreiller.", en: 'Tap the right thing in the picture.', answer: 'oreiller', why: "L'oreiller, on the bed. Un oreiller de plus, s'il vous plaît !" },
+      { type: 'choice', prompt: '« Où est-ce que je pose le plateau ? »', en: 'You reply…', options: [
+        { t: 'Sur la table, merci.', why: 'On the table, thank you. Perfect.' },
+        { t: 'À sept heures, merci.', why: 'At seven o\'clock: she asked WHERE (« où »), not when.' },
+        { t: 'Deux serviettes, merci.', why: 'Two towels: that\'s a different request!' },
+      ], answer: 'Sur la table, merci.' },
+      { type: 'choice', prompt: '« La climatisation ne marche pas. »', en: 'What\'s wrong?', options: [
+        { t: "The air conditioning isn't working", why: 'Yes! « Marcher » (to walk) also means to work, for a machine.' },
+        { t: 'The lift is out of order', why: 'The lift is « l\'ascenseur ».' },
+        { t: "We can't open the window", why: 'That would be « On ne peut pas ouvrir la fenêtre ».' },
+      ], answer: "The air conditioning isn't working" },
+      { type: 'order', prompt: 'What a magnificent view!', en: 'Tap the words in order.', words: ['Quelle', 'vue', 'magnifique !'], why: '« Quelle » first, then the noun, then the adjective: like « Quelle belle clé ! » with the adjective after.',
+        hints: [
+          { about: ['Quelle'], t: '« Quelle… ! » (what a…!) opens the sentence.' },
+          { about: ['vue', 'magnifique !'], t: 'Most French adjectives come AFTER the noun: « une vue magnifique ».' },
+        ] },
+      { type: 'tap', prompt: 'Touchez le balcon.', en: 'Tap the right thing in the picture.', answer: 'balcon', why: 'Le balcon, with the vines beyond. Prenons le café sur le balcon !' },
+      { type: 'order', prompt: 'Could you wake us at seven?', en: 'Tap the words in order.', words: ['Pourriez-vous', 'nous', 'réveiller', 'à', 'sept', 'heures ?'], why: 'The polite question first, then « nous » just before the verb it goes with: « nous réveiller » (wake us).',
+        hints: [
+          { about: ['Pourriez-vous'], t: 'Start with the polite question: « Pourriez-vous… ? » (could you…?).' },
+          { about: ['nous', 'réveiller'], t: 'In French "us" goes BEFORE the verb: « nous réveiller » = wake us.' },
+          { about: ['à', 'sept', 'heures ?'], t: 'The time comes last: « à sept heures » (at seven o\'clock).' },
+        ] },
+      { type: 'choice', prompt: '« Pourriez-vous nous apporter un oreiller de plus ? »', en: 'What are you asking for?', options: [
+        { t: 'One more pillow', why: 'Yes! « De plus » = extra, one more.' },
+        { t: 'A softer pillow', why: 'Softer would be « plus doux ».' },
+        { t: 'No more pillows', why: '« Plus de… » can mean "no more" in a negative sentence, but here it\'s « un oreiller de plus »: one extra.' },
+      ], answer: 'One more pillow' },
+    ],
+
+    sayIt: [
+      { fr: 'Entrez ! Bonjour, madame !', en: 'Come in! Good morning!', hint: 'ahn-TRAY ! bohn-ZHOOR, mah-DAM' },
+      { fr: "Pourriez-vous nous apporter un oreiller de plus, s'il vous plaît ?", en: 'Could you bring us one more pillow, please?', hint: 'poo-ryay-VOO nooz ah-por-TAY uhn oh-ray-YAY duh PLÜS, seel voo PLAY' },
+      { fr: 'Il nous faut deux serviettes.', en: 'We need two towels.', hint: 'eel noo FOH duh sair-VYET' },
+      { fr: 'La climatisation ne marche pas.', en: "The air conditioning isn't working.", hint: 'lah klee-mah-tee-zah-SYOHN nuh MARSH PAH' },
+      { fr: 'Pourriez-vous nous réveiller à sept heures ?', en: 'Could you wake us at seven?', hint: 'poo-ryay-VOO noo ray-vay-YAY ah SET UR' },
+      { fr: 'Quelle vue magnifique !', en: 'What a magnificent view!', hint: 'kel VÜ mahn-yee-FEEK' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -789,6 +891,23 @@ const VOCAB = {
   chemisier: { fr: 'le chemisier', en: 'the blouse', hint: 'luh shuh-mee-ZYAY', tip: 'A man\'s shirt is « une chemise ».' },
   rose: { fr: 'la rose', en: 'the rose', hint: 'lah ROZ', tip: 'The colour pink is « rose » too, and so is rosé champagne: « le champagne rosé ».' },
   costume: { fr: 'le costume', en: 'the suit', hint: 'luh koss-TÜM', tip: 'A man\'s suit. A woman\'s suit is « un tailleur ».' },
+  // the room
+  parquet: { fr: 'le parquet', en: 'the wooden floor', hint: 'luh par-KAY', tip: 'This pattern is « le parquet à chevrons », herringbone. The floor in general is « le sol ».' },
+  tapis: { fr: 'le tapis', en: 'the rug', hint: 'luh tah-PEE', tip: 'A fitted carpet is « la moquette ».' },
+  couloir: { fr: 'le couloir', en: 'the corridor', hint: 'luh koo-LWAHR', tip: 'From « courir », to run.' },
+  nappe: { fr: 'la nappe', en: 'the tablecloth', hint: 'lah NAP', tip: 'A related word came into English: "napkin". A napkin in French is « une serviette ».' },
+  clocher: { fr: 'le clocher', en: 'the church spire (the bell tower)', hint: 'luh kloh-SHAY', tip: 'Where the bells, « les cloches », hang. « L\'esprit de clocher » is small-town loyalty.' },
+  chaises: { fr: 'les chaises', g: 'f', en: 'the chairs', hint: 'lay SHEZ', tip: 'One chair: « une chaise ». An armchair is « un fauteuil ».' },
+  couette: { fr: 'la couette', en: 'the duvet', hint: 'lah KWET', tip: 'Also a ponytail! The green throw on top is « un plaid ».' },
+  cartebienvenue: { fr: 'la carte de bienvenue', en: 'the welcome card', hint: 'lah KART duh byan-vuh-NÜ', tip: '« Bienvenue » = welcome. « Bienvenue en Champagne ! »' },
+  pyjama: { fr: 'le pyjama', en: 'the pyjamas', hint: 'luh pee-zhah-MAH', tip: 'Singular in French: « un pyjama » is one pair.' },
+  tasse: { fr: 'la tasse', en: 'the cup', hint: 'lah TASS', tip: 'With its saucer, « la soucoupe » (the "under-cup"). A flying saucer is « une soucoupe volante »!' },
+  jus: { fr: "le jus d'orange", en: 'the orange juice', hint: "luh ZHÜ doh-RAHNZH", tip: 'Freshly squeezed: « une orange pressée ».' },
+  cafetiere: { fr: 'la cafetière', en: 'the coffee pot', hint: 'lah kaf-TYAIR', tip: 'Also a coffee maker. A coffee with milk: « un café au lait » or « un café crème ».' },
+  confiture: { fr: 'la confiture', en: 'the jam', hint: 'lah kohn-fee-TÜR', tip: 'Strawberry jam: « la confiture de fraises ». Marmalade is « la confiture d\'oranges ».' },
+  oeufs: { fr: 'les œufs brouillés', g: 'm', en: 'the scrambled eggs', hint: 'layz UH broo-YAY', tip: 'One egg is « un œuf » (UHF), but « des œufs » loses the f: dayz UH.' },
+  serviettes: { fr: 'les serviettes', g: 'f', en: 'the towels', hint: 'lay sair-VYET', tip: 'A bath towel: « une serviette de bain ». The same word is a napkin at the table.' },
+  boucles: { fr: "les boucles d'oreilles", g: 'f', en: 'the earrings', hint: "lay BOOKL doh-RAY", tip: '« Une boucle » is a loop (or a curl of hair), « l\'oreille » the ear.' },
   barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },
