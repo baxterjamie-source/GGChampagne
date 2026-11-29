@@ -771,10 +771,10 @@ ${extras([
     const rS = rIn(sj), eS = eIn(sj), rC = rIn(c), eC = eIn(c);
     // the name card: painted blank, held at the same spot in the card and suitcase poses (picture x 198-396,
     // y 442-600, very slightly sloping down to the right). Written here; it shows with those two poses only.
-    // No full surname: « M. et Mme B. » (the tip in lesson_data.js explains the abbreviations).
-    const [kx, ky] = [c.x + 305 * c.s, c.y + 521 * c.s];
+    // No full surname: « M. et Mme B-W » (the tip in lesson_data.js explains the abbreviations).
+    const [kx, ky] = [c.x + 295 * c.s, c.y + 521 * c.s];
     const cardText = pose => `<g class="pose${pose === 'card' ? ' on' : ''}" data-pose="${pose}" transform="translate(${kx.toFixed(1)} ${ky.toFixed(1)}) rotate(1.6)" text-anchor="middle" font-family="'Playfair Display', Georgia, serif">
-      <text y="-1" font-size="7" font-weight="800" fill="#2B2520">M. et Mme B.</text>
+      <text y="-1" font-size="6.2" font-weight="800" fill="#2B2520">M. et Mme B-W</text>
       <text y="9" font-size="5.6" font-style="italic" fill="#B5453A">Bienvenue !</text>
     </g>`;
     // the blank sign over the arrivals doors

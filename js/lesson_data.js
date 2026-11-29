@@ -518,7 +518,7 @@ const LESSONS = [
 
   /* Lesson 5 « Le chauffeur »: just outside arrivals, the same morning as the airport. The limousine belongs to the
      "How we're getting there" reveal (week 4), so this opens the week after. SECRECY: nothing names the hotel, the
-     city or the journey's end; the name card says only « M. et Mme B. ». (If the limo isn't booked after all, or the
+     city or the journey's end; the name card says only « M. et Mme B-W ». (If the limo isn't booked after all, or the
      train isn't taken, revisit the order of Lessons 4 and 5.) */
   {
     week: 5, unlock: '2027-01-29T08:00:00', scene: 'chauffeur', music: 'accordion',
@@ -541,7 +541,7 @@ const LESSONS = [
 
     // poses: sj trolley | greeting | wow; chauffeur card | suitcase | door. Default { sj: 'trolley', chauffeur: 'card' }
     dialogue: [
-      { who: 'chauffeur', fr: 'Bonjour, madame, monsieur. Monsieur et madame B. ?', en: 'Good morning, madam, sir. Mr and Mrs B.?', pose: { sj: 'trolley', chauffeur: 'card' } },
+      { who: 'chauffeur', fr: 'Bonjour, madame, monsieur. Vous êtes Stephanie et Jamie ?', en: 'Good morning, madam, sir. Are you Stephanie and Jamie?', tip: '« Vous êtes… ? » = are you…? His card says « M. et Mme B-W »: M. = Monsieur, Mme = Madame.', pose: { sj: 'trolley', chauffeur: 'card' } },
       { who: 'vous', fr: "Bonjour ! Oui, c'est nous !", en: "Good morning! Yes, that's us!", pose: { sj: 'greeting' }, tip: '« C\'est nous ! » = it\'s us. « C\'est moi ! » = it\'s me.' },
       { who: 'chauffeur', fr: 'Bienvenue en France ! Je suis votre chauffeur.', en: "Welcome to France! I'm your driver." },
       { who: 'chauffeur', fr: 'Vous avez fait bon voyage ?', en: 'Did you have a good trip?', tip: 'Literally "you have made good journey?". You\'ll hear it everywhere you arrive.' },
@@ -567,8 +567,8 @@ const LESSONS = [
     ],
 
     quiz: [
-      { type: 'tap', prompt: 'Touchez la pancarte.', en: 'Tap the right thing in the picture.', answer: 'pancarte', why: 'La pancarte : « M. et Mme B. — Bienvenue ! ». C\'est nous !' },
-      { type: 'choice', prompt: 'Le chauffeur : « Monsieur et madame B. ? »', en: "He's looking for you. You say…", options: [
+      { type: 'tap', prompt: 'Touchez la pancarte.', en: 'Tap the right thing in the picture.', answer: 'pancarte', why: 'La pancarte : « M. et Mme B-W — Bienvenue ! ». C\'est nous !' },
+      { type: 'choice', prompt: 'Le chauffeur : « Vous êtes Stephanie et Jamie ? »', en: "He's looking for you. You say…", options: [
         { t: "Oui, c'est nous !", why: "Yes, that's us! Just right." },
         { t: 'Je suis votre chauffeur.', why: "I'm your driver: that's HIS line." },
         { t: 'Environ une heure.', why: 'About an hour: the answer to « combien de temps ? ».' },
