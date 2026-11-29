@@ -55,6 +55,15 @@ const LESSON_ART = {
     g_tickets: 'lessons/gare/guichetier_tickets.jfif',
     g_point: 'lessons/gare/guichetier_point.jfif',
   },
+  chauffeur: {
+    bg: 'lessons/chauffeur/chauffeur_bg.jfif',
+    sj_trolley: 'lessons/aeroport/sj_trolley.jfif',
+    sj_greeting: 'lessons/chauffeur/sj_greeting.jpg',
+    sj_wow: 'lessons/chauffeur/sj_wow.jfif',
+    c_card: 'lessons/chauffeur/chauffeur.jfif',
+    c_suitcase: 'lessons/chauffeur/chauffeur_suitcase.jpg',
+    c_door: 'lessons/chauffeur/chauffeur_door.jfif',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -736,6 +745,105 @@ ${extras([
   ['cravate', [rG(410, 320, 445, 440)]],
   ['terminal', [eG(246, 588, 50, 25)]],
   ['montre', [eG(509, 578, 20, 20)]],
+])}
+</svg>`;
+  },
+
+  /* Lesson 5: just outside the airport's arrivals doors, the same morning: the chauffeur waits by the limousine.
+     The background (1344x756) is 16:9, handled like the restaurant and the station (x0.82672, ~56 px trimmed each
+     side). In the viewBox: the limousine x 0-436 (y 307-489) with its doors x 60-195, the glass canopy across the
+     top, the arrivals doors x 420-684 (y 248-372) with a blank sign x 486-573 (y 205-230, written on here), the lavender
+     planter from x 734, the bench x 841-994 (y 374-422), the pavement from y ~463. S & J stand just right of the car;
+     the chauffeur stands on the right, facing them. */
+  chauffeur() {
+    const ART = LESSON_ART.chauffeur, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152, the airport's trolley framing in all three poses: content x 89-823, feet at y 1087). Their left
+    // edge at x 415, just clear of the car's headlights; feet at y 612.
+    const sj = { s: 0.4 }; sj.x = 415 - 89 * sj.s; sj.y = 612 - 1087 * sj.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152);
+    // the chauffeur (832x1248, feet at y 1186, body centred on x ~420; all three poses face left, none mirrored),
+    // standing a step further back than S & J, about J's height, centred on x 835
+    const c = { s: 0.35 }; c.x = 835 - 420 * c.s; c.y = 600 - 1186 * c.s;
+    const cImg = img(c, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rC = rIn(c), eC = eIn(c);
+    // the name card: painted blank, held at the same spot in the card and suitcase poses (picture x 198-396,
+    // y 442-600, very slightly sloping down to the right). Written here; it shows with those two poses only.
+    // No full surname: « M. et Mme B. » (the tip in lesson_data.js explains the abbreviations).
+    const [kx, ky] = [c.x + 305 * c.s, c.y + 521 * c.s];
+    const cardText = pose => `<g class="pose${pose === 'card' ? ' on' : ''}" data-pose="${pose}" transform="translate(${kx.toFixed(1)} ${ky.toFixed(1)}) rotate(1.6)" text-anchor="middle" font-family="'Playfair Display', Georgia, serif">
+      <text y="-1" font-size="7" font-weight="800" fill="#2B2520">M. et Mme B.</text>
+      <text y="9" font-size="5.6" font-style="italic" fill="#B5453A">Bienvenue !</text>
+    </g>`;
+    // the blank sign over the arrivals doors
+    const sign = `<text x="529.3" y="222.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#F5F0E0" font-family="'Helvetica Neue', Arial, sans-serif" letter-spacing=".5">Arrivées</text>`;
+    const hit = 'fill="#000" fill-opacity="0"';
+    // a lesson object: hit shapes ('r' / 'e' get their own glow; 'p' paths don't) plus optional glow-only
+    // ellipses `glow: [[cx, cy, rx, ry], …]` for the big painted things whose paths have no natural centre
+    const obj = (id, shapes, glow = []) => `<g class="obj" data-id="${id}">${glow.map(([cx, cy, rx, ry]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      if (k === 'p') return `<path d="${a[0]}" ${hit}/>`;
+      const [x, y, w, h] = a; return `<ellipse class="hl" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Outside the airport: a chauffeur waits by a black limousine" data-pose='{"sj":"trolley","chauffeur":"card"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${sign}
+
+<g class="layer-chauffeur"><g class="waiter">
+  ${cImg('c_card', 'card', true)}${cImg('c_suitcase', 'suitcase')}${cImg('c_door', 'door')}
+  ${cardText('card')}${cardText('suitcase')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_trolley', 'trolley', true)}${sjImg('sj_greeting', 'greeting')}${sjImg('sj_wow', 'wow')}
+</g>
+
+${extras([
+  ['ciel', [['p', 'M0 0 L230 0 L0 85 Z']]],
+  ['mur', [['r', 684, 120, 316, 255]]],
+  ['route', [['p', 'M0 455 L250 480 L500 482 L0 568 Z']]],
+  ['olivier', [['r', 220, 260, 50, 50], ['r', 305, 245, 67, 80], ['r', 762, 205, 55, 95], ['r', 970, 230, 30, 80]]],
+  ['banc', [['r', 900, 372, 100, 52]]],
+])}
+
+${obj('auvent', [['p', 'M235 140 L500 0 L1000 0 L1000 125 L700 170 L400 185 L235 150 Z']], [[650, 95, 300, 75]])}
+${obj('trottoir', [['p', 'M0 570 L500 482 L1000 460 L1000 625 L0 625 Z']], [[640, 575, 330, 50]])}
+${obj('lavande', [['r', 905, 300, 95, 55], ['r', 755, 305, 45, 45], ['r', 272, 308, 103, 32]])}
+${obj('limousine', [['p', 'M0 330 L60 315 L200 305 L300 325 L400 355 L436 380 L436 440 L380 470 L230 490 L0 470 Z']], [[215, 400, 235, 100]])}
+${obj('portiere', [['r', 60, 318, 135, 115]])}
+${obj('chauffeur', [rC(182, 76, 631, 1186)])}
+${obj('valises', [rS(520, 620, 790, 1010)])}
+${obj('casquette', [rC(365, 78, 544, 178)])}
+${obj('pancarte', [rC(198, 442, 396, 600)])}
+${obj('gants', [eC(198, 524, 40, 40), eC(421, 535, 40, 40)])}
+
+${extras([
+  ['phares', [['e', 290, 403, 38, 14], ['e', 416, 396, 12, 10]]],
+  ['immatriculation', [['r', 365, 424, 33, 23]]],
+  ['roue', [['e', 222, 447, 32, 40], ['e', 7, 413, 20, 32]]],
+  ['cheveux', [eS(260, 280, 120, 140)]],
+  ['cheveux', [eS(500, 150, 80, 40)]],
+  ['lunettes', [rS(410, 200, 570, 240)]],
+  ['trench', [rS(110, 380, 380, 760)]],
+  ['robe', [rS(90, 660, 370, 900)]],
+  ['echarpe', [eS(300, 420, 40, 60)]],
+  ['sac', [rS(100, 580, 210, 700)]],
+  ['bottines', [rS(110, 920, 360, 1050)]],
+  ['pull', [rS(370, 310, 620, 580)]],
+  ['pantalon', [rS(360, 580, 490, 960)]],
+  ['chaussures', [rS(350, 910, 540, 1040)]],
+  ['montre', [eS(624, 564, 22, 22)]],
+  ['chariot', [rS(460, 1010, 820, 1090), rS(460, 570, 520, 1010)], 'sj:trolley'],
+  ['costume', [rC(321, 290, 622, 1100)]],
+  ['cravate', [rC(400, 320, 442, 460)]],
+  ['chaussures', [rC(299, 1103, 555, 1181)]],
 ])}
 </svg>`;
   },

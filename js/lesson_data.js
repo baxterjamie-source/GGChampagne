@@ -515,6 +515,107 @@ const LESSONS = [
       { fr: 'Vite, le train part dans cinq minutes !', en: 'Quick, the train leaves in five minutes!', hint: 'VEET, luh TRAN par dahn SANK mee-NÜT' },
     ],
   },
+
+  /* Lesson 5 « Le chauffeur »: just outside arrivals, the same morning as the airport. The limousine belongs to the
+     "How we're getting there" reveal (week 4), so this opens the week after. SECRECY: nothing names the hotel, the
+     city or the journey's end; the name card says only « M. et Mme B. ». (If the limo isn't booked after all, or the
+     train isn't taken, revisit the order of Lessons 4 and 5.) */
+  {
+    week: 5, unlock: '2027-01-29T08:00:00', scene: 'chauffeur', music: 'accordion',
+    titleFr: 'Le chauffeur', titleEn: 'Meeting the driver',
+    dialogueView: { x: 300, y: 165, w: 700, h: 437.5 },
+
+    // outside arrivals: the limousine on the left, the chauffeur on the right
+    objects: [
+      { id: 'chauffeur', fr: 'le chauffeur', en: 'the driver (the chauffeur)', hint: 'luh shoh-FUR', tip: 'Any driver in French, not just a smart one: a bus driver is « un chauffeur de bus ». Literally "the heater": the first ones stoked steam engines!', link: { fr: 'Je suis votre chauffeur.', en: "I'm your driver." } },
+      { id: 'pancarte', fr: 'la pancarte', en: 'the sign (the name card)', hint: 'lah pahn-KART', tip: '« M. » = Monsieur, « Mme » = Madame (no full stop after Mme, since it ends with the same letter as the word). « Mlle » = Mademoiselle, rarely used now.', link: { fr: "C'est nous !", en: "That's us!" } },
+      { id: 'casquette', fr: 'la casquette', en: 'the cap', hint: 'lah kass-KET', tip: 'Any peaked cap, a baseball cap too. A hat with a brim all round is « un chapeau ».', link: { fr: 'Quelle belle casquette !', en: 'What a fine cap!' } },
+      { id: 'gants', fr: 'les gants', g: 'm', en: 'the gloves', hint: 'lay GAHN', tip: 'One glove: « un gant ». White gloves are « des gants blancs »: the colour comes after the noun.', link: { fr: 'Il porte des gants blancs.', en: "He's wearing white gloves." } },
+      { id: 'limousine', fr: 'la limousine', en: 'the limousine', hint: 'lah lee-moo-ZEEN', tip: 'Named after the Limousin region in France, whose shepherds wore a hooded cloak shaped like the early cars\' covered cabins. Any car is « la voiture ».', link: { fr: 'Une limousine ! C\'est magnifique !', en: "A limousine! It's magnificent!" } },
+      { id: 'portiere', fr: 'la portière', en: 'the car door', hint: 'lah por-TYAIR', tip: 'A car or train door is « une portière »; a house door is « une porte ».', link: { fr: 'Il ouvre la portière.', en: 'He opens the car door.' } },
+      { id: 'valises', fr: 'les valises', g: 'f', en: 'the suitcases', hint: 'lay vah-LEEZ', tip: 'They go in « le coffre », the boot (trunk) of the car. A « coffre » is also a chest or a safe.', link: { fr: 'Je prends vos valises.', en: "I'll take your suitcases." } },
+      { id: 'trottoir', fr: 'le trottoir', en: 'the pavement (sidewalk)', hint: 'luh trot-WAHR', tip: 'From « trotter », to trot along. The edge, the kerb, is « le bord du trottoir ».', link: { fr: 'Attendez sur le trottoir.', en: 'Wait on the pavement.' } },
+      { id: 'auvent', fr: "l'auvent", g: 'm', en: 'the canopy', hint: 'loh-VAHN', tip: 'Any canopy or awning over a door. The striped one over a café terrace is « un store ».' },
+      { id: 'lavande', fr: 'la lavande', en: 'the lavender', hint: 'lah lah-VAHND', tip: 'From Latin « lavare », to wash: it scented the washing. The purple fields are « les champs de lavande ».', link: { fr: 'Ça sent bon la lavande !', en: 'That smells lovely, the lavender!' } },
+    ],
+
+    // poses: sj trolley | greeting | wow; chauffeur card | suitcase | door. Default { sj: 'trolley', chauffeur: 'card' }
+    dialogue: [
+      { who: 'chauffeur', fr: 'Bonjour, madame, monsieur. Monsieur et madame B. ?', en: 'Good morning, madam, sir. Mr and Mrs B.?', pose: { sj: 'trolley', chauffeur: 'card' } },
+      { who: 'vous', fr: "Bonjour ! Oui, c'est nous !", en: "Good morning! Yes, that's us!", pose: { sj: 'greeting' }, tip: '« C\'est nous ! » = it\'s us. « C\'est moi ! » = it\'s me.' },
+      { who: 'chauffeur', fr: 'Bienvenue en France ! Je suis votre chauffeur.', en: "Welcome to France! I'm your driver." },
+      { who: 'chauffeur', fr: 'Vous avez fait bon voyage ?', en: 'Did you have a good trip?', tip: 'Literally "you have made good journey?". You\'ll hear it everywhere you arrive.' },
+      { who: 'vous', fr: 'Oui, très bon, merci !', en: 'Yes, very good, thank you!' },
+      { who: 'chauffeur', fr: 'Je prends vos valises.', en: "I'll take your suitcases.", pose: { chauffeur: 'suitcase' }, tip: 'French often uses the present tense for "I\'ll do it right now": « je prends » = I take / I\'ll take.' },
+      { who: 'vous', fr: "Merci, c'est très gentil !", en: "Thank you, that's very kind!", tip: '« Gentil » = kind, nice. The t is soft: zhahn-TEE.' },
+      { who: 'vous', fr: 'Le trajet dure combien de temps ?', en: 'How long is the journey?', tip: '« Le trajet » is one journey from A to B. « Le voyage » is the whole trip.' },
+      { who: 'chauffeur', fr: 'Environ une heure.', en: 'About an hour.', tip: '« Environ » = about, roughly. Careful: « une heure » is also one o\'clock. The question « combien de temps ? » tells you which.' },
+      { who: 'chauffeur', fr: 'Votre voiture vous attend. Installez-vous, je vous en prie.', en: 'Your car is waiting for you. Make yourselves comfortable, please.', pose: { chauffeur: 'door' }, tip: '« Je vous en prie » here means "please, go ahead". After « merci » it means "you\'re welcome".' },
+      { who: 'vous', fr: "Une limousine ! C'est magnifique !", en: "A limousine! It's magnificent!", pose: { sj: 'wow' } },
+      { who: 'chauffeur', fr: 'Avec plaisir. En route !', en: "With pleasure. Let's go!", tip: '« En route ! » = off we go, on our way. English borrowed it from French.' },
+    ],
+
+    cards: [
+      { emoji: '🙋', en: "That's us!", fr: "C'est nous !", hint: 'say NOO', tip: 'Point at the name card and smile!' },
+      { emoji: '✈️', en: 'Did you have a good trip?', fr: 'Vous avez fait bon voyage ?', hint: 'vooz ah-VAY fay bohn vwah-YAHZH' },
+      { emoji: '🧳', en: "I'll take your suitcases", fr: 'Je prends vos valises.', hint: 'zhuh prahn voh vah-LEEZ', tip: '« Vos » = your, for more than one thing. One suitcase: « votre valise ».' },
+      { emoji: '🙏', en: "That's very kind!", fr: "C'est très gentil !", hint: 'say tray zhahn-TEE' },
+      { emoji: '⏱️', en: 'How long is the journey?', fr: 'Le trajet dure combien de temps ?', hint: 'luh trah-ZHAY dür kohn-BYAN duh TAHN', tip: '« Durer » = to last. « Combien de temps » = how much time.' },
+      { emoji: '🕐', en: 'About an hour', fr: 'Environ une heure.', hint: 'ahn-vee-ROHN ün UR', tip: 'Half an hour: « une demi-heure ». An hour and a half: « une heure et demie ».' },
+      { emoji: '🚗', en: 'Make yourselves comfortable', fr: 'Installez-vous.', hint: 'an-stah-LAY VOO', tip: 'You\'ll hear it at the restaurant too, when you\'re shown to your table.' },
+      { emoji: '🤩', en: "It's magnificent!", fr: "C'est magnifique !", hint: 'say mahn-yee-FEEK' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez la pancarte.', en: 'Tap the right thing in the picture.', answer: 'pancarte', why: 'La pancarte : « M. et Mme B. — Bienvenue ! ». C\'est nous !' },
+      { type: 'choice', prompt: 'Le chauffeur : « Monsieur et madame B. ? »', en: "He's looking for you. You say…", options: [
+        { t: "Oui, c'est nous !", why: "Yes, that's us! Just right." },
+        { t: 'Je suis votre chauffeur.', why: "I'm your driver: that's HIS line." },
+        { t: 'Environ une heure.', why: 'About an hour: the answer to « combien de temps ? ».' },
+      ], answer: "Oui, c'est nous !" },
+      { type: 'order', prompt: 'How long is the journey?', en: 'Tap the words in order.', words: ['Le', 'trajet', 'dure', 'combien', 'de', 'temps ?'], why: 'Like « Le train part de quelle voie ? »: the subject first, the question at the end.',
+        hints: [
+          { about: ['Le', 'trajet'], t: 'Start with what you\'re asking about: « Le trajet… » (the journey).' },
+          { about: ['dure'], t: 'Then the verb: « dure » (lasts), from « durer ».' },
+          { about: ['combien', 'de', 'temps ?'], t: '« Combien de temps ? » (how much time?) is one block: combien · de · temps.' },
+        ] },
+      { type: 'tap', prompt: 'Touchez la casquette.', en: 'Tap the right thing in the picture.', answer: 'casquette', why: 'La casquette du chauffeur.' },
+      { type: 'choice', prompt: '« Vous avez fait bon voyage ? »', en: 'You reply…', options: [
+        { t: 'Oui, très bon, merci !', why: 'Yes, very good, thank you! The trip went well.' },
+        { t: 'Bon voyage !', why: 'Have a good trip! That wishes someone a trip that\'s still to come, not one that\'s over.' },
+        { t: 'Je prends vos valises.', why: "I'll take your suitcases: the chauffeur's line, not yours." },
+      ], answer: 'Oui, très bon, merci !' },
+      { type: 'order', prompt: "That's very kind!", en: 'Tap the words in order.', words: ["C'est", 'très', 'gentil !'], why: '« C\'est » + « très » + the describing word, like « C\'est très bon ! ».',
+        hints: [
+          { about: ["C'est"], t: 'Open with « C\'est » (it\'s / that\'s).' },
+          { about: ['très', 'gentil !'], t: '« Très » (very) goes right in front of the word it boosts: « très gentil ».' },
+        ] },
+      { type: 'choice', prompt: '« Le trajet dure combien de temps ? » « Environ une heure. »', en: 'What does he mean?', options: [
+        { t: 'About an hour', why: 'Yes! « Environ » = about, and the question asked how long.' },
+        { t: 'At one o\'clock exactly', why: '« Une heure » can be one o\'clock, but you asked how long, and « environ » means about, not exactly.' },
+        { t: 'Every hour', why: 'Every hour would be « toutes les heures ».' },
+      ], answer: 'About an hour' },
+      { type: 'tap', prompt: 'Touchez la portière.', en: 'Tap the right thing in the picture.', answer: 'portiere', why: 'La portière de la limousine. « Installez-vous ! »' },
+      { type: 'order', prompt: 'Make yourselves comfortable, please.', en: 'Tap the words in order.', words: ['Installez-vous,', 'je', 'vous', 'en', 'prie.'], why: 'An invitation, then the polite « je vous en prie ».',
+        hints: [
+          { about: ['Installez-vous,'], t: 'The invitation comes first: « Installez-vous » (settle in).' },
+          { about: ['je', 'vous', 'en', 'prie.'], t: '« Je vous en prie » is one fixed block: je · vous · en · prie.' },
+        ] },
+      { type: 'choice', prompt: '« Je prends vos valises. »', en: 'You reply…', options: [
+        { t: "Merci, c'est très gentil !", why: "Thank you, that's very kind! Perfect." },
+        { t: "C'est nous !", why: "That's us! You said that when you saw the card." },
+        { t: 'Bienvenue !', why: 'Welcome! That\'s for the person receiving guests: him, not you.' },
+      ], answer: "Merci, c'est très gentil !" },
+    ],
+
+    sayIt: [
+      { fr: "Bonjour ! Oui, c'est nous !", en: "Good morning! Yes, that's us!", hint: 'bohn-ZHOOR ! WEE, say NOO' },
+      { fr: 'Oui, très bon, merci !', en: 'Yes, very good, thank you!', hint: 'WEE, tray BOHN, mair-SEE' },
+      { fr: "Merci, c'est très gentil !", en: "Thank you, that's very kind!", hint: 'mair-SEE, say tray zhahn-TEE' },
+      { fr: 'Le trajet dure combien de temps ?', en: 'How long is the journey?', hint: 'luh trah-ZHAY dür kohn-BYAN duh TAHN' },
+      { fr: "Une limousine ! C'est magnifique !", en: "A limousine! It's magnificent!", hint: 'ün lee-moo-ZEEN ! say mahn-yee-FEEK' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -571,6 +672,14 @@ const VOCAB = {
   terminal: { fr: 'le terminal de paiement', en: 'the card machine', hint: 'luh tair-mee-NAL duh pay-MAHN', tip: 'You\'ll hear « Vous pouvez insérer votre carte » (insert your card) or « sans contact » (contactless).' },
   gilet: { fr: 'le gilet', en: 'the waistcoat (vest)', hint: 'luh zhee-LAY', tip: 'A cardigan is also « un gilet ». A life jacket is « un gilet de sauvetage ».' },
   cravate: { fr: 'la cravate', en: 'the tie', hint: 'lah krah-VAT', tip: 'From « Croate »: Croatian soldiers wore them in 17th-century Paris.' },
+  banc: { fr: 'le banc', en: 'the bench', hint: 'luh BAHN', tip: 'The c is silent. The same root as « la banque »: the first bankers sat on benches!' },
+  // outside the airport
+  route: { fr: 'la route', en: 'the road', hint: 'lah ROOT', tip: '« Bonne route ! » = have a good drive. A motorway is « l\'autoroute ».' },
+  chariot: { fr: 'le chariot', en: 'the luggage trolley', hint: 'luh shah-RYOH', tip: 'The same word for a supermarket trolley (shopping cart).' },
+  phares: { fr: 'les phares', g: 'm', en: 'the headlights', hint: 'lay FAR', tip: '« Un phare » is also a lighthouse.' },
+  immatriculation: { fr: "la plaque d'immatriculation", en: 'the number plate', hint: 'lah PLAK dee-mah-tree-kü-lah-SYOHN', tip: 'Usually just « la plaque ». French plates have a blue strip with F for France.' },
+  roue: { fr: 'la roue', en: 'the wheel', hint: 'lah ROO', tip: 'The little wheels on a suitcase are « les roulettes ». The steering wheel is « le volant ».' },
+  costume: { fr: 'le costume', en: 'the suit', hint: 'luh koss-TÜM', tip: 'A man\'s suit. A woman\'s suit is « un tailleur ».' },
   barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },

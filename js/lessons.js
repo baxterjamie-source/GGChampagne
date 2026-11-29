@@ -16,7 +16,7 @@ const Lessons = (() => {
 
   const STEPS = ['La scène', 'Le dialogue', 'Les cartes', 'Le quiz', 'À dire'];
   const STEPS_EN = ['the scene', 'the conversation', 'flash cards', 'quiz', 'to say aloud'];
-  const WHO = { serveur: 'Le serveur', marchande: 'La marchande', agente: "L'agente", guichetier: 'Le guichetier', vous: 'Vous' };
+  const WHO = { serveur: 'Le serveur', marchande: 'La marchande', agente: "L'agente", guichetier: 'Le guichetier', chauffeur: 'Le chauffeur', vous: 'Vous' };
   const FULL = { x: 0, y: 0, w: 1000, h: 625 };
   const root = q('#lesson'), sceneBox = q('#lesson-scene'), panel = q('#lesson-panel'), foot = q('#lesson-foot');
   let L = null, step = 0, svg = null, onObj = null;
