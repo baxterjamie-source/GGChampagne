@@ -153,7 +153,10 @@ const Lessons = (() => {
 
   /* ---------- Bonus words (v1.12): every tappable thing under the finger, topmost first ---------- */
   const isMain = id => L.objects.some(o => o.id === id);
-  const wordFor = id => L.objects.find(o => o.id === id) || (VOCAB[id] ? { id, ...VOCAB[id] } : null);
+  // a lesson's own words, then the bonus words, then (v1.23) the words of other lessons in the same scene, so a reused
+  // scene's things still answer a tap (Lesson 10's wine rack, Lesson 11's strawberries)
+  const wordFor = id => L.objects.find(o => o.id === id) || (VOCAB[id] ? { id, ...VOCAB[id] } : null)
+    || LESSONS.filter(l => l !== L && l.scene === L.scene).flatMap(l => l.objects).find(o => o.id === id) || null;
   function hitsAt(e) {
     const out = [];
     for (const node of document.elementsFromPoint(e.clientX, e.clientY)) {
@@ -202,7 +205,7 @@ const Lessons = (() => {
     root.classList.add('active');
     requestAnimationFrame(() => root.classList.add('shown'));
     q('#lesson-title').innerHTML = `Leçon ${L.week} · <i>${nb(L.titleFr)}</i>`;
-    sceneBox.innerHTML = LESSON_SCENES[L.scene]();
+    sceneBox.innerHTML = LESSON_SCENES[L.scene](L.sceneOpts || {});   // sceneOpts: a lesson's own touches (Lesson 11's map)
     svg = sceneBox.querySelector('svg');
     LESSON_SCENES.prepare(svg);   // keys the green-screen layers, then shows them
     svg.addEventListener('click', e => {
@@ -474,7 +477,7 @@ const Lessons = (() => {
       heading(Q.prompt, Q.en);
       // Every question can be retried: a wrong try never shows the answer, it explains what she DID pick.
       // Only a right first try scores. Once it's right, she can still tap the other options to read about them.
-      let tries = 0, solved = false;
+      let tries = 0, solved = false, listenTail = null;
       if (Q.type === 'tap') {
         const note = el('div', 'feedback no'); note.hidden = true; panel.append(note);
         onObj = hits => {
@@ -492,8 +495,39 @@ const Lessons = (() => {
           note.prepend(sayBtn(o.fr));
           Voice.say(o.fr);
         };
-      } else if (Q.type === 'choice') {
+      }
+      // v1.23 listening: { type: 'listen', who, line, lineEn, prompt, en, reply?, options, answer }. The line is only
+      // heard (🔊 / 🐢, as often as she likes, free); its words appear once she has the right answer. Options are
+      // English (what did they mean?) or, with reply: true, French (what do you answer?). « Lire » shows the words
+      // early, for when hearing it isn't working, but then it no longer counts as right first time.
+      if (Q.type === 'listen') {
+        const speaker = Q.who && obj(Q.who);
+        const play = (rate, b) => {
+          Voice.say(Q.line, b, rate);
+          if (speaker) { speaker.classList.remove('talking'); void speaker.getBBox(); speaker.classList.add('talking'); }
+        };
+        const box = el('div', 'listen-box');
+        const hear = el('button', 'listen-btn', '🔊 Écouter <small>· listen</small>'), slow = el('button', 'listen-btn', '🐢 Lentement <small>· slowly</small>');
+        hear.onclick = () => play(undefined, hear); slow.onclick = () => play(SLOW, slow);
+        box.append(hear, slow);
+        panel.append(box);
+        if (SFX.muted) panel.append(el('p', 'en small', '🔇 Sound is off in this test link (?mute): use « Lire » to see the words.'));
+        const reveal = el('div', 'listen-reveal'); reveal.hidden = true;
+        const showWords = () => {
+          if (!reveal.hidden) return;
+          reveal.innerHTML = `<span class="who">${WHO[Q.who] || ''}</span><span class="fr">${nb(Q.line)}</span><span class="en">${Q.lineEn || ''}</span>`;
+          reveal.querySelector('.fr').append(sayBtn(Q.line));
+          reveal.hidden = false; peekBtn.remove();
+        };
+        const peekBtn = el('button', 'link-btn', '👀 Lire · <i>show me the words</i>');
+        peekBtn.onclick = () => { if (!solved) tries = Math.max(tries, 1) + 1; showWords(); };
+        Q._reveal = showWords;
+        setTimeout(() => { if (qs[qi] === Q) play(undefined, hear); }, 400);   // heard once as the question opens
+        listenTail = [reveal, peekBtn];
+      }
+      if (Q.type === 'choice' || Q.type === 'listen') {
         const opts = el('div', 'options');
+        const english = Q.type === 'listen' && !Q.reply;   // English options: not read aloud by the French voice
         shuffle(Q.options.map(o => typeof o === 'string' ? { t: o } : o)).forEach(o => {
           const wrap = el('div', 'opt-wrap'), b = el('button', 'opt', nb(o.t)), why = el('div', 'opt-why');
           why.hidden = true;
@@ -503,13 +537,13 @@ const Lessons = (() => {
             b.classList.add(ok ? 'right' : 'wrong');
             why.hidden = false;
             why.innerHTML = (ok ? '✓ ' : '✗ ') + nb(o.why || explainPhrase(o.t));
-            why.prepend(sayBtn(o.t));
-            Voice.say(o.t);
-            if (ok && !solved) solve(Q, Q.answer, true);
+            if (!english) { why.prepend(sayBtn(o.t)); Voice.say(o.t); }
+            if (ok && !solved) { if (Q._reveal) Q._reveal(); solve(Q, Q.type === 'listen' ? Q.line : Q.answer, true); }
           };
           wrap.append(b, why); opts.append(wrap);
         });
         panel.append(opts);
+        if (listenTail) panel.append(...listenTail);
         panel.append(el('p', 'en small', 'Tap any answer to see why it is or isn\'t right.'));
       } else if (Q.type === 'order') {
         // N slots; tapping a pool word fills the first empty slot. Vérifier marks each slot green or red.
@@ -580,7 +614,7 @@ const Lessons = (() => {
         }
         const fb = el('div', 'feedback ok', ok ? '🥂 <b>Exact !</b> Spot on, first time.' : '🥂 <b>Voilà !</b> You got there.');
         fb.append(sayBtn(right));
-        if (Q.why && Q.type !== 'choice') fb.append(el('div', 'why', nb(Q.why)));
+        if (Q.why && Q.type !== 'choice' && Q.type !== 'listen') fb.append(el('div', 'why', nb(Q.why)));
         panel.append(fb);
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         if (!quiet) Voice.say(right);

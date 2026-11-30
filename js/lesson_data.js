@@ -429,7 +429,7 @@ const LESSONS = [
       { id: 'billet', fr: 'le billet', en: 'the ticket', hint: 'luh bee-YAY', tip: 'The double l sounds like a y. A banknote is « un billet » too: « un billet de vingt euros ».', link: { fr: "Deux billets, s'il vous plaît.", en: 'Two tickets, please.' } },
       { id: 'departs', fr: 'le tableau des départs', en: 'the departures board', hint: 'luh tah-BLOH day day-PAR', tip: 'The twin of the airport\'s « tableau des arrivées ». It reads « À l\'heure » (on time), « Retardé » (delayed), « Prévu » (expected). Look for our train at 09:10!', link: { fr: 'Notre train est à l\'heure !', en: 'Our train is on time!' } },
       { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: 'A big clock on a wall or a tower. A watch is « une montre », an alarm clock « un réveil ».', link: { fr: 'Il est neuf heures cinq.', en: "It's five past nine." } },
-      { id: 'composteur', fr: 'le composteur', en: 'the ticket validator', hint: 'luh kohn-poss-TUR', tip: 'You slide a paper ticket in and it stamps the date and time on it: « composter son billet ». An e-ticket on your phone doesn\'t need it.', link: { fr: "N'oubliez pas de composter !", en: "Don't forget to validate (your ticket)!" } },
+      { id: 'composteur', fr: 'le composteur', en: 'the ticket validator', hint: 'luh kohn-poss-TUR', tip: 'You may still see these yellow machines, but you no longer need them: since 2022–23 SNCF tickets aren\'t validated (« compostés ») any more. The inspector, « le contrôleur », checks them on the train.', link: { fr: 'Gardez vos billets pour le contrôle.', en: 'Keep your tickets for the inspection.' } },
       { id: 'voie', fr: 'la voie', en: 'the track (the platform number)', hint: 'lah VWAH', tip: 'Trains leave from « la voie 2 », track 2. The platform you stand on is « le quai ».', link: { fr: 'Le train part de quelle voie ?', en: 'Which track does the train leave from?' } },
       { id: 'quai', fr: 'le quai', en: 'the platform', hint: 'luh KAY', tip: 'Also a riverside street: in Paris, « les quais de la Seine ».', link: { fr: "C'est le bon quai ?", en: 'Is this the right platform?' } },
       { id: 'train', fr: 'le train', en: 'the train', hint: 'luh TRAN', tip: 'A local train is « un TER », a high-speed one « un TGV » (said tay-zhay-VAY). « Le prochain train » is the next train.', link: { fr: 'Le train part dans cinq minutes !', en: 'The train leaves in five minutes!' } },
@@ -446,7 +446,7 @@ const LESSONS = [
       { who: 'vous', fr: 'Je peux payer par carte ?', en: 'Can I pay by card?', tip: 'Cash is « en espèces ».' },
       { who: 'guichetier', fr: 'Bien sûr. Voilà vos billets. Bon voyage !', en: 'Of course. Here are your tickets. Have a good trip!', pose: { guichetier: 'tickets' } },
       { who: 'vous', fr: 'Merci ! Le train part de quelle voie ?', en: 'Thank you! Which track does the train leave from?', pose: { sj: 'tickets', guichetier: 'hello' } },
-      { who: 'guichetier', fr: 'Voie deux, à gauche. Compostez vos billets !', en: 'Track two, on the left. Validate your tickets!', pose: { guichetier: 'point' }, tip: 'The little yellow machine by the door is « le composteur ».' },
+      { who: 'guichetier', fr: 'Voie deux, à gauche. Gardez vos billets pour le contrôle.', en: 'Track two, on the left. Keep your tickets for the inspection.', pose: { guichetier: 'point' }, tip: '« Le contrôle » = the ticket check on the train. The old yellow machines (« les composteurs ») aren\'t needed any more.' },   // v1.23: was « Compostez vos billets ! » (SNCF dropped validation in 2022–23)
       { who: 'vous', fr: "Le train est à l'heure ?", en: 'Is the train on time?' },
       { who: 'guichetier', fr: 'Oui, mais dépêchez-vous : il est déjà neuf heures cinq !', en: "Yes, but hurry: it's already five past nine!", pose: { guichetier: 'hello' }, tip: 'Look at the clock! « Dépêchez-vous » = hurry up. Late is « en retard ».' },
       { who: 'vous', fr: 'Vite, le train part dans cinq minutes !', en: 'Quick, the train leaves in five minutes!', pose: { sj: 'hurry' }, tip: '« Dans cinq minutes » = in five minutes\' time.' },
@@ -464,7 +464,7 @@ const LESSONS = [
     ],
 
     quiz: [
-      { type: 'tap', prompt: 'Touchez le composteur.', en: 'Tap the right thing in the picture.', answer: 'composteur', why: 'Le composteur, the little yellow machine by the door. Slide the ticket in: clac !' },
+      { type: 'tap', prompt: 'Touchez le quai.', en: 'Tap the right thing in the picture.', answer: 'quai', why: 'Le quai, the platform, through the doorway. Our train leaves from « voie 2 ».' },
       { type: 'choice', prompt: '« Un aller simple ou un aller-retour ? »', en: "You're coming back tonight. You say…", options: [
         { t: "Un aller-retour, s'il vous plaît.", why: 'A return, please. There and back: « aller » then « retour ».' },
         { t: "Un aller simple, s'il vous plaît.", why: 'A single: just going, not coming back. Not if you\'re back tonight!' },
@@ -1128,6 +1128,112 @@ const LESSONS = [
       { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day.", hint: 'zhuh vay PRAHN-druh luh plah dü ZHOOR' },
       { fr: 'Une entrée à partager, et deux plats.', en: 'A starter to share, and two mains.', hint: 'ün ahn-TRAY ah par-tah-ZHAY, ay duh PLAH' },
       { fr: "À point, s'il vous plaît.", en: 'Medium, please.', hint: 'ah PWAN, seel voo PLAY' },
+    ],
+  },
+
+  {
+    // v1.23: the first lesson of the new plan (reveal_app/CURRICULUM_CHECK.md): directions, the biggest gap the check
+    // found. Lesson 2's market square again (same art); the notice board shows a little village map this time
+    // (sceneOpts.board = 'plan'), and the dialogue's directions match it. First lesson with listening questions.
+    week: 11, unlock: '2027-03-12T08:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
+    titleFr: 'Dans le village', titleEn: 'Asking the way',
+    dialogueView: { x: 50, y: 145, w: 760, h: 475 },
+
+    // where things are: each link teaches one direction word or a place word (devant, sous, derrière, en face de…)
+    objects: [
+      { id: 'marchande', fr: 'la marchande', en: 'the stallholder', hint: 'lah mar-SHAHND', tip: 'Shopkeepers know every street. Start with « Excusez-moi » and they\'ll happily point the way.', link: { fr: 'Excusez-moi, nous cherchons la boulangerie.', en: "Excuse me, we're looking for the bakery." } },
+      { id: 'affiche', fr: 'le plan du village', g: 'm', en: 'the village map', hint: 'luh PLAHN dü vee-LAZH', tip: 'A town map is « un plan »; a road map is « une carte ». The red dot says « Vous êtes ici », you are here.', link: { fr: 'Vous pouvez me montrer sur le plan ?', en: 'Can you show me on the map?' } },
+      { id: 'mairie', fr: 'la mairie', en: 'the town hall', hint: 'lah meh-REE', tip: '« En face de » = opposite, facing. On the map, the bakery is right across the street from the town hall.', link: { fr: 'La boulangerie est en face de la mairie.', en: 'The bakery is opposite the town hall.' } },
+      { id: 'drapeau', fr: 'le drapeau', en: 'the flag', hint: 'luh drah-POH', tip: '« Devant » = in front of; its opposite is « derrière », behind.', link: { fr: 'Le drapeau est devant la mairie.', en: 'The flag is in front of the town hall.' } },
+      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: '« En haut » = up, at the top; « en bas » = down, at the bottom. Handy in a lift too!', link: { fr: "L'horloge est en haut de la mairie.", en: 'The clock is at the top of the town hall.' } },
+      { id: 'parasol', fr: 'le parasol', en: 'the sunshade', hint: 'luh pah-rah-SOL', tip: '« Sous » = under; « sur » = on. Easy to mix up: « sous » has the "oo" sound, like "under" goes down.', link: { fr: "L'étal est sous le parasol.", en: 'The stall is under the sunshade.' } },
+      { id: 'etal', fr: "l'étal", g: 'm', en: 'the market stall', hint: 'lay-TAL', tip: '« Sur » = on, on top of.', link: { fr: "Les fraises sont sur l'étal.", en: 'The strawberries are on the stall.' } },
+      { id: 'arbre', fr: "l'arbre", g: 'm', en: 'the tree', hint: 'LARBR', tip: '« Derrière » = behind. The tree stands behind the stall and its sunshade.', link: { fr: "L'arbre est derrière l'étal.", en: 'The tree is behind the stall.' } },
+      { id: 'rue', fr: 'la rue', en: 'the street', hint: 'lah RÜ', tip: 'Count the streets: « la première rue » (the first), « la deuxième » (the second), « la troisième » (the third).', link: { fr: 'Prenez la deuxième rue à gauche.', en: 'Take the second street on the left.' } },
+      { id: 'lanterne', fr: 'la lanterne', en: 'the lantern', hint: 'lah lahn-TAIRN', tip: '« À côté de » = next to, beside.', link: { fr: 'Il y a une lanterne à côté de la porte.', en: "There's a lantern next to the door." } },
+    ],
+
+    // poses: sj browsing | asking | paying | tasting; marchande rest | hello | bag | clock (pointing up at the town hall)
+    dialogue: [
+      { who: 'vous', fr: 'Excusez-moi, madame. Nous cherchons la boulangerie.', en: "Excuse me, madam. We're looking for the bakery.", pose: { sj: 'asking', marchande: 'rest' }, tip: '« Chercher » = to look for. « Nous cherchons… » works for anything: a street, a shop, a toilet.' },
+      { who: 'marchande', fr: "La boulangerie ? C'est tout près ! Juste en face de la mairie.", en: "The bakery? It's very close! Right opposite the town hall.", pose: { marchande: 'clock' }, tip: '« Tout près » = very close. « En face de » = opposite.' },
+      { who: 'vous', fr: "Merci ! Et la pharmacie, c'est loin ?", en: 'Thank you! And the pharmacy, is it far?', tip: '« C\'est loin ? » = is it far? Its opposite: « C\'est près ? »' },
+      { who: 'marchande', fr: "Non, c'est à cinq minutes à pied. Allez tout droit, puis prenez la deuxième rue à gauche.", en: "No, it's five minutes on foot. Go straight on, then take the second street on the left.", pose: { marchande: 'hello' }, tip: 'Careful: « tout droit » (straight on) and « à droite » (on the right) sound alike. Listen for « tout ».' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer sur le plan ?", en: "Sorry, I don't hear very well. Can you show me on the map?", pose: { sj: 'asking' }, tip: 'A finger on a map beats any amount of repeating. Phone maps work too: « Vous pouvez me montrer ? »' },
+      { who: 'marchande', fr: 'Bien sûr ! Regardez : nous sommes ici. Tout droit… la deuxième à gauche… et voilà, la pharmacie !', en: "Of course! Look: we're here. Straight on… the second on the left… and there's the pharmacy!", pose: { marchande: 'rest' }, tip: 'On the board: the red dot, up the main street, the second turning on the left, the green cross.' },
+      { who: 'vous', fr: "Ah, je vois ! Merci beaucoup. Et l'église ?", en: 'Ah, I see! Thank you very much. And the church?' },
+      { who: 'marchande', fr: "L'église est au bout de la rue, tout droit. Vous ne pouvez pas la manquer !", en: "The church is at the end of the street, straight on. You can't miss it!", tip: '« Au bout de » = at the end of. « Vous ne pouvez pas la manquer » = you can\'t miss it.' },
+      { who: 'vous', fr: 'Et la gare, on peut y aller à pied ?', en: 'And the station, can we walk there?', tip: '« Y » = there. « On peut y aller à pied ? » = can we go there on foot?' },
+      { who: 'marchande', fr: "Oh non, c'est loin ! Prenez un taxi, ou le bus devant la mairie.", en: "Oh no, it's far! Take a taxi, or the bus in front of the town hall.", pose: { marchande: 'clock' } },
+      { who: 'vous', fr: 'Merci beaucoup, madame. Bonne journée !', en: 'Thank you very much, madam. Have a good day!', pose: { sj: 'browsing', marchande: 'hello' } },
+      { who: 'marchande', fr: 'Bonne promenade !', en: 'Enjoy your walk!', tip: '« Une promenade » = a walk, a stroll. « Se promener » = to go for a walk.' },
+    ],
+
+    cards: [
+      { emoji: '🧭', en: "Excuse me, we're looking for the bakery", fr: 'Excusez-moi, nous cherchons la boulangerie.', hint: 'ex-kü-zay MWAH, noo shair-SHOHN lah boo-lahn-zhuh-REE' },
+      { emoji: '📏', en: 'Is it far?', fr: "C'est loin ?", hint: 'say LWAN', tip: '« C\'est tout près » = it\'s very close.' },
+      { emoji: '⬆️', en: 'Go straight on', fr: 'Allez tout droit.', hint: 'ah-LAY too DRWAH', tip: '« Tout droit » = straight on; « à droite » = on the right. Listen for « tout »!' },
+      { emoji: '⬅️', en: 'Take the second street on the left', fr: 'Prenez la deuxième rue à gauche.', hint: 'pruh-NAY lah duh-ZYEM RÜ ah GOHSH' },
+      { emoji: '🏛️', en: 'Opposite the town hall', fr: 'En face de la mairie', hint: 'ahn FASS duh lah meh-REE' },
+      { emoji: '🚶', en: "Five minutes' walk", fr: 'À cinq minutes à pied', hint: 'ah SANK mee-NÜT ah PYAY' },
+      { emoji: '🗺️', en: 'Can you show me on the map?', fr: 'Vous pouvez me montrer sur le plan ?', hint: 'voo poo-VAY muh mohn-TRAY sür luh PLAHN', tip: 'The best question there is when the answer is hard to hear.' },
+      { emoji: '🔚', en: 'At the end of the street', fr: 'Au bout de la rue', hint: 'oh BOO duh lah RÜ' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'marchande', line: "C'est tout près, juste en face de la mairie.", lineEn: "It's very close, right opposite the town hall.",
+        prompt: 'You ask where the bakery is. What does she say?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "It's very close, opposite the town hall", why: '« Tout près » = very close, « en face de » = opposite.' },
+        { t: "It's far, behind the town hall", why: 'Far would be « loin », behind « derrière ».' },
+        { t: "It's next to the church", why: 'That would be « à côté de l\'église ».' },
+      ], answer: "It's very close, opposite the town hall" },
+      { type: 'tap', prompt: 'Touchez ce qui est devant la mairie.', en: 'Tap what is in front of the town hall.', answer: 'drapeau', why: 'Le drapeau est devant la mairie: « devant » = in front of.' },
+      { type: 'choice', prompt: '« Allez tout droit. »', en: 'Which way do you go?', options: [
+        { t: 'Straight on', why: 'Yes: « tout droit » = straight on.' },
+        { t: 'On the right', why: 'That\'s « à droite ». They sound alike: listen for « tout ».' },
+        { t: 'All the way back', why: 'Back would be « revenez » or « faites demi-tour ».' },
+      ], answer: 'Straight on' },
+      { type: 'order', prompt: 'Take the second street on the left.', en: 'Tap the words in order.', words: ['Prenez', 'la', 'deuxième', 'rue', 'à', 'gauche.'], why: '« Prenez » (take) + « la deuxième rue » (the second street) + « à gauche » (on the left).',
+        hints: [
+          { about: ['Prenez'], t: 'Directions start with the verb: « Prenez… », « Allez… », « Tournez… ».' },
+          { about: ['la', 'deuxième', 'rue'], t: 'Numbers like « deuxième » (second) come BEFORE the noun: « la deuxième rue ».' },
+          { about: ['à', 'gauche.'], t: '« À gauche » (on the left) goes last, as in English.' },
+        ] },
+      { type: 'listen', who: 'marchande', reply: true, line: "La pharmacie ? Oh, c'est à vingt minutes à pied.", lineEn: "The pharmacy? Oh, it's twenty minutes on foot.",
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: "C'est loin ! On peut prendre un taxi ?", why: 'Twenty minutes on foot is a long way: « C\'est loin ! » and ask about a taxi.' },
+        { t: "Merci, c'est tout près !", why: 'Twenty minutes isn\'t « tout près » (very close). Listen for « vingt ».' },
+        { t: "Deux billets, s'il vous plaît.", why: 'Two tickets: that\'s for the station counter, not here.' },
+      ], answer: "C'est loin ! On peut prendre un taxi ?" },
+      { type: 'tap', prompt: 'Touchez ce qui est sous le parasol.', en: 'Tap what is under the sunshade.', answer: 'etal', why: 'L\'étal est sous le parasol: « sous » = under.' },
+      { type: 'order', prompt: 'Can you show me on the map?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'me', 'montrer', 'sur', 'le', 'plan ?'], why: '« Vous pouvez » (can you) + « me montrer » (show me) + « sur le plan » (on the map).',
+        hints: [
+          { about: ['Vous', 'pouvez'], t: 'Start with « Vous pouvez… ? » (can you…?), then the voice goes up at the end.' },
+          { about: ['me', 'montrer'], t: '« Me » (me) goes BEFORE the verb: « me montrer », show me. Never « montrer me ».' },
+          { about: ['sur', 'le', 'plan ?'], t: '« Sur le plan » (on the map) comes last.' },
+        ] },
+      { type: 'listen', who: 'marchande', line: "L'église est au bout de la rue. Vous ne pouvez pas la manquer !", lineEn: "The church is at the end of the street. You can't miss it!",
+        prompt: 'Where is the church?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'At the end of the street', why: '« Au bout de la rue » = at the end of the street.' },
+        { t: 'Behind the town hall', why: 'That would be « derrière la mairie ».' },
+        { t: 'On the second street on the left', why: 'That was the way to the pharmacy: « la deuxième rue à gauche ».' },
+      ], answer: 'At the end of the street' },
+      { type: 'tap', prompt: "Touchez ce qui est derrière l'étal.", en: 'Tap what is behind the stall.', answer: 'arbre', why: 'L\'arbre est derrière l\'étal: « derrière » = behind.' },
+      { type: 'order', prompt: 'The bakery is opposite the town hall.', en: 'Tap the words in order.', words: ['La', 'boulangerie', 'est', 'en', 'face', 'de', 'la', 'mairie.'], why: '« En face de » (opposite) is one block of three words.',
+        hints: [
+          { about: ['La', 'boulangerie', 'est'], t: 'Same start as English: « La boulangerie est… » (the bakery is…).' },
+          { about: ['en', 'face', 'de'], t: '"Opposite" is three words in French, always in this order: « en face de ».' },
+          { about: ['la', 'mairie.'], t: 'Then the place it faces: « la mairie ».' },
+        ] },
+    ],
+
+    sayIt: [
+      { fr: 'Excusez-moi, nous cherchons la boulangerie.', en: "Excuse me, we're looking for the bakery.", hint: 'ex-kü-zay MWAH, noo shair-SHOHN lah boo-lahn-zhuh-REE' },
+      { fr: "C'est loin ?", en: 'Is it far?', hint: 'say LWAN' },
+      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer sur le plan ?", en: "Sorry, I don't hear very well. Can you show me on the map?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh mohn-TRAY sür luh PLAHN' },
+      { fr: 'Tout droit, puis la deuxième rue à gauche.', en: 'Straight on, then the second street on the left.', hint: 'too DRWAH, pwee lah duh-ZYEM RÜ ah GOHSH' },
+      { fr: 'On peut y aller à pied ?', en: 'Can we walk there?', hint: 'ohn puh ee ah-LAY ah PYAY' },
+      { fr: "L'église est au bout de la rue.", en: 'The church is at the end of the street.', hint: 'lay-GLEEZ ay oh BOO duh lah RÜ' },
     ],
   },
 ];

@@ -419,7 +419,7 @@ ${extras([
      onto the viewBox at x0.78125. In the viewBox: the notice board x 43-215 (its blank paper x 92-180, y 307-437,
      written on here), the town hall x 465-809 with its clock at (615.6, 114.8), the stall x 570-957 under its parasol
      (y 199-301). S & J stand left of centre; the stallholder stands in front of the left end of her stall, facing them. */
-  marche() {
+  marche(opts = {}) {
     const ART = LESSON_ART.marche, bg = assetUrl('images/' + ART.bg);
     // S & J standing (864x1152, the same framing in all four poses: content x 64-742 (to 828 when J holds out the
     // coins), feet at y 1078). Centred on x 285, feet at y 610.
@@ -447,6 +447,27 @@ ${extras([
       ${T(411, 8.5, 'et le mercredi', 'font-style="italic"')}
       ${T(423, 8.5, 'matin', 'font-style="italic"')}
     </g>`;
+    // v1.23, Lesson 11 (opts.board = 'plan'): a little village map on the same paper instead, matching the
+    // directions in the dialogue: you are here (the square, bottom) → straight on up the main street → the church at
+    // the end; the town hall on the right with the bakery opposite; the pharmacy at the end of the SECOND street on
+    // the left; the station off to the right, far away
+    const road = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B9A584" stroke-width="5.5" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F4ECDC" stroke-width="3.6" stroke-linecap="round"/>`;
+    const L = (x, y, txt, size = 5.2, anchor = 'middle', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" ${extra}>${txt}</text>`;
+    const plan = `<g font-family="Lato, system-ui, sans-serif" fill="#4A2E1C">
+      ${L(136, 317, 'Plan du village', 7, 'middle', `font-family="'Playfair Display', Georgia, serif" font-weight="700"`)}
+      ${road(136, 427, 136, 337)}${road(136, 398, 98, 398)}${road(136, 368, 98, 368)}${road(136, 352, 177, 352)}
+      <g stroke="#4A2E1C" stroke-width=".7" fill="#E8D9BC"><rect x="131" y="327" width="10" height="7"/><path d="M130 327 L136 322.5 L142 327 Z"/></g>
+      <line x1="136" y1="319.5" x2="136" y2="322.5" stroke="#4A2E1C" stroke-width=".6"/><line x1="134.6" y1="320.6" x2="137.4" y2="320.6" stroke="#4A2E1C" stroke-width=".6"/>
+      ${L(145, 332, 'Église', 5.2, 'start')}
+      <rect x="140.5" y="404" width="28" height="11" rx="1" fill="#E3D3EE" stroke="#4A2E1C" stroke-width=".6"/>${L(154.5, 411.5, 'Mairie', 5)}
+      <rect x="101" y="404" width="31" height="11" rx="1" fill="#F6D9A8" stroke="#4A2E1C" stroke-width=".6"/>${L(116.5, 411.3, 'Boulangerie', 4.5)}
+      <g fill="#2E9B57"><rect x="100" y="364.3" width="7.4" height="2.4"/><rect x="102.5" y="361.8" width="2.4" height="7.4"/></g>
+      ${L(100, 360, 'Pharmacie', 5, 'start')}
+      ${L(176, 348, 'Gare →', 5.2, 'end')}${L(176, 360, '20 min', 4.4, 'end', 'font-style="italic"')}
+      ${L(123, 395, '1<tspan font-size="3.4" dy="-1.6">re</tspan>', 4.2, 'middle', 'fill="#8C6E4E"')}
+      ${L(123, 365, '2<tspan font-size="3.4" dy="-1.6">e</tspan>', 4.2, 'middle', 'fill="#8C6E4E"')}
+      <circle cx="136" cy="424" r="2.8" fill="#D93B2B" stroke="#fff" stroke-width=".7"/>${L(141, 427, 'Vous êtes ici', 4.6, 'start', 'fill="#D93B2B" font-weight="700"')}
+    </g>`;
     const hit = 'fill="#000" fill-opacity="0"';
 
     return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Saturday-morning market on a village square" data-pose='{"sj":"browsing","marchande":"rest"}'>
@@ -457,7 +478,7 @@ ${extras([
 </defs>
 <image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
 ${clock}
-${notice}
+${opts.board === 'plan' ? plan : notice}
 
 <g class="layer-marchande"><g class="waiter">
   ${mImg('m_rest', 'rest', true)}${mImg('m_hello', 'hello')}${mImg('m_bag', 'bag')}${mImg('m_clock', 'clock')}
@@ -478,6 +499,7 @@ ${extras([
   ['porte', [['r', 0, 295, 35, 105]]],
   ['arbre', [['r', 790, 120, 70, 190]]],
   ['paves', [['r', 0, 400, 1000, 225]]],
+  ['rue', [['p', 'M405 382 L470 372 L600 380 L600 405 L405 412 Z']]],   // v1.23: the street running back past the town hall
   ['etal', [['p', 'M590 432 L960 432 L960 600 L590 600 Z']]],
   ['cagette', [['r', 900, 515, 100, 85]]],
   ['trench', [['r', 185, 320, 120, 165]]],

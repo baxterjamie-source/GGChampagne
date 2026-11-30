@@ -200,6 +200,20 @@ html, body {
 .wrow.open { border-color: var(--gold); }
 .wrow.open .tip { display: block; }
 
+/* listening questions (v1.23): hear it first, the words appear once it's understood */
+.listen-box { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
+.listen-btn {
+  border: 1px solid var(--gold); background: rgba(232,200,114,.1); color: var(--gold-hi); cursor: pointer;
+  border-radius: 999px; padding: 12px 20px; font: 700 1.05rem var(--sans);
+}
+.listen-btn small { font-weight: 400; opacity: .75; }
+.listen-btn.pulse { animation: rise-in .35s ease; }
+.listen-reveal { margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: rgba(251,245,233,.06); border: 1px solid rgba(232,200,114,.35); animation: rise-in .35s ease; }
+.listen-reveal[hidden] { display: none; }
+.listen-reveal .who { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); }
+.listen-reveal .fr { display: block; font-family: var(--serif); font-size: 1.2rem; }
+.listen-reveal .en { display: block; font-size: .9rem; opacity: .8; }
+
 /* ---------- French lesson ---------- */
 #lesson {
   z-index: 8; justify-content: flex-start; align-items: stretch;
