@@ -100,6 +100,15 @@ const LESSON_ART = {
     f_taste: 'lessons/fromagerie/fromagere_taste.jpg',
     f_parcel: 'lessons/fromagerie/fromagere_parcel.jpg',
   },
+  tourisme: {
+    bg: 'lessons/tourisme/tourisme_bg.jpg',
+    sj_asking: 'lessons/tourisme/sj_tourisme.jpg',
+    sj_ecrire: 'lessons/tourisme/sj_tourisme_ecrire.jpg',
+    sj_merci: 'lessons/tourisme/sj_tourisme_merci.jpg',
+    c_hello: 'lessons/tourisme/conseiller.jpg',
+    c_ecrire: 'lessons/tourisme/conseiller_ecrire.jpg',
+    c_depliant: 'lessons/tourisme/conseiller_depliant.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1311,4 +1320,120 @@ ${extras([
 ])}
 </svg>`;
   },
+
+  /* Lesson 12 (v1.24): a small village tourist office (generic: no town, logo or real tour). The background
+     (1344x756) is 16:9, handled like the cellar (x0.82672, ~56 px trimmed each side). Placed from a grid snapshot:
+     see the comments on each piece. */
+  tourisme() {
+    const ART = LESSON_ART.tourisme, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152, all three poses share one framing: content x 164-678, feet at y 1071, centred on x ~420).
+    // Centred on x 320, feet at y 612, like the cheese shop.
+    const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152);
+    // the adviser and his desk in one cut-out (832x1248, the same framing in all three poses: content x 56-768, the
+    // desk's feet at y 1205; he faces left, none mirrored). The desk centred on x 865 (right of the cheese shop's 830,
+    // so his waving hand leaves the noticeboard readable), feet at y 600.
+    const c = { s: 0.35 }; c.x = 865 - 412 * c.s; c.y = 600 - 1205 * c.s;
+    const cImg = img(c, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rC = rIn(c), eC = eIn(c);
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+    const painted = TOURISME_PAINT();
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A small, sunny village tourist office" data-pose='{"sj":"asking","conseiller":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${painted}
+
+<g class="layer-conseiller"><g class="waiter">
+  ${cImg('c_hello', 'hello', true)}${cImg('c_ecrire', 'ecrire')}${cImg('c_depliant', 'depliant')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_asking', 'asking', true)}${sjImg('sj_ecrire', 'ecrire')}${sjImg('sj_merci', 'merci')}
+</g>
+
+${extras([
+  ['mur', [['r', 400, 85, 600, 370]]],
+  ['sol', [['r', 0, 455, 1000, 170]]],
+  ['poutres', [['r', 0, 0, 1000, 85]]],
+  ['fenetre', [['r', 255, 85, 140, 225]]],
+  ['geraniums', [['e', 440, 222, 26, 24], ['e', 437, 293, 24, 22]]],
+])}
+
+${obj('porte', [['r', 0, 95, 165, 455]])}
+${obj('horaires', [['r', 58, 252, 57, 46]])}
+${obj('horloge', [['e', 707, 130, 27, 27]])}
+${obj('tableau', [['r', 603, 178, 172, 155]])}
+${obj('depliants', [['r', 480, 205, 100, 105], ['r', 452, 330, 135, 130]])}
+${obj('conseiller', [rC(330, 100, 620, 690)])}
+${obj('bureau', [rC(60, 735, 768, 1205)])}
+${obj('ordinateur', [rC(100, 500, 310, 700)])}
+${obj('stylo', [rC(500, 605, 580, 730)])}
+${obj('telephone', [rC(585, 630, 735, 720)])}
+
+${extras([
+  ['cheveux', [eS(300, 260, 115, 140)]],
+  ['cheveux', [eS(510, 150, 75, 45)]],
+  ['lunettes', [rS(420, 185, 565, 235)]],
+  ['trench', [rS(180, 340, 430, 760)]],
+  ['robe', [rS(170, 760, 430, 910)]],
+  ['echarpe', [eS(330, 420, 40, 90)]],
+  ['sac', [rS(165, 590, 285, 700)]],
+  ['bottines', [rS(185, 950, 400, 1070)]],
+  ['pull', [rS(430, 300, 670, 620)]],
+  ['pantalon', [rS(430, 620, 610, 1000)]],
+  ['chaussures', [rS(400, 990, 610, 1072)]],
+  ['depliants', [rS(370, 430, 525, 560)], 'sj:asking'],
+  ['carnet', [rS(370, 470, 520, 560)], 'sj:ecrire'],
+  ['cheveux', [eC(445, 150, 80, 55)]],
+  ['lunettes', [rC(375, 195, 525, 250)]],
+  ['gilet', [rC(345, 330, 565, 640)]],
+  ['carte', [rC(560, 700, 650, 745)]],
+])}
+</svg>`;
+  },
 };
+
+/* What the code writes into the tourist office, all of it matching Lesson 12's dialogue (viewBox units, from the grid
+   snapshot build/snaps/to_grid.jpg). The tours are invented and generic (checked against REVEAL_SCHEDULE.md: no
+   activity reveals). The phone number is in 03 53 01 xx xx, a block France reserves for fiction (north-east), so it
+   can never be someone's real number. */
+function TOURISME_PAINT() {
+  const serif = `font-family="'Playfair Display', Georgia, serif"`, sans = 'font-family="Lato, system-ui, sans-serif"';
+  // the cork noticeboard (x 600-818, y 175-335): one big programme sheet over the painted scraps, and a booking card
+  const row = (y, what, when, price) => `<text x="620" y="${y}" font-size="7.6" font-weight="700">${what}</text>
+    <text x="620" y="${y + 9.5}" font-size="6.6">${when}</text><text x="765" y="${y + 9.5}" font-size="7.6" font-weight="700" text-anchor="end" fill="#B0412E">${price}</text>`;
+  const board = `<g ${sans} fill="#3E2A1C">
+    <rect x="611" y="185" width="162" height="141" fill="#F6F0E2" stroke="#CDBFA3" stroke-width=".8"/>
+    <circle cx="692" cy="189" r="2.2" fill="#C0392B"/>
+    <text x="692" y="203" font-size="11" text-anchor="middle" ${serif} font-weight="700">Visites guidées</text>
+    <line x1="640" y1="208" x2="744" y2="208" stroke="#C0563F" stroke-width=".8"/>
+    ${row(222, 'Le village', 'mar. et jeu. 10 h · sam. 15 h', '8 €')}
+    ${row(250, 'Les vignes à pied', 'sam. 9 h 30', '12 €')}
+    ${row(278, 'Le marché du terroir', 'mer. et sam. matin', 'gratuit')}
+    <text x="692" y="313" font-size="6.4" text-anchor="middle" font-style="italic">Réservations : 03 53 01 42 17</text>
+  </g>`;
+  // the wall clock (centre 707,130): a fresh face over the painted one, at a quarter to four (« quatre heures moins le quart »)
+  const ck = { x: 707, y: 130, r: 24 };
+  const hand = (deg, len, w) => { const a = (deg - 90) * Math.PI / 180; return `<line x1="${ck.x}" y1="${ck.y}" x2="${(ck.x + len * Math.cos(a)).toFixed(2)}" y2="${(ck.y + len * Math.sin(a)).toFixed(2)}" stroke="#2B2520" stroke-width="${w}" stroke-linecap="round"/>`; };
+  const ticks = Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180, r1 = ck.r - (i % 3 ? 3 : 5), r2 = ck.r - 1; return `<line x1="${(ck.x + r1 * Math.sin(a)).toFixed(2)}" y1="${(ck.y - r1 * Math.cos(a)).toFixed(2)}" x2="${(ck.x + r2 * Math.sin(a)).toFixed(2)}" y2="${(ck.y - r2 * Math.cos(a)).toFixed(2)}" stroke="#2B2520" stroke-width="${i % 3 ? .8 : 1.4}"/>`; }).join('');
+  const clock = `<circle cx="${ck.x}" cy="${ck.y}" r="${ck.r}" fill="#F3ECDD"/>${ticks}${hand(112.5, 13, 2.4)}${hand(270, 19, 1.5)}<circle cx="${ck.x}" cy="${ck.y}" r="1.6" fill="#2B2520"/>`;
+  // the little sign hanging on the door's glass (x 60-112, y 255-295): the opening hours
+  const sign = `<g ${sans} fill="#3E2A1C" text-anchor="middle">
+    <text x="86" y="265" font-size="6.2" font-weight="700" ${serif}>Horaires</text>
+    <text x="86" y="274" font-size="4.6">du mardi au samedi</text>
+    <text x="86" y="282" font-size="5.2" font-weight="700">9 h 30 – 18 h</text>
+    <text x="86" y="290" font-size="4.2" font-style="italic" fill="#B0412E">fermé dim. et lun.</text>
+  </g>`;
+  return board + clock + sign;
+}

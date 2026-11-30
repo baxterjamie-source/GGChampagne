@@ -1236,6 +1236,116 @@ const LESSONS = [
       { fr: "L'église est au bout de la rue.", en: 'The church is at the end of the street.', hint: 'lay-GLEEZ ay oh BOO duh lah RÜ' },
     ],
   },
+
+  {
+    // v1.24: numbers, prices, times and days (CURRICULUM_CHECK.md, Lesson 12), in a new scene: the village tourist
+    // office (art section X). Everything the adviser says matches what the code writes on the board, the clock (a
+    // quarter to four) and the door sign. The phone number is in a block France reserves for fiction.
+    week: 12, unlock: '2027-03-19T08:00:00', scene: 'tourisme', music: 'accordion',
+    titleFr: "À l'office de tourisme", titleEn: 'Numbers, prices and times',
+    dialogueView: { x: 150, y: 94, w: 850, h: 531 },
+
+    objects: [
+      { id: 'conseiller', fr: 'le conseiller', en: 'the adviser', hint: 'luh kohn-say-YAY', tip: 'From « conseiller », to advise. A woman is « la conseillère ».', link: { fr: 'Bonjour ! Je peux vous aider ?', en: 'Hello! Can I help you?' } },
+      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: '« Et quart » = quarter past, « et demie » = half past, « moins le quart » = quarter to. This clock says « quatre heures moins le quart ».', link: { fr: 'Il est quatre heures moins le quart.', en: "It's a quarter to four." } },
+      { id: 'tableau', fr: "le tableau d'affichage", en: 'the noticeboard', hint: 'luh tah-BLOH dah-fee-SHAZH', tip: 'Days are shortened on signs: lun., mar., mer., jeu., ven., sam., dim. And « 10 h » is said « dix heures ».', link: { fr: "La visite, c'est à quelle heure ?", en: 'What time is the tour?' } },
+      { id: 'horaires', fr: 'les horaires', g: 'm', en: 'the opening hours', hint: 'layz oh-RAIR', tip: 'Shops often close on Sunday and Monday, and many close for lunch. « Fermé » = closed, « ouvert » = open.', link: { fr: 'Vous êtes ouverts le lundi ?', en: 'Are you open on Mondays?' } },
+      { id: 'depliants', fr: 'les dépliants', g: 'm', en: 'the leaflets', hint: 'lay day-plee-YAHN', tip: 'From « déplier », to unfold. Leaflets are free: « gratuit ».', link: { fr: 'Les dépliants sont gratuits ?', en: 'Are the leaflets free?' } },
+      { id: 'telephone', fr: 'le téléphone', en: 'the telephone', hint: 'luh tay-lay-FON', tip: 'French numbers go in pairs: 03 53 01 42 17 is « zéro trois, cinquante-trois, zéro un, quarante-deux, dix-sept ».', link: { fr: 'Quel est votre numéro de téléphone ?', en: 'What is your phone number?' } },
+      { id: 'stylo', fr: 'le stylo', en: 'the pen', hint: 'luh stee-LOH', tip: 'When a number is hard to catch, ask for it in writing. It works everywhere: prices, times, addresses.', link: { fr: "Vous pouvez me l'écrire ?", en: 'Could you write it down for me?' } },
+      { id: 'ordinateur', fr: "l'ordinateur", g: 'm', en: 'the computer', hint: 'lor-dee-nah-TUR', tip: '« En ligne » = online. Many tours can be booked online too.', link: { fr: 'On peut réserver en ligne ?', en: 'Can we book online?' } },
+      { id: 'bureau', fr: 'le bureau', en: 'the desk (also: the office)', hint: 'luh bü-ROH', tip: '« Le bureau » is both the desk and the office. Plural: « les bureaux ».', link: { fr: 'Le bureau ferme à dix-huit heures.', en: 'The office closes at six pm.' } },
+      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Read the little sign on it: « du mardi au samedi » = from Tuesday to Saturday.', link: { fr: 'Fermé le dimanche et le lundi.', en: 'Closed on Sundays and Mondays.' } },
+    ],
+
+    // poses: sj asking | ecrire (J's hand behind his ear, S holds out a notebook) | merci; conseiller hello | ecrire | depliant
+    dialogue: [
+      { who: 'conseiller', fr: 'Bonjour ! Je peux vous aider ?', en: 'Hello! Can I help you?', pose: { sj: 'asking', conseiller: 'hello' } },
+      { who: 'vous', fr: "Bonjour ! La visite du village, c'est à quelle heure ?", en: 'Hello! What time is the village tour?', tip: '« À quelle heure ? » = at what time?' },
+      { who: 'conseiller', fr: 'À dix heures, le mardi et le jeudi. Et le samedi à quinze heures.', en: "At ten o'clock on Tuesdays and Thursdays. And on Saturdays at three pm.", tip: '« Le mardi » with « le » = every Tuesday. Times use the 24-hour clock: « quinze heures » = 3 pm.' },
+      { who: 'vous', fr: 'Et ça coûte combien ?', en: 'And how much does it cost?' },
+      { who: 'conseiller', fr: 'Huit euros par personne. Pour deux, ça fait seize euros.', en: 'Eight euros per person. For two, that makes sixteen euros.', tip: '« Huit » and « seize » (16) are easy to mix up: ask for it in writing if you\'re not sure.' },
+      { who: 'vous', fr: 'Parfait. Vous êtes ouverts le lundi ?', en: 'Perfect. Are you open on Mondays?' },
+      { who: 'conseiller', fr: 'Non, nous sommes fermés le dimanche et le lundi. Du mardi au samedi, de neuf heures et demie à dix-huit heures.', en: "No, we're closed on Sundays and Mondays. Tuesday to Saturday, from half past nine to six pm.", tip: 'It\'s on the sign on the door, too.' },
+      { who: 'vous', fr: 'Pour réserver, quel est votre numéro de téléphone ?', en: "To book, what's your phone number?" },
+      { who: 'conseiller', fr: "C'est le zéro trois, cinquante-trois, zéro un, quarante-deux, dix-sept.", en: "It's 03 53 01 42 17.", tip: 'Numbers come in pairs, quickly. That\'s hard to catch for anyone.' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I don't hear very well. Could you write it down for me?", pose: { sj: 'ecrire' }, tip: '« Me l\'écrire » = write it for me. A pen and paper beat any amount of repeating.' },
+      { who: 'conseiller', fr: "Bien sûr ! Je vous l'écris.", en: "Of course! I'll write it down for you.", pose: { conseiller: 'ecrire' } },
+      { who: 'vous', fr: "Merci ! Et quelle heure est-il, s'il vous plaît ?", en: 'Thank you! And what time is it, please?' },
+      { who: 'conseiller', fr: 'Il est quatre heures moins le quart. Voilà le dépliant, et bonne visite !', en: "It's a quarter to four. Here's the leaflet, and enjoy your visit!", pose: { conseiller: 'depliant' }, tip: 'Look at the clock: « moins le quart » = a quarter to.' },
+      { who: 'vous', fr: 'Parfait, merci beaucoup ! À jeudi !', en: 'Perfect, thank you very much! See you on Thursday!', pose: { sj: 'merci' }, tip: '« À jeudi ! » = see you Thursday! Works with any day: « À samedi ! »' },
+    ],
+
+    cards: [
+      { emoji: '🕙', en: 'What time is the tour?', fr: "La visite, c'est à quelle heure ?", hint: 'lah vee-ZEET, say ah kel UR' },
+      { emoji: '💶', en: 'How much does it cost?', fr: 'Ça coûte combien ?', hint: 'sah KOOT kohm-BYAN' },
+      { emoji: '🕞', en: "It's a quarter to four", fr: 'Il est quatre heures moins le quart.', hint: 'eel ay KATR UR mwan luh KAR', tip: '3:15 is « trois heures et quart », 3:30 « trois heures et demie ».' },
+      { emoji: '📅', en: 'Tuesday to Saturday', fr: 'Du mardi au samedi', hint: 'dü mar-DEE oh sam-DEE', tip: 'The days: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.' },
+      { emoji: '🔢', en: '70, 80, 90', fr: 'Soixante-dix, quatre-vingts, quatre-vingt-dix', hint: 'swah-sahnt-DEESS, katr-VAN, katr-van-DEESS', tip: 'Literally sixty-ten, four-twenties, four-twenty-ten! (Belgium and Switzerland say « septante » and « nonante ».)' },
+      { emoji: '📞', en: 'What is your phone number?', fr: 'Quel est votre numéro de téléphone ?', hint: 'kel ay VOTR nü-may-ROH duh tay-lay-FON' },
+      { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Perfect for prices, times and phone numbers.' },
+      { emoji: '🗓️', en: 'We arrive on Thursday 17 June', fr: 'Nous arrivons le jeudi dix-sept juin.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN', tip: 'Dates: « le » + day + number + month. No capitals on days or months.' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'conseiller', line: 'Ça fait soixante-dix euros.', lineEn: "That's seventy euros.",
+        prompt: 'How much is it?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '€70', why: '« Soixante-dix » = sixty-ten = seventy.' },
+        { t: '€60', why: 'Sixty is just « soixante ». Listen for the « -dix » on the end.' },
+        { t: '€17', why: 'Seventeen is « dix-sept »: the same two words, the other way round!' },
+      ], answer: '€70' },
+      { type: 'tap', prompt: "Touchez l'horloge.", en: 'Tap the right thing in the picture.', answer: 'horloge', why: "L'horloge: il est quatre heures moins le quart." },
+      { type: 'choice', prompt: '« Il est quatre heures moins le quart. »', en: 'What time is it?', options: [
+        { t: '3:45', why: 'Yes: four o\'clock minus a quarter.' },
+        { t: '4:15', why: 'That would be « quatre heures et quart ».' },
+        { t: '4:45', why: 'That would be « cinq heures moins le quart ».' },
+      ], answer: '3:45' },
+      { type: 'order', prompt: 'What time is the tour?', en: 'Tap the words in order.', words: ['La', 'visite,', "c'est", 'à', 'quelle', 'heure ?'], why: 'Name the thing first, then « c\'est à quelle heure ? », the everyday spoken way to ask.',
+        hints: [
+          { about: ['La', 'visite,'], t: 'Spoken French often names the topic first: « La visite, … » (the tour, …).' },
+          { about: ["c'est", 'à'], t: 'Then « c\'est à… » (it\'s at…).' },
+          { about: ['quelle', 'heure ?'], t: '« Quelle heure ? » (what time?) goes at the end. « Heure » is feminine, so « quelle ».' },
+        ] },
+      { type: 'listen', who: 'conseiller', line: 'Zéro trois, cinquante-trois, zéro un, quarante-deux, dix-sept.', lineEn: '03 53 01 42 17',
+        prompt: 'Which number does he say?', en: 'Écoutez · listen first, then choose. 🐢 helps!', options: [
+        { t: '03 53 01 42 17', why: 'Zéro trois · cinquante-trois · zéro un · quarante-deux · dix-sept.' },
+        { t: '03 63 01 42 70', why: '63 is « soixante-trois » and 70 « soixante-dix ». He said « cinquante-trois » and « dix-sept ».' },
+        { t: '03 53 21 52 17', why: '21 is « vingt et un », 52 « cinquante-deux ». He said « zéro un » and « quarante-deux ».' },
+      ], answer: '03 53 01 42 17' },
+      { type: 'tap', prompt: "Touchez les horaires d'ouverture.", en: 'Tap the opening hours in the picture.', answer: 'horaires', why: 'Les horaires, on the sign on the door: du mardi au samedi, 9 h 30 – 18 h.' },
+      { type: 'order', prompt: 'Could you write it down for me?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'me', "l'écrire ?"], why: '« Vous pouvez » (can you) + « me l\'écrire » (write it for me).',
+        hints: [
+          { about: ['Vous', 'pouvez'], t: 'Start with « Vous pouvez… ? » (can you…?).' },
+          { about: ['me', "l'écrire ?"], t: '« Me » (for me) and « l\' » (it) both go BEFORE the verb: « me l\'écrire ». In English they come after: "write it for me".' },
+        ] },
+      { type: 'choice', prompt: 'Le panneau : « Fermé le dimanche et le lundi »', en: 'When can you NOT visit?', options: [
+        { t: 'Sundays and Mondays', why: '« Fermé » = closed: dimanche (Sunday) and lundi (Monday).' },
+        { t: 'Saturdays and Sundays', why: 'Saturday is « samedi ». The office is open on Saturdays.' },
+        { t: 'Mornings only', why: '« Le matin » would be the mornings. The sign is about days.' },
+      ], answer: 'Sundays and Mondays' },
+      { type: 'listen', who: 'conseiller', reply: true, line: 'Huit euros par personne. Pour deux, ça fait seize euros.', lineEn: 'Eight euros per person. For two, that makes sixteen euros.',
+        prompt: 'Listen, then pick the right answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Seize euros ? Parfait, merci !', why: 'Sixteen euros: two people at eight euros each.' },
+        { t: 'Six euros ? Parfait, merci !', why: '« Six » is 6. He said « seize », 16: listen for the « z » sound.' },
+        { t: 'Soixante euros ? Oh là là !', why: '« Soixante » is 60. He said « seize », 16.' },
+      ], answer: 'Seize euros ? Parfait, merci !' },
+      { type: 'order', prompt: 'What is your phone number?', en: 'Tap the words in order.', words: ['Quel', 'est', 'votre', 'numéro', 'de', 'téléphone ?'], why: '« Quel est… ? » (what is…?) + « votre numéro de téléphone ».',
+        hints: [
+          { about: ['Quel', 'est'], t: '« Quel est… ? » opens the question. « Numéro » is masculine, so « quel ».' },
+          { about: ['votre', 'numéro'], t: '« Votre » (your) goes right before the noun: « votre numéro ».' },
+          { about: ['de', 'téléphone ?'], t: 'A phone number is a "number OF telephone": « numéro de téléphone ».' },
+        ] },
+    ],
+
+    sayIt: [
+      { fr: "La visite, c'est à quelle heure ?", en: 'What time is the tour?', hint: 'lah vee-ZEET, say ah kel UR' },
+      { fr: 'Ça coûte combien ?', en: 'How much does it cost?', hint: 'sah KOOT kohm-BYAN' },
+      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I don't hear very well. Could you write it down for me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh lay-KREER' },
+      { fr: 'Quel est votre numéro de téléphone ?', en: 'What is your phone number?', hint: 'kel ay VOTR nü-may-ROH duh tay-lay-FON' },
+      { fr: 'Il est quatre heures moins le quart.', en: "It's a quarter to four.", hint: 'eel ay KATR UR mwan luh KAR' },
+      { fr: 'Nous arrivons le jeudi dix-sept juin.', en: 'We arrive on Thursday 17 June.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1348,6 +1458,9 @@ const VOCAB = {
   tablier: { fr: 'le tablier', en: 'the apron', hint: 'luh tah-blee-YAY' },
   noeud: { fr: 'le nœud papillon', en: 'the bow tie', hint: 'luh NUH pah-pee-YOHN', tip: 'Literally a "butterfly knot".' },
   moustache: { fr: 'la moustache', en: 'the moustache', hint: 'lah moo-STASH', tip: 'Feminine in French, whoever wears it.' },
+  // v1.24, the tourist office
+  carnet: { fr: 'le carnet', en: 'the notebook', hint: 'luh kar-NAY', tip: 'Also a book of tickets: « un carnet de tickets » on the bus or metro.' },
+  carte: { fr: 'la carte', en: 'the card', hint: 'lah KART', tip: 'A business card is « une carte de visite ». « La carte » is also the menu, and a map!' },
 };
 
 /* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus
@@ -1357,14 +1470,14 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
     { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac'] },
     { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente'] },
-    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
