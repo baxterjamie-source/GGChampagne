@@ -497,11 +497,20 @@ const SFX = {
       this.chain(o, g); o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.12);
     }
   },
+  // v1.28 (the user): the menu's ♪ button turns the ambient birdsong off and on; remembered on the phone
+  ambientOff: (() => { try { return localStorage.getItem('gg.ambient') === 'off'; } catch { return false; } })(),
+  birdsGap: 0,   // the gap of the birdsong that was last asked for (0 = none), to restart it when sound comes back on
+  setAmbient(on) {
+    this.ambientOff = !on;
+    try { localStorage.setItem('gg.ambient', on ? 'on' : 'off'); } catch { }
+    if (!on) clearTimeout(this.birdsTimer); else if (this.birdsGap) this.birds(true, this.birdsGap);
+  },
   // Occasional birdsong: a short phrase (1–3 chirps), then a quiet spell of 3–10 s (× gap).
   birds(on, gap = 1) {
+    this.birdsGap = on ? gap : 0;
     if (!this.ctx) return;
     clearTimeout(this.birdsTimer);
-    if (!on) return;
+    if (!on || this.ambientOff) return;
     const phrase = () => {
       const n = 1 + Math.floor(Math.random() * 3);
       for (let i = 0; i < n; i++) this.chirp(i * (0.5 + Math.random() * 0.6));

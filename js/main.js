@@ -300,6 +300,12 @@ document.addEventListener('lessonclosed', () => {
 });
 function toast(html) { const t = $('#menu-toast'); t.innerHTML = html; t.hidden = false; }
 
+// v1.28 (the user): a subtle ♪ on the menu turns the birdsong off and on (remembered), like the lessons' music button
+const menuSound = $('#menu-sound');
+const showMenuSound = () => { menuSound.classList.toggle('off', SFX.ambientOff); menuSound.setAttribute('aria-pressed', String(!SFX.ambientOff)); };
+menuSound.addEventListener('click', e => { e.stopPropagation(); SFX.init(); SFX.setAmbient(SFX.ambientOff); showMenuSound(); });
+showMenuSound();
+
 $('#menu').addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
   if (!b) return;
