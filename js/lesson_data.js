@@ -819,6 +819,110 @@ const LESSONS = [
       { fr: 'Quelle vue magnifique !', en: 'What a magnificent view!', hint: 'kel VÜ mahn-yee-FEEK' },
     ],
   },
+
+  /* Lesson 8 « À la cave »: a cellar tour and a tasting. SECRECY: a generic cellar, no champagne house named, no label
+     or logo; the figures (30 m, 12 °C, millions of bottles) are true of Champagne in general, not of one house.
+     Check the unlock week against REVEAL_SCHEDULE's week-10 "champagne house visit" reveal. */
+  {
+    week: 8, unlock: '2027-02-19T08:00:00', scene: 'cave', music: 'accordion',
+    titleFr: 'À la cave', titleEn: 'In the champagne cellar',
+    dialogueView: { x: 130, y: 125, w: 800, h: 500 },
+
+    // the cellar: the tunnel on the left, the riddling racks in the middle, the guide and his barrel on the right
+    objects: [
+      { id: 'guide', fr: 'le guide', en: 'the guide', hint: 'luh GHEED', tip: 'The u is silent: GHEED. A guidebook is also « un guide ». A woman guide: « la guide ».', link: { fr: 'Suivez le guide !', en: 'Follow the guide!' } },
+      { id: 'voute', fr: 'la voûte', en: 'the vaulted ceiling (the vault)', hint: 'lah VOOT', tip: 'The ^ marks an old s that English kept: vault. « Voûté » = vaulted.', link: { fr: 'Quelle belle voûte !', en: 'What a beautiful vault!' } },
+      { id: 'craie', fr: 'la craie', en: 'the chalk', hint: 'lah KRAY', tip: 'Champagne sits on chalk: it keeps the cellars cool and damp all year. A chalk pit dug long ago is « une crayère ».', link: { fr: 'Les murs sont en craie.', en: 'The walls are made of chalk.' } },
+      { id: 'galerie', fr: 'la galerie', en: 'the tunnel (the gallery)', hint: 'lah gah-luh-REE', tip: 'Kilometres of these run under Champagne. Also an art gallery or a shopping arcade.', link: { fr: 'La galerie est très longue !', en: 'The tunnel is very long!' } },
+      { id: 'bouteilles', fr: 'les bouteilles', g: 'f', en: 'the bottles', hint: 'lay boo-TAY', tip: 'No labels yet: the label goes on when the bottle leaves the cellar. One bottle: « une bouteille ».', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
+      { id: 'pupitre', fr: 'le pupitre', en: 'the riddling rack', hint: 'luh pü-PEETR', tip: 'Also a school desk or a music stand. Turning the bottles a little each day is « le remuage ».', link: { fr: "On tourne chaque bouteille d'un quart de tour.", en: 'Each bottle is turned a quarter turn.' } },
+      { id: 'tonneau', fr: 'le tonneau', en: 'the barrel', hint: 'luh toh-NOH', tip: 'Also « le fût » or « la barrique ». Here it makes a tasting table.', link: { fr: 'Une dégustation sur un tonneau !', en: 'A tasting on a barrel!' } },
+      { id: 'lanterne', fr: 'la lanterne', en: 'the lantern', hint: 'lah lahn-TAIRN', tip: 'The light it gives is « la lumière ». « Éclairer » = to light up.', link: { fr: 'Les lanternes éclairent la cave.', en: 'The lanterns light up the cellar.' } },
+      { id: 'seau', fr: 'le seau à glace', en: 'the ice bucket', hint: 'luh SOH ah GLASS', tip: '« Seau » sounds just like « sot » (silly) and « saut » (a jump). « La glace » is ice, and ice cream.', link: { fr: 'La bouteille est dans le seau.', en: 'The bottle is in the bucket.' } },
+      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Tall and slim to keep the bubbles (« les bulles »). The wide glass is « une coupe ».', link: { fr: 'Trois flûtes pour la dégustation !', en: 'Three flutes for the tasting!' } },
+    ],
+
+    // poses: sj cave | asking | tasting; guide hello | bottle | pouring. Default { sj: 'cave', guide: 'hello' }
+    dialogue: [
+      { who: 'guide', fr: 'Bienvenue dans nos caves ! Nous sommes à trente mètres sous terre.', en: 'Welcome to our cellars! We are thirty metres underground.', pose: { sj: 'cave', guide: 'hello' }, tip: '« Sous terre » = under the ground. « Une cave » is a cellar, not a cave (that\'s « une grotte »).' },
+      { who: 'vous', fr: 'Il fait frais ici !', en: "It's cool in here!", tip: '« Il fait… » for the weather: il fait chaud, il fait froid, il fait frais (cool, fresh).' },
+      { who: 'guide', fr: "Oui, douze degrés toute l'année. C'est parfait pour le champagne.", en: "Yes, twelve degrees all year round. It's perfect for champagne.", tip: '« Toute l\'année » = all year. « Le champagne » (the wine) is masculine; « la Champagne » (the region) is feminine.' },
+      { who: 'vous', fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?', pose: { sj: 'asking' }, tip: '« Combien de… ? » = how many…? « Y a-t-il » is « il y a » (there is) turned into a question.' },
+      { who: 'guide', fr: 'Des millions ! Elles vieillissent ici pendant des années.', en: 'Millions! They age here for years.', tip: '« Vieillir » = to grow old. « Pendant » = for (a length of time).' },
+      { who: 'vous', fr: "Et ça, qu'est-ce que c'est ?", en: 'And what is that?', tip: 'The question you\'ll use most: « Qu\'est-ce que c\'est ? » = what is it?' },
+      { who: 'guide', fr: "C'est un pupitre. On tourne chaque bouteille d'un quart de tour.", en: 'It\'s a riddling rack. Each bottle is turned a quarter turn.', pose: { sj: 'cave', guide: 'bottle' }, tip: '« On » = one, we, people. « On tourne… » = we turn…, they turn….' },
+      { who: 'guide', fr: 'Le dépôt descend dans le goulot, petit à petit.', en: 'The sediment slides down into the neck, little by little.', tip: '« Le goulot » is the neck of a bottle. « Petit à petit » = little by little.' },
+      { who: 'vous', fr: "C'est fascinant !", en: "It's fascinating!", tip: 'Said the French way: fah-see-NAHN, no "t" at the end.' },
+      { who: 'guide', fr: 'Et maintenant, la dégustation ! Voici notre brut.', en: 'And now, the tasting! Here is our brut.', pose: { guide: 'pouring' }, tip: '« Déguster » = to taste slowly, to savour. « Brut » = dry, the classic champagne.' },
+      { who: 'vous', fr: 'Mmm… Je sens des notes de brioche !', en: 'Mmm… I can smell notes of brioche!', pose: { sj: 'tasting' }, tip: '« Sentir » = to smell (and to feel). Tasters talk of « notes »: de brioche, de pomme, de fleurs.' },
+      { who: 'vous', fr: "C'est quel cépage ?", en: 'Which grape variety is it?', tip: '« Le cépage » = the grape variety. Champagne uses three: chardonnay, pinot noir, pinot meunier.' },
+      { who: 'guide', fr: 'Du chardonnay, du pinot noir et du pinot meunier. Santé !', en: 'Chardonnay, pinot noir and pinot meunier. Cheers!', pose: { guide: 'hello' }, tip: '« Du » = some: a blend of all three.' },
+      { who: 'vous', fr: "Santé ! Il est très frais, très fruité. On peut en acheter ?", en: 'Cheers! It\'s very fresh, very fruity. Can we buy some?', tip: '« En » = some (of it). « On peut en acheter ? » = can we buy some?' },
+    ],
+
+    cards: [
+      { emoji: '🌡️', en: "It's cool in here!", fr: 'Il fait frais ici !', hint: 'eel feh FRAY ee-SEE', tip: '« Frais » is cool, and also fresh (bread, fish… or a champagne).' },
+      { emoji: '🍾', en: 'How many bottles are there?', fr: 'Combien de bouteilles y a-t-il ?', hint: 'kohm-BYAN duh boo-TAY ee ah-TEEL', tip: 'The t in « a-t-il » is only there to make it easy to say.' },
+      { emoji: '❓', en: 'What is that?', fr: "Qu'est-ce que c'est ?", hint: 'KESS kuh SAY' },
+      { emoji: '🔄', en: 'Each bottle is turned a quarter turn', fr: "On tourne chaque bouteille d'un quart de tour.", hint: 'ohn TOORN SHAK boo-TAY dun KAR duh TOOR' },
+      { emoji: '🥂', en: 'Can I taste?', fr: 'Je peux goûter ?', hint: 'zhuh PUH goo-TAY', tip: '« Goûter » = to taste. Children\'s afternoon snack is « le goûter » too.' },
+      { emoji: '🥐', en: 'I can smell notes of brioche', fr: 'Je sens des notes de brioche.', hint: 'zhuh SAHN day NOT duh bree-OSH' },
+      { emoji: '🍇', en: 'Which grape variety is it?', fr: "C'est quel cépage ?", hint: 'say kel say-PAZH' },
+      { emoji: '🛍️', en: 'Can we buy some?', fr: 'On peut en acheter ?', hint: 'ohn PUH ahn ash-TAY', tip: 'Say « en » and « acheter » together: ahn-nash-TAY.' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez le pupitre.', en: 'Tap the right thing in the picture.', answer: 'pupitre', why: 'Le pupitre, the wooden rack with the bottles neck-down. Each one gets a quarter turn!' },
+      { type: 'choice', prompt: '« Il fait frais ici ! »', en: 'What does she mean?', options: [
+        { t: "It's cool in here!", why: 'Yes! « Il fait… » for the weather or the temperature, and « frais » = cool.' },
+        { t: "It's dark in here!", why: 'Dark would be « Il fait sombre ici ! »' },
+        { t: 'The bread is fresh!', why: '« Frais » can mean fresh, but « il fait frais » is always about the temperature.' },
+      ], answer: "It's cool in here!" },
+      { type: 'order', prompt: 'Can I taste?', en: 'Tap the words in order.', words: ['Je', 'peux', 'goûter ?'], why: '« Je peux » (I can) then the verb as it is in the dictionary: « goûter ».',
+        hints: [
+          { about: ['Je', 'peux'], t: 'Start with who can: « Je peux » (I can).' },
+          { about: ['goûter ?'], t: 'After « pouvoir » the next verb stays in its basic form: « goûter » (to taste).' },
+        ] },
+      { type: 'tap', prompt: 'Touchez le tonneau.', en: 'Tap the right thing in the picture.', answer: 'tonneau', why: 'Le tonneau, the barrel. Today it\'s a tasting table!' },
+      { type: 'choice', prompt: "« C'est quel cépage ? »", en: 'The guide answers…', options: [
+        { t: 'Du chardonnay et du pinot noir.', why: 'Yes: « le cépage » is the grape variety.' },
+        { t: 'À trente mètres sous terre.', why: 'That\'s where you are, not the grape!' },
+        { t: 'Douze degrés.', why: 'That\'s the temperature of the cellar.' },
+      ], answer: 'Du chardonnay et du pinot noir.' },
+      { type: 'order', prompt: 'How many bottles are there?', en: 'Tap the words in order.', words: ['Combien', 'de', 'bouteilles', 'y', 'a-t-il ?'], why: '« Combien de » + the thing, then « y a-t-il » (is there / are there) turned round as a question.',
+        hints: [
+          { about: ['Combien', 'de'], t: 'Open with « Combien de… » (how many…).' },
+          { about: ['bouteilles'], t: 'What you\'re counting comes straight after « de »: « combien de bouteilles ».' },
+          { about: ['y', 'a-t-il ?'], t: '« Il y a » (there is) becomes « y a-t-il ? » in a question: « y » stays first.' },
+        ] },
+      { type: 'tap', prompt: 'Touchez la galerie.', en: 'Tap the right thing in the picture.', answer: 'galerie', why: 'La galerie, the long tunnel of bottles. There are kilometres of them!' },
+      { type: 'choice', prompt: "« On tourne chaque bouteille d'un quart de tour. »", en: 'What happens to the bottles?', options: [
+        { t: 'Each one is turned a quarter turn', why: 'Yes! « Un quart de tour » = a quarter turn. That\'s « le remuage ».' },
+        { t: 'Each one is opened', why: 'Opening is « ouvrir » (or « déboucher »).' },
+        { t: 'Each one is tasted', why: 'Tasting is « goûter » or « déguster ».' },
+      ], answer: 'Each one is turned a quarter turn' },
+      { type: 'order', prompt: 'I can smell notes of brioche.', en: 'Tap the words in order.', words: ['Je', 'sens', 'des', 'notes', 'de', 'brioche.'], why: '« Je sens » (I smell), then what: « des notes de brioche ».',
+        hints: [
+          { about: ['Je', 'sens'], t: 'Start with « Je sens » (I smell).' },
+          { about: ['des', 'notes'], t: 'Then what you smell, with « des » (some): « des notes ».' },
+          { about: ['de', 'brioche.'], t: 'Notes OF what? « de brioche ».' },
+        ] },
+      { type: 'choice', prompt: '« On peut en acheter ? »', en: 'What are you asking?', options: [
+        { t: 'Can we buy some?', why: 'Yes! « Acheter » = to buy, and « en » = some (of it).' },
+        { t: 'Can we taste some?', why: 'That would be « On peut en goûter ? »' },
+        { t: 'Can we go in?', why: 'That would be « On peut entrer ? »' },
+      ], answer: 'Can we buy some?' },
+    ],
+
+    sayIt: [
+      { fr: 'Il fait frais ici !', en: "It's cool in here!", hint: 'eel feh FRAY ee-SEE' },
+      { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?', hint: 'kohm-BYAN duh boo-TAY ee ah-TEEL' },
+      { fr: 'Je peux goûter ?', en: 'Can I taste?', hint: 'zhuh PUH goo-TAY' },
+      { fr: 'Je sens des notes de brioche.', en: 'I can smell notes of brioche.', hint: 'zhuh SAHN day NOT duh bree-OSH' },
+      { fr: "C'est quel cépage ?", en: 'Which grape variety is it?', hint: 'say kel say-PAZH' },
+      { fr: 'On peut en acheter ?', en: 'Can we buy some?', hint: 'ohn PUH ahn-nash-TAY' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -908,6 +1012,10 @@ const VOCAB = {
   oeufs: { fr: 'les œufs brouillés', g: 'm', en: 'the scrambled eggs', hint: 'layz UH broo-YAY', tip: 'One egg is « un œuf » (UHF), but « des œufs » loses the f: dayz UH.' },
   serviettes: { fr: 'les serviettes', g: 'f', en: 'the towels', hint: 'lay sair-VYET', tip: 'A bath towel: « une serviette de bain ». The same word is a napkin at the table.' },
   boucles: { fr: "les boucles d'oreilles", g: 'f', en: 'the earrings', hint: "lay BOOKL doh-RAY", tip: '« Une boucle » is a loop (or a curl of hair), « l\'oreille » the ear.' },
+  // the cellar (Lesson 8)
+  flute: { fr: 'la flûte', en: 'the champagne flute', hint: 'lah FLÜT', tip: 'Tall and slim to keep the bubbles. The wide, shallow glass is « une coupe ».', link: { fr: 'Santé !', en: 'Cheers!' } },
+  cardigan: { fr: 'le gilet', en: 'the cardigan', hint: 'luh zhee-LAY', tip: 'The same word as a waistcoat. Knitted: « un gilet en laine » (wool).' },
+  blouson: { fr: 'le blouson', en: 'the jacket (a short casual one)', hint: 'luh bloo-ZOHN', tip: 'A smart suit jacket is « une veste ». A leather jacket: « un blouson en cuir ».' },
   barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },

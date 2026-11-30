@@ -82,6 +82,15 @@ const LESSON_ART = {
     w_cloche: 'lessons/chambre/serveuse_cloche.jfif',
     w_towels: 'lessons/chambre/serveuse_towels.jfif',
   },
+  cave: {
+    bg: 'lessons/cave/cave_bg.jpg',
+    sj_cave: 'lessons/cave/sj_cave.jpg',
+    sj_asking: 'lessons/cave/sj_cave_asking.jpg',
+    sj_tasting: 'lessons/cave/sj_cave_tasting.jpg',
+    g_hello: 'lessons/cave/guide.jpg',
+    g_bottle: 'lessons/cave/guide_bottle.jpg',
+    g_pouring: 'lessons/cave/guide_pouring.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1071,6 +1080,105 @@ ${extras([
   ['roue', [eW(148, 1118, 25, 30), eW(395, 1170, 25, 30), eW(505, 1105, 22, 30)]],
   ['oeufs', [eW(192, 690, 50, 22)], 'serveuse:cloche'],
   ['serviettes', [rW(123, 363, 385, 544)], 'serveuse:towels'],
+])}
+</svg>`;
+  },
+
+  /* Lesson 8: the chalk cellars under a champagne house (generic on purpose: no house name, label or logo; every
+     bottle is unlabelled). The background (1344x756) is 16:9, handled like the room (x0.82672, ~56 px trimmed each
+     side). In the viewBox: the long tunnel of bottles x 0-305 (y 140-500, vanishing at x ~145, y ~330) with its
+     little lanterns, the wall lantern x 15-70 (y 95-190), the vaulted ceiling across the top, the riddling racks
+     x 355-710 (y 285-485), the blank slate plaque x 452-548 (y 188-262, written on here: « Crayère · 30 m »), the
+     hanging lantern x 585-625 (y 55-155), a dark arch x 615-845 (y 150-410) with old barrels at its foot, the chalk
+     pillar x 845-1000, the stone floor from y ~470. S & J stand left of centre, in front of the tunnel's right-hand
+     bottles; the guide and his barrel on the right, in front of the arch. */
+  cave() {
+    const ART = LESSON_ART.cave, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152, the same framing in all three poses: content x 164-677, feet at y 1071, centred on x ~420).
+    // Centred on x 320, feet at y 612: the tunnel stays clear on their left, the racks on their right.
+    const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152);
+    // the guide and his barrel in one cut-out (832x1248, the same framing in all three poses: content x 118-654,
+    // feet at y 1176; he faces left, none mirrored). The waitress's size, centred on x 820, in front of the dark arch.
+    const g = { s: 0.35 }; g.x = 820 - 376 * g.s; g.y = 600 - 1176 * g.s;
+    const gImg = img(g, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rG = rIn(g), eG = eIn(g);
+    // the slate plaque above the racks, painted blank: chalked here
+    const plaque = `<g text-anchor="middle" font-family="'Playfair Display', Georgia, serif" fill="#F4EFE2" fill-opacity=".88">
+      <text x="500" y="226" font-size="15" font-style="italic" font-weight="700" letter-spacing=".5">Crayère</text>
+      <line x1="478" y1="232" x2="522" y2="232" stroke="#F4EFE2" stroke-opacity=".6" stroke-width=".8"/>
+      <text x="500" y="245" font-size="9.5" letter-spacing="1">— 30 m —</text>
+    </g>`;
+    // a soft flicker on the lanterns (the big two, then the little ones down the tunnel)
+    const glow = [[47, 160, 26], [606, 130, 22], [155, 232, 10], [94, 260, 9], [142, 276, 7], [108, 290, 6]]
+      .map(([x, y, r], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="${r}" fill="url(#h-lantern)" style="animation-delay:${(i % 3) * .6}s"/>`).join('');
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, shapes, glowAt = []) => `<g class="obj" data-id="${id}">${glowAt.map(([cx, cy, rx, ry]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      if (k === 'p') return `<path d="${a[0]}" ${hit}/>`;
+      const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lantern-lit chalk cellars under a champagne house" data-pose='{"sj":"cave","guide":"hello"}'>
+<defs>
+  <radialGradient id="h-lantern"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".6"/><stop offset="1" stop-color="#FFC861" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${plaque}
+${glow}
+
+<g class="layer-guide"><g class="waiter">
+  ${gImg('g_hello', 'hello', true)}${gImg('g_bottle', 'bottle')}${gImg('g_pouring', 'pouring')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_cave', 'cave', true)}${sjImg('sj_asking', 'asking')}${sjImg('sj_tasting', 'tasting')}
+</g>
+
+${extras([
+  ['sol', [['r', 0, 470, 1000, 155]]],
+])}
+
+${obj('voute', [['r', 80, 0, 770, 140]], [[470, 70, 330, 70]])}
+${obj('craie', [['r', 912, 0, 88, 560], ['r', 395, 140, 57, 145]], [[950, 300, 50, 230]])}
+${obj('galerie', [['r', 20, 170, 195, 300]])}
+${obj('bouteilles', [['r', 8, 265, 60, 215], ['r', 75, 300, 30, 105]])}
+${obj('pupitre', [['p', 'M436 485 L436 290 L710 290 L710 485 Z']], [[573, 390, 150, 105]])}
+${obj('guide', [rG(330, 94, 634, 640)])}
+${obj('tonneau', [rG(120, 650, 530, 1176)])}
+${obj('lanterne', [['e', 606, 105, 22, 52], ['e', 47, 150, 26, 45], eG(215, 585, 42, 78)])}
+${obj('seau', [eG(398, 635, 40, 38)])}
+${obj('flutes', [rG(262, 555, 356, 675)])}
+
+${extras([
+  ['plaque', [['r', 452, 188, 96, 74]]],
+  ['cheveux', [eS(300, 260, 115, 140)]],
+  ['cheveux', [eS(505, 150, 75, 45)]],
+  ['lunettes', [rS(410, 190, 560, 240)]],
+  ['cardigan', [rS(190, 380, 430, 700)]],
+  ['robe', [rS(165, 700, 430, 905)]],
+  ['echarpe', [eS(335, 420, 40, 80)]],
+  ['sac', [rS(165, 580, 280, 700)]],
+  ['bottines', [rS(185, 950, 400, 1070)]],
+  ['blouson', [rS(430, 300, 680, 650)]],
+  ['pantalon', [rS(430, 650, 610, 1000)]],
+  ['chaussures', [rS(395, 1000, 610, 1072)]],
+  ['montre', [eS(592, 525, 20, 20)], 'sj:cave'],
+  ['flute', [rS(368, 300, 412, 482), rS(438, 310, 482, 492)], 'sj:tasting'],
+  ['cheveux', [eG(450, 140, 80, 50)]],
+  ['barbe', [eG(450, 255, 50, 35)]],
+  ['echarpe', [rG(405, 280, 505, 450)]],
+  ['veste', [rG(520, 300, 634, 640)]],
+  ['bouteille', [rG(372, 488, 425, 600)], 'guide:hello'],
+  ['bouteille', [rG(120, 320, 300, 500)], 'guide:bottle'],
+  ['bouteille', [rG(330, 440, 520, 510)], 'guide:pouring'],
+  ['serviette', [eG(545, 530, 30, 40)], 'guide:pouring'],
+  ['flute', [rG(145, 285, 205, 465)], 'guide:pouring'],
 ])}
 </svg>`;
   },
