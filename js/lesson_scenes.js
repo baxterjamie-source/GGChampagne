@@ -91,6 +91,15 @@ const LESSON_ART = {
     g_bottle: 'lessons/cave/guide_bottle.jpg',
     g_pouring: 'lessons/cave/guide_pouring.jpg',
   },
+  fromagerie: {
+    bg: 'lessons/fromagerie/fromagerie_bg.jpg',
+    sj_look: 'lessons/fromagerie/sj_fromagerie.jpg',
+    sj_tasting: 'lessons/fromagerie/sj_fromagerie_tasting.jpg',
+    sj_chatting: 'lessons/fromagerie/sj_fromagerie_chatting.jpg',
+    f_hello: 'lessons/fromagerie/fromagere.jpg',
+    f_taste: 'lessons/fromagerie/fromagere_taste.jpg',
+    f_parcel: 'lessons/fromagerie/fromagere_parcel.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1179,6 +1188,104 @@ ${extras([
   ['bouteille', [rG(330, 440, 520, 510)], 'guide:pouring'],
   ['serviette', [eG(545, 530, 30, 40)], 'guide:pouring'],
   ['flute', [rG(145, 285, 205, 465)], 'guide:pouring'],
+])}
+</svg>`;
+  },
+
+  /* A village cheese shop (generic: no shop name or town). The background (1344x756) is 16:9, handled like the cellar
+     (x0.82672, ~56 px trimmed each side). In the viewBox: the glazed door x 0-160 (y 0-555) with the brass bell at its
+     top left, the shop window x 180-395 (y 70-390) onto a village street, its deep sill y 370-410, the beams across
+     the top (y 0-95), the shelves of cheese x 410-955 (y 150-470) with baskets and jars, the blank blackboard
+     x 622-732 (y 103-182, chalked here), dried flowers at x ~755, the ladder x 810-880 (y 230-500), the terracotta
+     floor from y ~455. S & J stand in front of the window's right half; the cheesemonger and her counter in front of
+     the right-hand shelves. */
+  fromagerie() {
+    const ART = LESSON_ART.fromagerie, bg = assetUrl('images/' + ART.bg);
+    // S & J (864x1152; look and chatting share one framing: content x 164-678, feet at y 1071, centred on x ~420).
+    // Centred on x 320, feet at y 612. The tasting picture came out ~3% bigger, J further right (content x 166-744,
+    // J head to shoes 997 px vs 969, feet 1077): scaled down to the same height and centred on its own middle.
+    const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+    const tst = { s: 0.4 * 969 / 997 }; tst.x = 320 - 448 * tst.s; tst.y = 612 - 1077 * tst.s;
+    const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+    const sjImg = img(sj, 864, 1152), tstImg = img(tst, 864, 1152);
+    // the cheesemonger and her counter in one cut-out (832x1248, the same framing in all three poses: content x 56-768,
+    // the counter's feet at y 1205; she faces left, none mirrored). The counter centred on x 830.
+    const f = { s: 0.35 }; f.x = 830 - 412 * f.s; f.y = 600 - 1205 * f.s;
+    const fImg = img(f, 832, 1248);
+    const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+    const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+    const rS = rIn(sj), eS = eIn(sj), rF = rIn(f), eF = eIn(f);
+    // the blackboard above the shelves, painted blank: chalked here
+    const board = `<g text-anchor="middle" font-family="'Playfair Display', Georgia, serif" fill="#F4EFE2" fill-opacity=".88">
+      <text x="677" y="137" font-size="13" font-style="italic" font-weight="700">Fromages</text>
+      <text x="677" y="150" font-size="8.5" letter-spacing=".4">de Champagne</text>
+      <line x1="655" y1="156" x2="699" y2="156" stroke="#F4EFE2" stroke-opacity=".55" stroke-width=".7"/>
+      <text x="677" y="167" font-size="6.6" font-style="italic">chaource · langres · brie</text>
+    </g>`;
+    const hit = 'fill="#000" fill-opacity="0"';
+    const obj = (id, shapes, glowAt = []) => `<g class="obj" data-id="${id}">${glowAt.map(([cx, cy, rx, ry]) => `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}${shapes.map(([k, ...a]) => {
+      if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+      if (k === 'p') return `<path d="${a[0]}" ${hit}/>`;
+      const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+    }).join('')}</g>`;
+
+    return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A sunny village cheese shop" data-pose='{"sj":"look","fromagere":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${board}
+
+<g class="layer-fromagere"><g class="waiter">
+  ${fImg('f_hello', 'hello', true)}${fImg('f_taste', 'taste')}${fImg('f_parcel', 'parcel')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_look', 'look', true)}${tstImg('sj_tasting', 'tasting')}${sjImg('sj_chatting', 'chatting')}
+</g>
+
+${extras([
+  ['mur', [['r', 395, 95, 605, 360]]],
+  ['sol', [['r', 0, 455, 1000, 170]]],
+  ['poutres', [['r', 0, 0, 1000, 95]]],
+  ['porte', [['r', 0, 0, 160, 555]]],
+  ['fenetre', [['r', 180, 70, 215, 340]]],
+  ['maison', [['r', 185, 170, 80, 170]]],
+])}
+
+${obj('fromages', [['r', 423, 220, 270, 250]], [[558, 340, 140, 125]])}
+${obj('etagere', [['r', 410, 150, 285, 60]])}
+${obj('ardoise', [['r', 622, 103, 110, 79]])}
+${obj('panier', [['e', 475, 175, 28, 22], ['e', 710, 425, 26, 18]])}
+${obj('rue', [['r', 22, 290, 128, 80]])}
+${obj('fromagere', [rF(320, 70, 620, 650)])}
+${obj('vitrine', [rF(125, 750, 610, 960)])}
+${obj('meule', [eF(300, 640, 90, 45)])}
+${obj('couteau', [rF(350, 650, 505, 695)])}
+${obj('papier', [rF(545, 645, 670, 730)])}
+
+${extras([
+  ['comptoir', [rF(60, 960, 765, 1200)]],
+  ['cheveux', [eS(300, 260, 115, 140)]],
+  ['cheveux', [eS(510, 150, 75, 45)]],
+  ['lunettes', [rS(420, 185, 565, 235)]],
+  ['trench', [rS(180, 340, 430, 760)]],
+  ['robe', [rS(170, 760, 430, 910)]],
+  ['echarpe', [eS(330, 420, 40, 90)]],
+  ['sac', [rS(165, 590, 285, 700)]],
+  ['bottines', [rS(185, 950, 400, 1070)]],
+  ['pull', [rS(430, 300, 670, 620)]],
+  ['pantalon', [rS(430, 620, 610, 1000)]],
+  ['chaussures', [rS(400, 990, 610, 1072)]],
+  ['montre', [eS(636, 625, 18, 18)], 'sj:look'],
+  ['paquet', [rS(485, 495, 570, 580)], 'sj:chatting'],
+  ['cheveux', [eF(470, 150, 90, 75)]],
+  ['foulard', [eF(470, 105, 95, 38)]],
+  ['tablier', [rF(350, 340, 580, 650)]],
+  ['chemisier', [eF(560, 420, 45, 70)]],
+  ['couteau', [rF(60, 325, 230, 390)], 'fromagere:taste'],
+  ['paquet', [rF(150, 450, 320, 535)], 'fromagere:parcel'],
 ])}
 </svg>`;
   },

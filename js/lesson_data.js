@@ -923,6 +923,108 @@ const LESSONS = [
       { fr: 'On peut en acheter ?', en: 'Can we buy some?', hint: 'ohn PUH ahn-nash-TAY' },
     ],
   },
+
+  /* Lesson 9 « À la fromagerie »: buying cheese, and small talk while it's wrapped. SECRECY: a generic village shop,
+     no shop name or town. The week is a placeholder: the lessons get put in order later (the user, 29 Nov). */
+  {
+    week: 9, unlock: '2027-02-26T08:00:00', scene: 'fromagerie', music: 'accordion',
+    titleFr: 'À la fromagerie', titleEn: 'At the cheese shop',
+    dialogueView: { x: 130, y: 125, w: 800, h: 500 },
+
+    // the shop: the window on the left, the shelves of cheese in the middle, the cheesemonger behind her counter
+    objects: [
+      { id: 'fromagere', fr: 'la fromagère', en: 'the cheesemonger', hint: 'lah froh-mah-ZHAIR', tip: 'A man is « le fromager ». The shop is « la fromagerie ».', link: { fr: "Qu'est-ce que vous me conseillez ?", en: 'What do you recommend?' } },
+      { id: 'fromages', fr: 'les fromages', g: 'm', en: 'the cheeses', hint: 'lay froh-MAZH', tip: 'Over a thousand French cheeses! Champagne\'s own are « le chaource » (soft, creamy) and « le langres » (strong, orange rind).', link: { fr: 'Quel fromage me conseillez-vous ?', en: 'Which cheese do you recommend?' } },
+      { id: 'etagere', fr: "l'étagère", g: 'f', en: 'the shelf', hint: 'lay-tah-ZHAIR', tip: 'Several shelves: « les étagères ». « Sur l\'étagère du haut » = on the top shelf.', link: { fr: "Celui-là, sur l'étagère.", en: 'That one, on the shelf.' } },
+      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'Also the slate on French roofs. In a restaurant, « l\'ardoise » is the specials board.', link: { fr: 'Fromages de Champagne', en: 'Cheeses from Champagne' } },
+      { id: 'panier', fr: 'le panier', en: 'the basket', hint: 'luh pah-NYAY', tip: 'From « le pain » (bread): first a bread basket. A picnic hamper: « un panier pique-nique ».', link: { fr: 'Un panier pour le pique-nique !', en: 'A basket for the picnic!' } },
+      { id: 'rue', fr: 'la rue', en: 'the street', hint: 'lah RÜ', tip: 'Round your lips for the ü. « Dans la rue » = in the street.', link: { fr: 'La boutique est dans la rue principale.', en: 'The shop is on the main street.' } },
+      { id: 'vitrine', fr: 'la vitrine', en: 'the glass display case', hint: 'lah vee-TREEN', tip: 'Also the shop window. Window-shopping is « faire du lèche-vitrine », literally licking the windows!', link: { fr: 'Celui dans la vitrine, s\'il vous plaît.', en: 'The one in the display case, please.' } },
+      { id: 'meule', fr: 'la meule', en: 'the wheel (of cheese)', hint: 'lah MUHL', tip: 'Also a millstone, and a haystack. Half a wheel: « une demi-meule ».', link: { fr: 'Quelle belle meule !', en: 'What a beautiful wheel!' } },
+      { id: 'couteau', fr: 'le couteau', en: 'the knife', hint: 'luh koo-TOH', tip: 'Plural with an x: « les couteaux ». A cheese knife is « un couteau à fromage ».', link: { fr: 'Elle coupe un petit morceau.', en: 'She cuts a little piece.' } },
+      { id: 'papier', fr: 'le papier', en: 'the (wrapping) paper', hint: 'luh pah-PYAY', tip: 'Cheese goes home in waxed paper: « le papier ciré ».', link: { fr: 'Vous pouvez l\'emballer, s\'il vous plaît ?', en: 'Could you wrap it, please?' } },
+    ],
+
+    // poses: sj look | tasting | chatting; fromagere hello | taste | parcel. Default { sj: 'look', fromagere: 'hello' }
+    dialogue: [
+      { who: 'fromagere', fr: "Bonjour ! Qu'est-ce qui vous ferait plaisir ?", en: 'Hello! What can I get you?', pose: { sj: 'look', fromagere: 'hello' }, tip: 'Literally "what would give you pleasure?": the friendliest way a shopkeeper says "what would you like?".' },
+      { who: 'vous', fr: "Bonjour ! Qu'est-ce que vous me conseillez ?", en: 'Hello! What do you recommend?', tip: '« Conseiller » = to advise. « Qu\'est-ce que vous me conseillez ? » works in every shop and restaurant.' },
+      { who: 'fromagere', fr: 'Le chaource, un fromage de la région. Il est doux et crémeux.', en: 'Chaource, a cheese from the area. It\'s mild and creamy.', tip: '« Doux » = mild (and soft, sweet, gentle). Its opposite for cheese: « fort » (strong).' },
+      { who: 'vous', fr: 'Je peux goûter ?', en: 'Can I taste it?', tip: 'You learned it in the cellar! It works for cheese too.' },
+      { who: 'fromagere', fr: 'Bien sûr ! Goûtez-moi ça !', en: 'Of course! Try this!', pose: { fromagere: 'taste' }, tip: '« Goûtez-moi ça ! » is a warm, chatty "try this!". The « moi » just adds friendliness.' },
+      { who: 'vous', fr: 'Mmm, il est délicieux ! Lequel est le plus fort ?', en: 'Mmm, it\'s delicious! Which one is the strongest?', pose: { sj: 'tasting' }, tip: '« Lequel ? » = which one? (« Laquelle ? » for a feminine thing.)' },
+      { who: 'fromagere', fr: 'Le langres. Il est plus fort, mais très bon !', en: 'Langres. It\'s stronger, but very good!', pose: { fromagere: 'hello' }, tip: '« Plus fort » = stronger; « le plus fort » = the strongest.' },
+      { who: 'vous', fr: "Alors, un petit morceau de chaource, s'il vous plaît.", en: 'Then a small piece of chaource, please.', pose: { sj: 'look' }, tip: '« Un morceau » = a piece (a chunk). A thin slice is « une tranche ».' },
+      { who: 'fromagere', fr: "Et voilà ! Il se garde une semaine au frais. Vous êtes d'où ?", en: 'There you are! It keeps for a week somewhere cool. Where are you from?', pose: { fromagere: 'parcel' }, tip: '« Se garder » = to keep. « Au frais » = somewhere cool (the fridge).' },
+      { who: 'vous', fr: 'Nous venons du Canada.', en: 'We come from Canada.', pose: { sj: 'chatting' }, tip: '« Venir de » = to come from. « Du Canada » (le Canada), but « de France » (no article for la France).' },
+      { who: 'fromagere', fr: 'Du Canada ! Vous êtes en vacances ?', en: 'From Canada! Are you on holiday?', pose: { fromagere: 'hello' }, tip: '« Les vacances » is always plural.' },
+      { who: 'vous', fr: "Oui, c'est notre premier séjour en Champagne.", en: "Yes, it's our first stay in Champagne.", tip: '« Un séjour » = a stay. « En Champagne » for the region (feminine).' },
+      { who: 'fromagere', fr: 'Vous avez de la chance, il fait beau cette semaine ! Bonne fin de séjour !', en: "You're lucky, the weather's lovely this week! Enjoy the rest of your stay!", tip: '« Il fait beau » = the weather is nice. « Bonne fin de séjour » = enjoy the rest of your stay.' },
+      { who: 'vous', fr: 'Merci, bonne journée !', en: 'Thank you, have a good day!', tip: 'Always say goodbye as you leave a shop: « Au revoir » or « Bonne journée ».' },
+    ],
+
+    cards: [
+      { emoji: '🧀', en: 'What do you recommend?', fr: "Qu'est-ce que vous me conseillez ?", hint: 'KESS kuh voo muh kohn-say-YAY' },
+      { emoji: '🤏', en: 'Which one is the mildest?', fr: 'Lequel est le plus doux ?', hint: 'luh-KEL ay luh plü DOO', tip: '« Doux » = mild; « fort » = strong.' },
+      { emoji: '🔪', en: 'A small piece, please', fr: "Un petit morceau, s'il vous plaît.", hint: 'uhn puh-TEE mor-SOH, seel voo PLAY' },
+      { emoji: '❄️', en: 'How long does it keep?', fr: 'Il se garde combien de temps ?', hint: 'eel suh GARD kohm-BYAN duh TAHN' },
+      { emoji: '🌍', en: 'Where are you from?', fr: "Vous êtes d'où ?", hint: 'vooz ET DOO', tip: 'The s of « vous » joins on: vooz-ET.' },
+      { emoji: '🍁', en: 'We come from Canada', fr: 'Nous venons du Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH' },
+      { emoji: '🏖️', en: 'Are you on holiday?', fr: 'Vous êtes en vacances ?', hint: 'vooz ET ahn vah-KAHNS' },
+      { emoji: '🥂', en: "It's our first stay in Champagne", fr: "C'est notre premier séjour en Champagne.", hint: 'say NOTR pruh-MYAY say-ZHOOR ahn shahm-PAHN-yuh' },
+    ],
+
+    quiz: [
+      { type: 'tap', prompt: 'Touchez la vitrine.', en: 'Tap the right thing in the picture.', answer: 'vitrine', why: 'La vitrine, the glass case full of cheeses. « Celui dans la vitrine, s\'il vous plaît. »' },
+      { type: 'choice', prompt: "« Vous êtes d'où ? »", en: 'You reply…', options: [
+        { t: 'Nous venons du Canada.', why: 'Yes! « D\'où ? » = from where?' },
+        { t: 'Nous sommes en vacances.', why: 'We\'re on holiday: true, but she asked WHERE you\'re from.' },
+        { t: 'Une semaine.', why: 'A week: that answers « combien de temps ? » (how long?).' },
+      ], answer: 'Nous venons du Canada.' },
+      { type: 'order', prompt: 'Which one is the strongest?', en: 'Tap the words in order.', words: ['Lequel', 'est', 'le', 'plus', 'fort ?'], why: '« Lequel » (which one) first, then « est », then « le plus fort » (the strongest).',
+        hints: [
+          { about: ['Lequel'], t: 'Open with the question word: « Lequel ? » (which one?).' },
+          { about: ['le', 'plus', 'fort ?'], t: '"The strongest" is « le plus fort »: le + plus + the adjective.' },
+        ] },
+      { type: 'tap', prompt: 'Touchez la meule.', en: 'Tap the right thing in the picture.', answer: 'meule', why: 'La meule, the half wheel of cheese on her board.' },
+      { type: 'choice', prompt: '« Il est doux et crémeux. »', en: 'The cheese is…', options: [
+        { t: 'Mild and creamy', why: 'Yes! For cheese, « doux » = mild.' },
+        { t: 'Sweet and hard', why: '« Doux » can mean sweet, but for cheese it\'s mild; hard would be « dur ».' },
+        { t: 'Strong and runny', why: 'Strong is « fort », runny is « coulant ».' },
+      ], answer: 'Mild and creamy' },
+      { type: 'order', prompt: 'We come from Canada.', en: 'Tap the words in order.', words: ['Nous', 'venons', 'du', 'Canada.'], why: '« Nous venons » (we come) + « du » (de + le) + the country.',
+        hints: [
+          { about: ['Nous', 'venons'], t: 'Start with « Nous venons » (we come), from « venir ».' },
+          { about: ['du', 'Canada.'], t: '« Le Canada » is masculine, so "from" becomes « du » (de + le).' },
+        ] },
+      { type: 'tap', prompt: 'Touchez le couteau.', en: 'Tap the right thing in the picture.', answer: 'couteau', why: 'Le couteau, on the board by the cheese.' },
+      { type: 'choice', prompt: '« Il se garde une semaine au frais. »', en: 'What does she tell you?', options: [
+        { t: 'It keeps for a week somewhere cool', why: 'Yes! « Se garder » = to keep, « au frais » = somewhere cool.' },
+        { t: 'It\'s a week old', why: 'That would be « Il a une semaine ».' },
+        { t: 'Eat it within the hour', why: 'That would be « À manger dans l\'heure ».' },
+      ], answer: 'It keeps for a week somewhere cool' },
+      { type: 'order', prompt: "It's our first stay in Champagne.", en: 'Tap the words in order.', words: ["C'est", 'notre', 'premier', 'séjour', 'en', 'Champagne.'], why: '« C\'est » + « notre premier séjour » (premier comes BEFORE the noun) + « en Champagne ».',
+        hints: [
+          { about: ["C'est"], t: 'Start with « C\'est… » (it\'s…).' },
+          { about: ['notre', 'premier', 'séjour'], t: '« Premier » is one of the few adjectives that go BEFORE the noun: « notre premier séjour ».' },
+          { about: ['en', 'Champagne.'], t: 'The region is feminine, so "in" is « en »: « en Champagne ».' },
+        ] },
+      { type: 'choice', prompt: '« Vous êtes en vacances ? »', en: 'You reply…', options: [
+        { t: 'Oui, pour une semaine !', why: 'Yes, for a week! Perfect.' },
+        { t: 'Un petit morceau, merci.', why: 'That\'s for when she asks how much cheese you want.' },
+        { t: 'Il fait beau !', why: 'The weather\'s lovely: nice, but she asked if you\'re on holiday.' },
+      ], answer: 'Oui, pour une semaine !' },
+    ],
+
+    sayIt: [
+      { fr: "Qu'est-ce que vous me conseillez ?", en: 'What do you recommend?', hint: 'KESS kuh voo muh kohn-say-YAY' },
+      { fr: 'Lequel est le plus doux ?', en: 'Which one is the mildest?', hint: 'luh-KEL ay luh plü DOO' },
+      { fr: "Un petit morceau, s'il vous plaît.", en: 'A small piece, please.', hint: 'uhn puh-TEE mor-SOH, seel voo PLAY' },
+      { fr: 'Il se garde combien de temps ?', en: 'How long does it keep?', hint: 'eel suh GARD kohm-BYAN duh TAHN' },
+      { fr: 'Nous venons du Canada.', en: 'We come from Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH' },
+      { fr: "C'est notre premier séjour en Champagne.", en: "It's our first stay in Champagne.", hint: 'say NOTR pruh-MYAY say-ZHOOR ahn shahm-PAHN-yuh' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1016,6 +1118,9 @@ const VOCAB = {
   flute: { fr: 'la flûte', en: 'the champagne flute', hint: 'lah FLÜT', tip: 'Tall and slim to keep the bubbles. The wide, shallow glass is « une coupe ».', link: { fr: 'Santé !', en: 'Cheers!' } },
   cardigan: { fr: 'le gilet', en: 'the cardigan', hint: 'luh zhee-LAY', tip: 'The same word as a waistcoat. Knitted: « un gilet en laine » (wool).' },
   blouson: { fr: 'le blouson', en: 'the jacket (a short casual one)', hint: 'luh bloo-ZOHN', tip: 'A smart suit jacket is « une veste ». A leather jacket: « un blouson en cuir ».' },
+  // the cheese shop (Lesson 9)
+  foulard: { fr: 'le foulard', en: 'the headscarf', hint: 'luh foo-LAR', tip: 'A light scarf for the head or neck. A warm winter scarf is « une écharpe ».' },
+  paquet: { fr: 'le paquet', en: 'the parcel (the package)', hint: 'luh pah-KAY', tip: 'Wrapped as a gift: « un paquet-cadeau ». « C\'est pour offrir ? » = is it a gift?' },
   barbe: { fr: 'la barbe', en: 'the beard', hint: 'lah BARB', tip: '« La barbe ! » is also a cheeky way to say "what a bore!".' },
   // people
   cheveux: { fr: 'les cheveux', g: 'm', en: 'the hair', hint: 'lay shuh-VUH', tip: 'Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris ».' },
