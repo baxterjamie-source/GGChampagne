@@ -140,6 +140,24 @@ const LESSON_ART = {
     b_baguette: 'lessons/boulangerie/boulangere_baguette.jpg',
     b_monnaie: 'lessons/boulangerie/boulangere_monnaie.jpg',
   },
+  pharmacie: {
+    bg: 'lessons/pharmacie/pharmacie_bg.jpg',
+    sj_choix: 'lessons/boulangerie/sj_boulangerie.jpg',  // same morning, same outfit
+    sj_mal: 'lessons/pharmacie/sj_mal.jpg',
+    sj_monnaie: 'lessons/boulangerie/sj_monnaie.jpg',    // reused: J's hand behind his ear
+    p_hello: 'lessons/pharmacie/pharmacien.jpg',
+    p_boite: 'lessons/pharmacie/pharmacien_boite.jpg',
+    p_ecrit: 'lessons/pharmacie/pharmacien_ecrit.jpg',
+  },
+  maison: {
+    bg: 'lessons/maison/maison_bg.jpg',
+    sj_arrivee: 'lessons/maison/sj_maison.jpg',
+    sj_sante: 'lessons/maison/sj_maison_sante.jpg',
+    sj_coffret: 'lessons/maison/sj_maison_coffret.jpg',
+    s_hello: 'lessons/maison/sommeliere.jpg',
+    s_verse: 'lessons/maison/sommeliere_verse.jpg',
+    s_coffret: 'lessons/maison/sommeliere_coffret.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1703,6 +1721,160 @@ ${extras([
   ['mocassins', [['r', 312, 572, 92, 42]]],
   ['montre', [['e', 405, 433, 10, 10]], 'sj:choix'],
   ['tablier', [rB(380, 300, 600, 700)]],
+])}`;
+}
+
+/* Lessons 16-17 (v1.29): a shop with someone behind a counter, the bakery's framing exactly (S & J 864x1152 centred
+   x 320, feet 612; the person + counter 832x1248, counter centred x 830, feet 600). `who` is the layer name the
+   dialogue poses use; `poses` = [[layer, artKey, pose, on?]…]. */
+function counterScene({ art, label, who, start, poses, paint, taps }) {
+  const ART = LESSON_ART[art], bg = assetUrl('images/' + ART.bg);
+  const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+  const p = { s: 0.35 }; p.x = 830 - 412 * p.s; p.y = 600 - 1205 * p.s;
+  const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+  const sjImg = img(sj, 864, 1152), pImg = img(p, 832, 1248);
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  const ctx = { sj, p, rS: rIn(sj), eS: eIn(sj), rP: rIn(p), eP: eIn(p), obj, extras };
+  const layer = name => poses.filter(q => q[0] === name).map(([, key, pose, on]) => (name === 'sj' ? sjImg : pImg)(key, pose, on)).join('');
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" data-pose='${JSON.stringify(start)}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${paint()}
+<g class="layer-${who}"><g class="waiter">${layer(who)}</g></g>
+<g class="layer-sj">${layer('sj')}</g>
+${taps(ctx)}
+</svg>`;
+}
+
+/* Lesson 16: the village pharmacy, the same morning as the bakery (same outfit). The pharmacist is « Monsieur Haddad »:
+   his badge would say Dr (pharmacists are doctors of pharmacy) but customers say « Monsieur ». */
+LESSON_SCENES.pharmacie = () => counterScene({
+  art: 'pharmacie', label: 'A village pharmacy in the morning', who: 'pharmacien',
+  start: { sj: 'choix', pharmacien: 'hello' },
+  poses: [['pharmacien', 'p_hello', 'hello', true], ['pharmacien', 'p_boite', 'boite'], ['pharmacien', 'p_ecrit', 'ecrit'],
+    ['sj', 'sj_choix', 'choix', true], ['sj', 'sj_mal', 'mal'], ['sj', 'sj_monnaie', 'monnaie']],
+  paint: PHARMACIE_PAINT, taps: PHARMACIE_TAPS,
+});
+/* The blank framed poster (inside x 632-722, y 174-312, from the grid of pharmacie_bg): France's emergency numbers.
+   15 SAMU (medical), 17 police, 18 pompiers (fire), 112 (all of Europe), and 114, by text, chat or video, for deaf
+   and hard-of-hearing people (it really works that way: SMS to 114, or the 114 app / site). */
+function PHARMACIE_PAINT() {
+  const sans = 'font-family="Lato, system-ui, sans-serif"';
+  const row = (y, num, what, col) => `<text x="642" y="${y}" font-size="13" font-weight="700" fill="${col}">${num}</text><text x="676" y="${y - 1}" font-size="6.6">${what}</text>`;
+  return `<g ${sans} fill="#2E2A26">
+    <rect x="631" y="173" width="92" height="140" fill="#FBF8F1"/>
+    <rect x="631" y="173" width="92" height="22" fill="#C0392B"/>
+    <text x="677" y="188" font-size="8.6" font-weight="700" text-anchor="middle" fill="#fff">EN CAS D'URGENCE</text>
+    ${row(214, '15', 'SAMU · santé', '#C0392B')}
+    ${row(236, '17', 'Police', '#1F4E8C')}
+    ${row(258, '18', 'Pompiers', '#C0392B')}
+    ${row(280, '112', 'Europe', '#2E2A26')}
+    <rect x="636" y="287" width="82" height="22" rx="3" fill="#E8F3EA"/>
+    <text x="641" y="303" font-size="13" font-weight="700" fill="#2F7D46">114</text>
+    <text x="668" y="296" font-size="5.6">SMS · tchat · visio</text>
+    <text x="668" y="304" font-size="5.2" font-style="italic">sourds, malentendants</text>
+  </g>`;
+}
+/* Tap shapes, in viewBox units (from the grid of pharmacie_bg) or the pharmacist's own pixels (rP). */
+function PHARMACIE_TAPS({ rP, eP, obj, extras }) {
+  return `${extras([
+  ['poutres', [['r', 0, 0, 1000, 95]]],
+  ['mur', [['r', 735, 95, 265, 240]]],
+  ['boiseries', [['r', 735, 338, 240, 122]]],
+  ['sol', [['r', 0, 470, 1000, 155]]],
+  ['fenetre', [['r', 180, 60, 175, 340]]],
+  ['rue', [['r', 20, 280, 140, 120]]],
+])}
+${obj('porte', [['r', 5, 100, 150, 450]])}
+${obj('croix', [['r', 272, 128, 66, 74]])}
+${obj('medicaments', [['r', 420, 175, 78, 270]])}
+${obj('bocaux', [['r', 503, 175, 75, 270]])}
+${obj('affiche', [['r', 622, 165, 110, 155]])}
+${obj('comptoir', [rP(60, 740, 770, 1200)])}
+${obj('pharmacien', [rP(250, 90, 650, 640)])}
+${obj('boite', [rP(105, 600, 345, 705)])}
+${obj('terminal', [rP(470, 665, 580, 735)])}
+${extras([
+  ['stylo', [rP(585, 600, 640, 730)]],
+  ['lunettes', [rP(370, 185, 495, 225)]],
+  ['barbe', [eP(445, 270, 45, 30)]],
+  ['blouse', [rP(250, 300, 360, 640), rP(530, 300, 650, 640)]],
+  ['cheveux', [['e', 272, 292, 46, 50]]],
+  ['cheveux', [['e', 352, 250, 32, 18]]],
+  ['lunettes', [['r', 318, 262, 58, 22]]],
+  ['mariniere', [['r', 225, 330, 92, 92]]],
+  ['sac', [['r', 216, 413, 48, 52]]],
+  ['pantalon', [['r', 232, 430, 80, 140]]],
+  ['ballerines', [['r', 226, 572, 82, 38]]],
+  ['chemise', [['r', 318, 300, 100, 150]]],
+  ['short', [['r', 322, 440, 80, 60]]],
+  ['mocassins', [['r', 312, 572, 92, 42]]],
+])}`;
+}
+
+/* Lesson 17: a champagne house's tasting room. FICTIONAL on purpose: the house visit is an unrevealed surprise
+   (REVEAL_SCHEDULE.md), so no name, no labels, no house colours anywhere. S & J in a new, dressier outfit. The
+   sommelière is « Camille »: hosts give their first name. */
+LESSON_SCENES.maison = () => counterScene({
+  art: 'maison', label: 'The tasting room of a champagne house', who: 'sommeliere',
+  start: { sj: 'arrivee', sommeliere: 'hello' },
+  poses: [['sommeliere', 's_hello', 'hello', true], ['sommeliere', 's_verse', 'verse'], ['sommeliere', 's_coffret', 'coffret'],
+    ['sj', 'sj_arrivee', 'arrivee', true], ['sj', 'sj_sante', 'sante'], ['sj', 'sj_coffret', 'coffret']],
+  paint: MAISON_PAINT, taps: MAISON_TAPS,
+});
+/* The blank gilded board (inside x 563-713, y 203-298): today's tasting, matching the dialogue. No house name. */
+function MAISON_PAINT() {
+  const serif = `font-family="'Playfair Display', Georgia, serif"`;
+  const row = (y, what, note) => `<text x="578" y="${y}" font-size="8.4">${what}</text><text x="700" y="${y}" font-size="6.4" text-anchor="end" font-style="italic" fill="#7A5A2E">${note}</text>`;
+  return `<g ${serif} fill="#3B2A1A">
+    <rect x="562" y="202" width="152" height="97" fill="#F7F0DE" fill-opacity=".55"/>
+    <text x="638" y="219" font-size="11.5" text-anchor="middle" font-weight="700" font-style="italic">Dégustation</text>
+    <line x1="600" y1="224" x2="676" y2="224" stroke="#B08A3E" stroke-width=".8"/>
+    ${row(237, 'Brut', 'sans année')}${row(249, 'Extra-brut', 'très sec')}${row(261, 'Blanc de blancs', 'chardonnay')}${row(273, 'Rosé', 'pinot noir')}${row(285, 'Millésime', '2018')}
+  </g>`;
+}
+function MAISON_TAPS({ rP, eP, obj, extras }) {
+  return `${extras([
+  ['poutres', [['r', 210, 0, 720, 30], ['r', 390, 95, 535, 25]]],
+  ['mur', [['r', 725, 120, 195, 330]]],
+  ['parquet', [['r', 0, 470, 1000, 155]]],
+  ['arche', [['r', 925, 80, 75, 410]]],
+])}
+${obj('fenetres', [['r', 10, 35, 205, 220], ['r', 250, 115, 120, 150]])}
+${obj('vignes', [['r', 10, 260, 115, 150]])}
+${obj('lustre', [['r', 540, 0, 130, 172]])}
+${obj('casiers', [['r', 378, 190, 125, 165], ['r', 378, 360, 240, 105]])}
+${obj('magnums', [['r', 505, 282, 66, 76]])}
+${obj('tableau', [['r', 547, 185, 175, 130]])}
+${obj('comptoir', [rP(60, 740, 770, 1200)])}
+${obj('sommeliere', [rP(270, 90, 600, 640)])}
+${obj('seau', [rP(135, 460, 265, 690)])}
+${obj('flutes', [rP(268, 560, 372, 705)])}
+${extras([
+  ['serviette', [rP(362, 675, 470, 728)]],
+  ['gilet', [rP(310, 330, 560, 560)]],
+  ['tablier', [rP(320, 560, 560, 650)]],
+  ['boucles', [eP(395, 215, 14, 16), eP(495, 215, 14, 16)]],
+  ['cheveux', [['e', 272, 292, 46, 50]]],
+  ['robe', [['r', 222, 330, 96, 250]]],
+  ['ceinture', [['r', 228, 395, 80, 14]]],
+  ['collier', [['e', 283, 343, 14, 8]]],
+  ['pochette', [['r', 215, 418, 48, 48]]],
+  ['sandales', [['r', 226, 572, 82, 38]]],
+  ['lunettes', [['r', 318, 262, 58, 22]]],
+  ['veste', [['r', 318, 300, 100, 150]]],
+  ['pantalon', [['r', 322, 450, 80, 120]]],
+  ['chaussures', [['r', 312, 572, 92, 42]]],
 ])}`;
 }
 

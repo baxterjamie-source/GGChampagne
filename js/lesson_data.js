@@ -1816,6 +1816,224 @@ const LESSONS = [
       { fr: 'Elle est encore chaude !', en: "It's still warm!", hint: 'el ay tahn-kor SHOHD' },
     ],
   },
+
+  {
+    // v1.29: at the chemist's (CURRICULUM_CHECK.md: health basics), new art (section BB). Same morning as the bakery,
+    // same outfit. « Monsieur Haddad »: his badge says Dr, but customers say « Monsieur ». The poster lists France's
+    // emergency numbers, including 114 (by text, chat or video) for deaf and hard-of-hearing people.
+    week: 16, unlock: '2027-04-16T08:00:00', scene: 'pharmacie', music: 'accordion',
+    titleFr: 'À la pharmacie', titleEn: 'At the chemist\'s',
+    dialogueView: { x: 130, y: 120, w: 870, h: 544 },
+
+    objects: [
+      { id: 'pharmacien', fr: 'le pharmacien', en: 'the pharmacist', hint: 'luh far-mah-SYAN', tip: 'Monsieur Haddad. French pharmacists are doctors of pharmacy and give real advice: for small problems, go to the pharmacy first, not the doctor. You still say « Monsieur », not « Docteur ».', link: { fr: 'Bonjour, monsieur. Je peux vous demander un conseil ?', en: 'Hello, sir. Can I ask your advice?' } },
+      { id: 'croix', fr: 'la croix verte', en: 'the green cross', hint: 'lah KRWAH VAIRT', tip: 'The sign of every French pharmacy, lit up when it\'s open. At night and on Sundays, a notice on the door gives « la pharmacie de garde », the one on duty.', link: { fr: 'Où est la pharmacie la plus proche ?', en: 'Where is the nearest pharmacy?' } },
+      { id: 'affiche', fr: "l'affiche", g: 'f', en: 'the poster', hint: 'lah-FEESH', tip: 'The emergency numbers: 15 for an ambulance (le SAMU), 17 police, 18 fire, 112 anywhere in Europe. And 114: by text message, chat or video, for people who are deaf or hard of hearing.', link: { fr: 'En cas d\'urgence, on appelle le 15.', en: 'In an emergency, you call 15.' } },
+      { id: 'medicaments', fr: 'les médicaments', g: 'm', en: 'the medicines', hint: 'lay may-dee-kah-MAHN', tip: 'Many medicines need a prescription, « une ordonnance », even ones sold freely at home. In France they\'re all behind the counter: you ask.', link: { fr: "C'est sans ordonnance ?", en: "Is it without a prescription?" } },
+      { id: 'bocaux', fr: 'les bocaux', g: 'm', en: 'the jars', hint: 'lay boh-KOH', tip: 'One jar: « un bocal ». Old apothecary jars are a pharmacy tradition.', link: { fr: 'Vous avez quelque chose contre le mal de tête ?', en: 'Do you have something for a headache?' } },
+      { id: 'boite', fr: 'la boîte', en: 'the box (of medicine)', hint: 'lah BWAHT', tip: 'Ask the pharmacist to write the dose on the box: they do it all the time.', link: { fr: "Vous pouvez l'écrire sur la boîte ?", en: 'Can you write it on the box?' } },
+      { id: 'comptoir', fr: 'le comptoir', en: 'the counter', hint: 'luh kohn-TWAHR', tip: 'Wait a step back from the counter while someone else is served: pharmacy talk is private.' },
+      { id: 'terminal', fr: 'le terminal de paiement', en: 'the card machine', hint: 'luh tair-mee-NAL duh pay-MAHN', tip: '« Sans contact » = contactless.', link: { fr: 'Je peux payer par carte ?', en: 'Can I pay by card?' } },
+      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Look on the door for « la pharmacie de garde », the duty pharmacy at night and on Sundays.', link: { fr: 'Quelle est la pharmacie de garde ?', en: 'Which pharmacy is on duty?' } },
+    ],
+
+    // poses: sj choix (S points) | mal (J's hand to his head) | monnaie (J's hand behind his ear);
+    // pharmacien hello | boite (box + three fingers) | ecrit (writes on the box)
+    dialogue: [
+      { who: 'pharmacien', fr: 'Bonjour, madame, monsieur. Je peux vous aider ?', en: 'Hello, madam, sir. Can I help you?', pose: { sj: 'choix', pharmacien: 'hello' } },
+      { who: 'vous', fr: 'Bonjour, monsieur. Mon mari a mal à la tête.', en: 'Hello. My husband has a headache.', pose: { sj: 'mal' }, tip: '« Avoir mal à… » = to hurt: « j\'ai mal à la tête » (head), « au ventre » (stomach), « au dos » (back), « à la gorge » (throat).' },
+      { who: 'pharmacien', fr: 'Depuis quand ? Vous avez de la fièvre ?', en: 'Since when? Do you have a temperature?', tip: '« Depuis quand ? » = since when? « La fièvre » = fever, a temperature.' },
+      { who: 'vous', fr: "Depuis ce matin. Pas de fièvre, mais il a pris un coup de soleil !", en: "Since this morning. No temperature, but he got sunburnt!", tip: '« Un coup de soleil » = a sunburn (literally a "blow of sun").' },
+      { who: 'pharmacien', fr: 'Ah, le soleil de juin ! Vous êtes allergique à un médicament ?', en: 'Ah, the June sun! Are you allergic to any medicine?', tip: 'Always asked. « Je suis allergique à… » + the thing: « à la pénicilline », « au pollen ».' },
+      { who: 'vous', fr: "Non, il n'a pas d'allergies.", en: "No, he doesn't have any allergies." },
+      { who: 'pharmacien', fr: "Alors voici du paracétamol. Un comprimé, trois fois par jour, pas plus. Et buvez beaucoup d'eau.", en: 'Then here is some paracetamol. One tablet, three times a day, no more. And drink lots of water.', pose: { pharmacien: 'boite' }, tip: '« Un comprimé » = a tablet. Paracetamol (acetaminophen, Tylenol at home) is sold only in pharmacies in France.' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I don't hear very well. Could you write it down for me?", pose: { sj: 'monnaie' }, tip: 'For a dose, always ask for it in writing: nobody minds.' },
+      { who: 'pharmacien', fr: 'Bien sûr, je vous l\'écris sur la boîte : un comprimé, trois fois par jour.', en: "Of course, I'll write it on the box for you: one tablet, three times a day.", pose: { pharmacien: 'ecrit' } },
+      { who: 'vous', fr: "Merci ! Et une crème pour le coup de soleil, s'il vous plaît.", en: 'Thank you! And a cream for the sunburn, please.', pose: { sj: 'choix' } },
+      { who: 'pharmacien', fr: 'Voilà. Et mettez un chapeau !', en: 'Here you are. And wear a hat!', pose: { pharmacien: 'hello' }, tip: '« Mettez » = put on (« mettre »).' },
+      { who: 'vous', fr: 'Et en cas d\'urgence, on appelle quel numéro ?', en: 'And in an emergency, which number do we call?' },
+      { who: 'pharmacien', fr: "Le 15 pour le SAMU, ou le 112. Et le 114 par SMS, si on entend mal : c'est sur l'affiche.", en: "15 for an ambulance, or 112. And 114 by text, if you can't hear well: it's on the poster.", tip: 'Le 114 takes texts, chat and video calls for deaf and hard-of-hearing people, all over France. Worth saving in your phone.' },
+      { who: 'vous', fr: 'Merci beaucoup, monsieur. Au revoir !', en: 'Thank you very much. Goodbye!' },
+    ],
+
+    cards: [
+      { emoji: '🤕', en: 'I have a headache', fr: "J'ai mal à la tête.", hint: 'zhay MAL ah lah TET' },
+      { emoji: '👫', en: 'My husband has a headache', fr: 'Mon mari a mal à la tête.', hint: 'mohn mah-REE ah MAL ah lah TET', tip: 'My wife: « ma femme ».' },
+      { emoji: '💊', en: 'Do you have something for a headache?', fr: 'Vous avez quelque chose contre le mal de tête ?', hint: 'voo zah-VAY kel-kuh SHOHZ kohntr luh MAL duh TET', tip: '« Contre » = against: the French think of medicine "against" a problem.' },
+      { emoji: '3️⃣', en: 'One tablet, three times a day', fr: 'Un comprimé, trois fois par jour.', hint: 'uhn kohm-pree-MAY, trwah FWAH par ZHOOR' },
+      { emoji: '🌼', en: "I'm allergic to…", fr: 'Je suis allergique à…', hint: 'zhuh swee zah-lair-ZHEEK ah', tip: '« au pollen », « aux noix » (nuts), « à la pénicilline ».' },
+      { emoji: '☀️', en: 'I got sunburnt', fr: "J'ai pris un coup de soleil.", hint: 'zhay pree uhn KOO duh soh-LAY' },
+      { emoji: '➕', en: 'Where is the nearest pharmacy?', fr: 'Où est la pharmacie la plus proche ?', hint: 'oo ay lah far-mah-SEE lah plü PROSH' },
+      { emoji: '🚑', en: 'Emergency: 15, 112, or 114 by text', fr: 'En cas d\'urgence : le 15, le 112, le 114 (SMS).', hint: 'ahn kah dür-ZHAHNS: luh KANZ, luh SAHN DOOZ, luh SAHN kah-TORZ', tip: '114 is for deaf and hard-of-hearing people: text, chat or video.' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'pharmacien', line: 'Un comprimé, trois fois par jour.', lineEn: 'One tablet, three times a day.',
+        prompt: 'How should he take it?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'One tablet, three times a day', why: '« Un comprimé » (one tablet), « trois fois » (three times), « par jour » (a day).' },
+        { t: 'Three tablets, once a day', why: 'That would be « trois comprimés, une fois par jour ».' },
+        { t: 'One tablet every three hours', why: 'That would be « toutes les trois heures ».' },
+      ], answer: 'One tablet, three times a day' },
+      { type: 'tap', prompt: "Touchez l'affiche.", en: 'Tap the right thing in the picture.', answer: 'affiche', why: "L'affiche: the emergency numbers, 15, 17, 18, 112 and 114." },
+      { type: 'choice', prompt: '« J\'ai mal à la gorge. »', en: 'Where does it hurt?', options: [
+        { t: 'The throat', why: '« La gorge » = the throat.' },
+        { t: 'The stomach', why: 'The stomach is « le ventre »: « j\'ai mal au ventre ».' },
+        { t: 'The back', why: 'The back is « le dos »: « j\'ai mal au dos ».' },
+      ], answer: 'The throat' },
+      { type: 'order', prompt: 'My husband has a headache.', en: 'Tap the words in order.', words: ['Mon', 'mari', 'a', 'mal', 'à', 'la', 'tête.'], why: '« Mon mari » + « a mal » (has pain) + « à la tête » (in the head).',
+        hints: [
+          { about: ['Mon', 'mari'], t: 'Who first: « mon mari », my husband.' },
+          { about: ['a', 'mal'], t: 'French says "has pain": « il a mal ».' },
+          { about: ['à', 'la', 'tête.'], t: 'Then where: « à la tête », at the head.' },
+        ] },
+      { type: 'listen', who: 'pharmacien', line: 'Le 15 pour le SAMU, ou le 112.', lineEn: '15 for an ambulance, or 112.',
+        prompt: 'Which numbers does he give?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '15 or 112', why: '« Quinze » (15) and « cent douze » (112).' },
+        { t: '50 or 102', why: 'Fifty is « cinquante », 102 « cent deux ».' },
+        { t: '16 or 122', why: 'Sixteen is « seize », 122 « cent vingt-deux ».' },
+      ], answer: '15 or 112' },
+      { type: 'tap', prompt: 'Touchez la croix verte.', en: 'Tap the right thing in the picture.', answer: 'croix', why: 'La croix verte: the sign of every pharmacy in France.' },
+      { type: 'choice', prompt: '« Le 114, c\'est pour… »', en: 'What is 114 for?', options: [
+        { t: 'Deaf and hard-of-hearing people: text, chat or video', why: 'Yes: an emergency number you don\'t have to hear.' },
+        { t: 'The fire brigade', why: 'The fire brigade, « les pompiers », is 18.' },
+        { t: 'The police', why: 'The police is 17.' },
+      ], answer: 'Deaf and hard-of-hearing people: text, chat or video' },
+      { type: 'listen', who: 'pharmacien', reply: true, line: 'Vous êtes allergique à un médicament ?', lineEn: 'Are you allergic to any medicine?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: "Non, pas d'allergies.", why: 'No, no allergies: the answer to his question.' },
+        { t: 'Depuis ce matin.', why: 'That answers « Depuis quand ? », since when.' },
+        { t: 'Trois fois par jour.', why: 'That\'s the dose, HIS line.' },
+      ], answer: "Non, pas d'allergies." },
+      { type: 'order', prompt: 'I got sunburnt.', en: 'Tap the words in order.', words: ["J'ai", 'pris', 'un', 'coup', 'de', 'soleil.'], why: '« J\'ai pris » (I took, I got) + « un coup de soleil » (a sunburn).',
+        hints: [
+          { about: ["J'ai", 'pris'], t: 'The past: « j\'ai pris », I took / I got.' },
+          { about: ['un', 'coup', 'de', 'soleil.'], t: '"A sunburn" is four words: « un coup de soleil ».' },
+        ] },
+      { type: 'choice', prompt: '« Depuis quand ? »', en: 'What is he asking?', options: [
+        { t: 'Since when?', why: '« Depuis » = since, for (a time).' },
+        { t: 'How often?', why: 'How often is « Combien de fois ? ».' },
+        { t: 'Where does it hurt?', why: 'Where does it hurt is « Où avez-vous mal ? ».' },
+      ], answer: 'Since when?' },
+    ],
+
+    sayIt: [
+      { fr: "J'ai mal à la tête.", en: 'I have a headache.', hint: 'zhay MAL ah lah TET' },
+      { fr: 'Vous avez quelque chose contre le mal de tête ?', en: 'Do you have something for a headache?', hint: 'voo zah-VAY kel-kuh SHOHZ kohntr luh MAL duh TET' },
+      { fr: "Je suis allergique à la pénicilline.", en: "I'm allergic to penicillin.", hint: 'zhuh swee zah-lair-ZHEEK ah lah pay-nee-see-LEEN' },
+      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I don't hear very well. Could you write it down for me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh lay-KREER' },
+      { fr: 'Où est la pharmacie la plus proche ?', en: 'Where is the nearest pharmacy?', hint: 'oo ay lah far-mah-SEE lah plü PROSH' },
+      { fr: "J'ai pris un coup de soleil.", en: 'I got sunburnt.', hint: 'zhay pree uhn KOO duh soh-LAY' },
+    ],
+  },
+
+  {
+    // v1.29: a champagne house's tasting room (section CC). FICTIONAL house: the visit is an unrevealed surprise
+    // (REVEAL_SCHEDULE.md, week 10), so no name and no labels, and this lesson unlocks well after that reveal.
+    // S & J in a dressier outfit. The sommelière « Camille » gives her first name, as hosts do.
+    week: 17, unlock: '2027-04-23T08:00:00', scene: 'maison', music: 'accordion',
+    titleFr: 'La maison de champagne', titleEn: 'A champagne tasting',
+    dialogueView: { x: 130, y: 120, w: 870, h: 544 },
+
+    objects: [
+      { id: 'sommeliere', fr: 'la sommelière', en: 'the sommelier', hint: 'lah soh-muh-LYAIR', tip: 'Camille: hosts at a tasting give their first name, and so can you. The man is « le sommelier ».', link: { fr: 'Merci, Camille !', en: 'Thank you, Camille!' } },
+      { id: 'tableau', fr: 'le tableau', en: 'the board (the tasting list)', hint: 'luh tah-BLOH', tip: '« Brut » = dry (the classic). « Extra-brut » = drier still. « Blanc de blancs » = white grapes only (chardonnay). « Millésime » = a vintage, from one good year.', link: { fr: 'Vous préférez le brut ou l\'extra-brut ?', en: 'Do you prefer the brut or the extra-brut?' } },
+      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Hold the glass by the stem, « le pied », so your hand doesn\'t warm the wine. Many houses now prefer a wider tulip glass to smell the aromas.', link: { fr: 'Santé !', en: 'Cheers!' } },
+      { id: 'seau', fr: 'le seau à glace', en: 'the ice bucket', hint: 'luh SOH ah GLASS', tip: 'Champagne is served cold, but not icy: about 8 to 10 °C.', link: { fr: 'La bouteille est dans le seau.', en: 'The bottle is in the bucket.' } },
+      { id: 'casiers', fr: 'les casiers', g: 'm', en: 'the bottle racks', hint: 'lay kah-ZYAY', tip: 'Bottles lie on their side so the cork stays moist.', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
+      { id: 'magnums', fr: 'les magnums', g: 'm', en: 'the big bottles (magnums)', hint: 'lay mag-NOM', tip: 'A magnum is two bottles in one (1.5 litres). Champagne is said to age best in magnums. Bigger ones have Bible names: jéroboam, mathusalem, nabuchodonosor!', link: { fr: 'Un magnum, c\'est deux bouteilles.', en: 'A magnum is two bottles.' } },
+      { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', link: { fr: 'Quelle belle maison !', en: 'What a beautiful house!' } },
+      { id: 'fenetres', fr: 'les fenêtres', g: 'f', en: 'the windows', hint: 'lay fuh-NETR', tip: 'Tall windows that open inwards like doors are « des portes-fenêtres » or « des fenêtres à la française ».' },
+      { id: 'vignes', fr: 'les vignes', g: 'f', en: 'the vines', hint: 'lay VEEN-yuh', tip: 'In Champagne, three main grapes: chardonnay (white), pinot noir and meunier (both black).', link: { fr: 'Ce sont vos vignes ?', en: 'Are those your vines?' } },
+      { id: 'comptoir', fr: 'le bar de dégustation', en: 'the tasting bar', hint: 'luh BAR duh day-güs-tah-SYOHN', tip: '« Une dégustation » = a tasting. « Déguster » = to taste slowly, to savour.', link: { fr: 'On peut faire une dégustation ?', en: 'Can we do a tasting?' } },
+    ],
+
+    // poses: sj arrivee | sante (clinking flutes) | coffret (J holds the gift box);
+    // sommeliere hello | verse (pours) | coffret (holds out the gift box)
+    dialogue: [
+      { who: 'sommeliere', fr: 'Bienvenue ! Je m\'appelle Camille, je vais vous faire déguster nos champagnes.', en: "Welcome! My name is Camille, I'm going to let you taste our champagnes.", pose: { sj: 'arrivee', sommeliere: 'hello' }, tip: 'A host gives her first name: you can say « Merci, Camille ».' },
+      { who: 'vous', fr: 'Merci ! Quelle belle maison ! Elle date de quand ?', en: 'Thank you! What a beautiful house! How old is it?', tip: '« Une maison de champagne » = a champagne house, the producer. « Elle date de quand ? » = when does it date from?' },
+      { who: 'sommeliere', fr: 'De 1850. Cinq générations de la même famille !', en: 'From 1850. Five generations of the same family!', tip: '1850: « mille huit cent cinquante ».' },
+      { who: 'sommeliere', fr: 'On commence par notre blanc de blancs : cent pour cent chardonnay.', en: 'We start with our blanc de blancs: one hundred percent chardonnay.', pose: { sommeliere: 'verse' }, tip: '« Blanc de blancs » = a white made only from white grapes. « Blanc de noirs » = a white made from black grapes!' },
+      { who: 'vous', fr: 'Il est très frais… et très fin.', en: "It's very fresh… and very delicate.", tip: '« Il » because « le champagne » is masculine. « Fin » = fine, delicate.' },
+      { who: 'sommeliere', fr: "Oui, les bulles sont fines. Vous préférez le brut ou l'extra-brut ?", en: 'Yes, the bubbles are fine. Do you prefer the brut or the extra-brut?' },
+      { who: 'vous', fr: "Le brut, je crois. C'est moins sec ?", en: "The brut, I think. Is it less dry?", tip: '« Sec » = dry. Funny fact: a champagne labelled « sec » is actually sweeter than a brut!' },
+      { who: 'sommeliere', fr: 'Exactement. Et voici notre rosé.', en: 'Exactly. And here is our rosé.' },
+      { who: 'vous', fr: 'Santé ! Mmm, des notes de fraise !', en: 'Cheers! Mmm, notes of strawberry!', pose: { sj: 'sante' }, tip: 'Look each other in the eye as you clink, or so the French say: seven years of bad luck otherwise!' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?", en: "Sorry, I don't hear very well. Could you speak a little louder?", tip: '« Plus fort » = louder (and stronger). « Plus lentement » = more slowly.' },
+      { who: 'sommeliere', fr: "Bien sûr ! Je disais : c'est notre rosé, avec un peu de pinot noir.", en: "Of course! I was saying: it's our rosé, with a little pinot noir.", pose: { sommeliere: 'hello' }, tip: 'Most rosé champagne is made by adding a little red wine (pinot noir) to the white.' },
+      { who: 'vous', fr: 'On prend deux bouteilles de rosé ! Vous livrez au Canada ?', en: "We'll take two bottles of rosé! Do you deliver to Canada?" },
+      { who: 'sommeliere', fr: 'Oui, nous livrons au Canada. Ou vous les emportez dans ce coffret.', en: 'Yes, we deliver to Canada. Or you can take them with you in this gift box.', pose: { sommeliere: 'coffret' }, tip: 'Ask « Quels sont les frais de livraison ? » (what does delivery cost?). Canada adds duty and tax on arrival, and each province has its own limits for wine brought home.' },
+      { who: 'vous', fr: 'Parfait, on le prend !', en: "Perfect, we'll take it!", pose: { sj: 'coffret' }, tip: '« On le prend » = we\'ll take it (« le » = the box).' },
+    ],
+
+    cards: [
+      { emoji: '🏛️', en: 'How old is it? (When does it date from?)', fr: 'Elle date de quand ?', hint: 'el DAT duh KAHN' },
+      { emoji: '🥂', en: 'A blanc de blancs (white grapes only)', fr: 'Un blanc de blancs', hint: 'uhn BLAHN duh BLAHN', tip: 'Chardonnay only.' },
+      { emoji: '⚖️', en: 'Brut or extra-brut?', fr: 'Brut ou extra-brut ?', hint: 'BRÜT oo ex-trah-BRÜT', tip: 'Extra-brut is the drier one.' },
+      { emoji: '🫧', en: 'The bubbles are fine', fr: 'Les bulles sont fines.', hint: 'lay BÜL sohn FEEN' },
+      { emoji: '🍓', en: 'Notes of strawberry', fr: 'Des notes de fraise', hint: 'day NOT duh FREZ' },
+      { emoji: '👂', en: 'Could you speak a little louder?', fr: 'Vous pouvez parler un peu plus fort ?', hint: 'voo poo-VAY par-LAY uhn PUH plü FOR' },
+      { emoji: '📦', en: 'Do you deliver to Canada?', fr: 'Vous livrez au Canada ?', hint: 'voo lee-VRAY oh kah-nah-DAH' },
+      { emoji: '💶', en: 'What does delivery cost?', fr: 'Quels sont les frais de livraison ?', hint: 'kel sohn lay FRAY duh lee-vray-ZOHN' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'sommeliere', line: 'Cent pour cent chardonnay.', lineEn: 'One hundred percent chardonnay.',
+        prompt: 'How much chardonnay is in it?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '100%', why: '« Cent pour cent » = 100 percent.' },
+        { t: '50%', why: 'That would be « cinquante pour cent ».' },
+        { t: '20%', why: 'That would be « vingt pour cent ».' },
+      ], answer: '100%' },
+      { type: 'tap', prompt: 'Touchez le tableau.', en: 'Tap the right thing in the picture.', answer: 'tableau', why: 'Le tableau: brut, extra-brut, blanc de blancs, rosé, millésime.' },
+      { type: 'choice', prompt: '« Un blanc de blancs »', en: 'What is it?', options: [
+        { t: 'A champagne made only from white grapes', why: 'White (wine) from whites (white grapes): chardonnay.' },
+        { t: 'A champagne with no bubbles', why: 'Still wine is « un vin tranquille ».' },
+        { t: 'A champagne mixed with white wine', why: 'No: « blancs » means the grapes.' },
+      ], answer: 'A champagne made only from white grapes' },
+      { type: 'order', prompt: 'Do you deliver to Canada?', en: 'Tap the words in order.', words: ['Vous', 'livrez', 'au', 'Canada ?'], why: '« Vous livrez » (you deliver) + « au Canada ». A rising voice makes it a question.',
+        hints: [
+          { about: ['Vous', 'livrez'], t: '« Livrer » = to deliver: « vous livrez ».' },
+          { about: ['au', 'Canada ?'], t: 'Masculine countries take « au »: « au Canada ». Feminine ones take « en »: « en France ».' },
+        ] },
+      { type: 'listen', who: 'sommeliere', line: 'Elle date de 1850.', lineEn: 'It dates from 1850.',
+        prompt: 'How old is the house?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'From 1850', why: '« Mille huit cent cinquante ».' },
+        { t: 'From 1815', why: 'That would be « mille huit cent quinze ».' },
+        { t: 'From 1950', why: 'That would be « mille neuf cent cinquante ».' },
+      ], answer: 'From 1850' },
+      { type: 'tap', prompt: 'Touchez les magnums.', en: 'Tap the right thing in the picture.', answer: 'magnums', why: 'Les magnums: two bottles in one.' },
+      { type: 'choice', prompt: '« Extra-brut »', en: 'Compared with brut, it is…', options: [
+        { t: 'Drier', why: 'Extra-brut has even less sugar than brut.' },
+        { t: 'Sweeter', why: 'The sweeter ones are « demi-sec » and « doux ».' },
+        { t: 'Stronger in alcohol', why: 'No: it\'s about sugar, not alcohol.' },
+      ], answer: 'Drier' },
+      { type: 'listen', who: 'sommeliere', reply: true, line: "Vous préférez le brut ou l'extra-brut ?", lineEn: 'Do you prefer the brut or the extra-brut?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Le brut, je crois.', why: 'The brut, I think: you chose one of the two.' },
+        { t: 'De 1850.', why: 'That answers « Elle date de quand ? ».' },
+        { t: 'Au Canada.', why: 'That answers where to deliver.' },
+      ], answer: 'Le brut, je crois.' },
+      { type: 'order', prompt: 'Could you speak a little louder?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'parler', 'un', 'peu', 'plus', 'fort ?'], why: '« Vous pouvez » (can you) + « parler » (speak) + « un peu plus fort » (a little louder).',
+        hints: [
+          { about: ['Vous', 'pouvez', 'parler'], t: '« Pouvoir » + an infinitive: « vous pouvez parler », can you speak.' },
+          { about: ['un', 'peu', 'plus', 'fort ?'], t: '"A little louder": « un peu » (a little) + « plus fort » (louder).' },
+        ] },
+      { type: 'choice', prompt: '« Nous livrons au Canada. »', en: 'What does she say?', options: [
+        { t: 'They deliver to Canada', why: '« Livrer » = to deliver.' },
+        { t: 'They have books about Canada', why: 'A book is « un livre », but « livrer » is to deliver.' },
+        { t: 'They sell a lot in Canada', why: 'To sell is « vendre ».' },
+      ], answer: 'They deliver to Canada' },
+    ],
+
+    sayIt: [
+      { fr: 'Quelle belle maison ! Elle date de quand ?', en: 'What a beautiful house! How old is it?', hint: 'kel BEL meh-ZOHN! el DAT duh KAHN' },
+      { fr: "Le brut, je crois. C'est moins sec ?", en: 'The brut, I think. Is it less dry?', hint: 'luh BRÜT, zhuh KRWAH. say mwan SEK' },
+      { fr: 'Santé ! Des notes de fraise !', en: 'Cheers! Notes of strawberry!', hint: 'sahn-TAY! day NOT duh FREZ' },
+      { fr: "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?", en: "Sorry, I don't hear very well. Could you speak a little louder?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY par-LAY uhn PUH plü FOR' },
+      { fr: 'Vous livrez au Canada ?', en: 'Do you deliver to Canada?', hint: 'voo lee-VRAY oh kah-nah-DAH' },
+      { fr: 'Parfait, on le prend !', en: "Perfect, we'll take it!", hint: 'par-FAY, ohn luh PRAHN' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1949,6 +2167,15 @@ const VOCAB = {
   ballerines: { fr: 'les ballerines', g: 'f', en: 'the ballet flats', hint: 'lay bah-luh-REEN' },
   mocassins: { fr: 'les mocassins', g: 'm', en: 'the loafers', hint: 'lay moh-kah-SAN' },
   bleu: { fr: 'le bleu de travail', en: 'the overalls', hint: 'luh BLUH duh trah-VIE', tip: 'Literally "work blue", after the colour. Mechanics\' overalls are always « un bleu ».' },
+  // v1.29, the pharmacy and the champagne house (and S & J's dressy outfit)
+  rue: { fr: 'la rue', en: 'the street', hint: 'lah RÜ', tip: 'Round your lips for the ü. « Dans la rue » = in the street.' },
+  stylo: { fr: 'le stylo', en: 'the pen', hint: 'luh stee-LOH', link: { fr: "Vous pouvez me l'écrire ?", en: 'Could you write it down for me?' } },
+  blouse: { fr: 'la blouse blanche', en: 'the white coat', hint: 'lah BLOOZ BLAHNSH', tip: 'A work coat is « une blouse »; a woman\'s blouse is « un chemisier ». A false friend!' },
+  arche: { fr: "l'arche", g: 'f', en: 'the arch', hint: 'LARSH', tip: 'A vaulted cellar ceiling is « une voûte ».' },
+  ceinture: { fr: 'la ceinture', en: 'the belt', hint: 'lah san-TÜR', tip: 'Also the seat belt: « Attachez votre ceinture ! ».' },
+  collier: { fr: 'le collier', en: 'the necklace', hint: 'luh koh-LYAY', tip: 'Gold: « en or ». A dog\'s collar is « un collier » too.' },
+  pochette: { fr: 'la pochette', en: 'the clutch bag', hint: 'lah poh-SHET', tip: 'A little « poche » (pocket). Also a pocket square in a jacket.' },
+  sandales: { fr: 'les sandales', g: 'f', en: 'the sandals', hint: 'lay sahn-DAL', tip: 'With heels: « à talons ».' },
 };
 
 /* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus
@@ -1958,14 +2185,14 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le toit ouvrant': 'voyage', 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
-    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu', 'mariniere', 'chemise', 'short', 'ballerines', 'mocassins'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['pharmacien', 'sommeliere', 'conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu', 'mariniere', 'chemise', 'short', 'ballerines', 'mocassins', 'blouse', 'ceinture', 'collier', 'pochette', 'sandales'] },
     { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['baguettes', 'pains', 'croissants', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
-    { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur'] },
+    { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur', 'casiers', 'magnums'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage'] },
-    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers', 'medicaments', 'bocaux', 'boite'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
