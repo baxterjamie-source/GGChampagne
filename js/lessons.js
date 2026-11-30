@@ -16,7 +16,11 @@ const Lessons = (() => {
 
   const STEPS = ['La scène', 'Le dialogue', 'Les cartes', 'Le quiz', 'À dire'];
   const STEPS_EN = ['the scene', 'the conversation', 'flash cards', 'quiz', 'to say aloud'];
-  const WHO = { serveur: 'Le serveur', marchande: 'La marchande', agente: "L'agente", guichetier: 'Le guichetier', chauffeur: 'Le chauffeur', receptionniste: 'La réceptionniste', serveuse: 'La serveuse', guide: 'Le guide', fromagere: 'La fromagère', conseiller: 'Le conseiller', vigneronne: 'La vigneronne', loueuse: 'La loueuse', vous: 'Vous' };
+  // v1.27 (the user, 30 Nov): every character has a name, used the way it would really be used (lesson_data.js
+  // explains the custom in tips): officials by surname only, shopkeepers and the waiter as madame / monsieur until they
+  // offer a first name, guides, drivers and hotel staff by first name. The waiter is the same Henri in Lessons 0, 1, 10;
+  // Josiane runs the market stall in Lessons 2 and 11.
+  const WHO = { serveur: 'Henri · le serveur', marchande: 'Josiane · la marchande', agente: "Mme Diallo · l'agente", guichetier: 'M. Benali · le guichetier', chauffeur: 'Thomas · le chauffeur', receptionniste: 'Priya · la réceptionniste', serveuse: 'Maryse · la serveuse', guide: 'Élie · le guide', fromagere: 'Ana · la fromagère', conseiller: 'Lucas · le conseiller', vigneronne: 'Mme Lefèvre · la vigneronne', loueuse: 'Awa · la loueuse', boulangere: 'Mme Roux · la boulangère', vous: 'Vous' };
   const FULL = { x: 0, y: 0, w: 1000, h: 625 };
   const root = q('#lesson'), sceneBox = q('#lesson-scene'), panel = q('#lesson-panel'), foot = q('#lesson-foot');
   let L = null, step = 0, svg = null, onObj = null;

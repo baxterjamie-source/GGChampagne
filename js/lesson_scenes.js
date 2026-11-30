@@ -131,6 +131,15 @@ const LESSON_ART = {
     l_cles: 'lessons/location/loueuse_cles.jpg',
     l_point: 'lessons/location/loueuse_point.jpg',
   },
+  boulangerie: {
+    bg: 'lessons/boulangerie/boulangerie_bg.jpg',
+    sj_choix: 'lessons/boulangerie/sj_boulangerie.jpg',
+    sj_monnaie: 'lessons/boulangerie/sj_monnaie.jpg',
+    sj_baguette: 'lessons/boulangerie/sj_baguette.jpg',
+    b_hello: 'lessons/boulangerie/boulangere.jpg',
+    b_baguette: 'lessons/boulangerie/boulangere_baguette.jpg',
+    b_monnaie: 'lessons/boulangerie/boulangere_monnaie.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1612,6 +1621,88 @@ ${extras([
   ['bandana', [rL(380, 90, 520, 175)]],
   ['bleu', [rL(300, 330, 590, 1100)]],
   ['bottes', [rL(300, 1100, 600, 1185)]],
+])}`;
+}
+
+/* Lesson 15 (v1.27): the village bakery, early morning. The background (1344x756) is 16:9 (x0.82672, ~56 px trimmed each
+   side). S & J in their NEW summer outfit (Breton top / linen shirt): these three poses don't mix with the trench-coat
+   ones. The baker + counter has the cheese shop's framing, so the same placement. */
+LESSON_SCENES.boulangerie = function () {
+  const ART = LESSON_ART.boulangerie, bg = assetUrl('images/' + ART.bg);
+  // S & J (864x1152, content x 166-674, feet 1071; sj_baguette feet 1077, close enough): centred x 320, feet 612
+  const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+  // the baker and her counter (832x1248, content x 56-768, counter feet 1205): the counter centred on x 830, feet 600
+  const b = { s: 0.35 }; b.x = 830 - 412 * b.s; b.y = 600 - 1205 * b.s;
+  const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+  const sjImg = img(sj, 864, 1152), bImg = img(b, 832, 1248);
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  const ctx = { sj, b, rS: rIn(sj), eS: eIn(sj), rB: rIn(b), eB: eIn(b), obj, extras };
+
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A village bakery early in the morning" data-pose='{"sj":"choix","boulangere":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${BOULANGERIE_PAINT()}
+<g class="layer-boulangere"><g class="waiter">
+  ${bImg('b_hello', 'hello', true)}${bImg('b_baguette', 'baguette')}${bImg('b_monnaie', 'monnaie')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_choix', 'choix', true)}${sjImg('sj_monnaie', 'monnaie')}${sjImg('sj_baguette', 'baguette')}
+</g>
+${BOULANGERIE_TAPS(ctx)}
+</svg>`;
+};
+/* The blank chalkboard (black x 632-722, y 117-172, from build/snaps/bo_grid.jpg): the shop's name (that's how S & J know
+   to say « Madame Roux ») and the day's prices, matching the dialogue (a tradition 1,40 €, croissants 1,30 €, pains au
+   chocolat 1,50 € → 7 €). */
+function BOULANGERIE_PAINT() {
+  const row = (y, what, price) => `<text x="638" y="${y}" font-size="6.4">${what}</text><text x="716" y="${y}" font-size="6.4" text-anchor="end">${price}</text>`;
+  return `<g font-family="'Playfair Display', Georgia, serif" fill="#F4EFE2" fill-opacity=".9">
+    <text x="677" y="128" font-size="8.6" text-anchor="middle" font-weight="700" font-style="italic">Boulangerie Roux</text>
+    <line x1="648" y1="131.5" x2="706" y2="131.5" stroke="#F4EFE2" stroke-opacity=".5" stroke-width=".6"/>
+    ${row(140, 'Baguette', '1,20 €')}${row(148.5, 'Tradition', '1,40 €')}${row(157, 'Croissant', '1,30 €')}${row(165.5, 'Pain au chocolat', '1,50 €')}
+  </g>`;
+}
+/* Tap shapes, in viewBox units (from bo_grid.jpg, the default poses) or the baker's own pixels (rB). */
+function BOULANGERIE_TAPS({ rB, obj, extras }) {
+  return `${extras([
+  ['poutres', [['r', 0, 0, 1000, 88]]],
+  ['mur', [['r', 400, 88, 600, 250]]],
+  ['carrelage', [['r', 0, 470, 1000, 155]]],
+  ['fenetre', [['r', 180, 60, 170, 330]]],
+])}
+${obj('porte', [['r', 15, 118, 150, 430]])}
+${obj('clochette', [['r', 0, 66, 30, 62]])}
+${obj('pains', [['r', 595, 218, 155, 98]])}
+${obj('paniers', [['r', 420, 395, 155, 70]])}
+${obj('baguettes', [['r', 418, 160, 145, 62], ['r', 415, 335, 160, 60]])}
+${obj('ardoise', [['r', 625, 108, 105, 72]])}
+${obj('boulangere', [rB(336, 89, 620, 700)])}
+${obj('croissants', [['r', 733, 455, 60, 40]])}
+${obj('sacs', [['r', 778, 404, 42, 30]])}
+${obj('caisse', [['r', 866, 366, 78, 70]])}
+${extras([
+  ['cheveux', [['e', 272, 292, 46, 50]]],
+  ['cheveux', [['e', 352, 250, 32, 18]]],
+  ['lunettes', [['r', 318, 262, 58, 22]]],
+  ['mariniere', [['r', 225, 330, 92, 92]]],
+  ['sac', [['r', 216, 413, 48, 52]]],
+  ['pantalon', [['r', 232, 430, 80, 140]]],
+  ['ballerines', [['r', 226, 572, 82, 38]]],
+  ['chemise', [['r', 318, 300, 100, 150]]],
+  ['short', [['r', 322, 440, 80, 60]]],
+  ['mocassins', [['r', 312, 572, 92, 42]]],
+  ['montre', [['e', 405, 433, 10, 10]], 'sj:choix'],
+  ['tablier', [rB(380, 300, 600, 700)]],
 ])}`;
 }
 

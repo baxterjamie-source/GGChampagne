@@ -17,7 +17,7 @@ const LESSONS = [
     objects: [
       { id: 'soleil', fr: 'le soleil', en: 'the sun', hint: 'luh soh-LAY', link: { fr: 'Bonjour !', en: 'Hello! (in the daytime)' } },
       { id: 'lune', fr: 'la lune', en: 'the moon', hint: 'lah LÜN', tip: 'The French "u" has no English twin. Push your lips forward into a tight "oo" and hold them there, but keep your tongue high and forward, where it sits for "ee". Neither "loon" nor "lean": something in between.', link: { fr: 'Bonsoir !', en: 'Good evening!' } },
-      { id: 'serveur', fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', link: { fr: "Monsieur, s'il vous plaît !", en: 'Excuse me! (to call the waiter, never "garçon")' } },
+      { id: 'serveur', fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', tip: 'His name is Henri, but French waiters don\'t introduce themselves the way North American servers do. Call him « Monsieur ! » (a waitress « Madame ! »), never « garçon ». Waiting tables is a proper profession in France: friendly, a little formal.', link: { fr: "Monsieur, s'il vous plaît !", en: 'Excuse me! (to call the waiter, never "garçon")' } },
       { id: 'table', fr: 'la table', en: 'the table', hint: 'lah TAH-bl', link: { fr: "Une table pour deux, s'il vous plaît.", en: 'A table for two, please.' } },
       { id: 'chaise', fr: 'la chaise', en: 'the chair', hint: 'lah SHEZ' },
       { id: 'bouteille', fr: 'la bouteille', en: 'the bottle', hint: 'lah boo-TAY', link: { fr: 'Une bouteille de champagne', en: 'A bottle of champagne' } },
@@ -50,6 +50,9 @@ const LESSONS = [
       { emoji: '✨', en: 'Have a lovely evening', fr: 'Bonne soirée', hint: 'bun swah-RAY' },
       { emoji: '🥂', en: 'Cheers!', fr: 'Santé !', hint: 'sahn-TAY', tip: 'Look each other in the eye as you clink, or it\'s seven years of bad luck!' },
       { emoji: '🐢', en: "Sorry, I didn't catch that. Could you repeat, please?", fr: "Pardon, je n'ai pas bien compris. Pourriez-vous répéter, s'il vous plaît ?", hint: 'par-DOHN, zhuh nay pah byan kohm-PREE. poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'The most useful sentence of the trip! Add « plus lentement » to ask them to go more slowly. And here, tap 🐢 to hear any phrase slowly.' },
+      // v1.27: names, and how the French use them (every character in the lessons now has one)
+      { emoji: '🙋', en: "What's your name?", fr: 'Comment vous appelez-vous ?', hint: 'koh-MAHN voo zah-play VOO', tip: 'Polite and warm at the END of a nice exchange (with a waiter, a guide). With officials, just « madame » / « monsieur ».' },
+      { emoji: '🤝', en: "My name is Stephanie. Pleased to meet you!", fr: "Je m'appelle Stephanie. Enchantée !", hint: 'zhuh mah-PEL steh-fah-NEE. ahn-shahn-TAY', tip: 'A man says « Enchanté » (same sound). When someone says « Appelez-moi Thomas » (call me Thomas), you can use their first name.' },
     ],
 
     // Step 4: quiz. Review questions from earlier weeks are added automatically.
@@ -76,6 +79,19 @@ const LESSONS = [
         { t: "S'il vous plaît.", why: '« S\'il vous plaît » is please: for asking for something. (In Belgium it can also mean "you\'re welcome", but not in France.)' },
         { t: 'Santé !', why: '« Santé ! » is cheers: for clinking glasses.' },
       ], answer: 'Je vous en prie.' },
+      // v1.27: listening questions added (hear it first, the words appear once it's understood)
+      { type: 'listen', who: 'serveur', line: 'Je vous en prie. Bonne soirée !', lineEn: "You're welcome. Have a lovely evening!",
+        prompt: 'You thanked the waiter. What does he say?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "You're welcome. Have a lovely evening!", why: '« Je vous en prie » = you\'re welcome; « Bonne soirée » = have a good evening.' },
+        { t: 'Please, sit down. Good evening!', why: '« Asseyez-vous » would be "sit down". He said « Je vous en prie ».' },
+        { t: 'See you tomorrow morning!', why: 'That would be « À demain matin ! ».' },
+      ], answer: "You're welcome. Have a lovely evening!" },
+      { type: 'listen', who: 'serveur', reply: true, line: 'Bonsoir, madame. Bonsoir, monsieur !', lineEn: 'Good evening, madam. Good evening, sir!',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: "Bonsoir ! Deux coupes de champagne, s'il vous plaît.", why: 'Greet him back, then order: just right.' },
+        { t: 'Bonjour !', why: 'After about 6 pm it\'s « bonsoir »: he said « bonsoir », so answer the same.' },
+        { t: 'Au revoir !', why: 'Goodbye: you\'ve only just arrived!' },
+      ], answer: "Bonsoir ! Deux coupes de champagne, s'il vous plaît." },
     ],
 
     // Step 5: saved to her "À dire" list, to say aloud later.
@@ -111,7 +127,7 @@ const LESSONS = [
 
     // poses: sj menus | asking | meal | bill; serveur bow | rose | machine. The scene's default is { sj: 'meal', serveur: 'bow' }
     dialogue: [
-      { who: 'serveur', fr: 'Bonsoir ! Vous avez choisi ?', en: 'Good evening! Have you chosen?', pose: { sj: 'menus', serveur: 'bow' } },
+      { who: 'serveur', fr: 'Bonsoir ! Vous avez choisi ?', en: 'Good evening! Have you chosen?', pose: { sj: 'menus', serveur: 'bow' }, tip: 'It\'s Henri again, from the terrace. You still call him « Monsieur »: in France you don\'t use a waiter\'s first name unless he offers it.' },
       { who: 'vous', fr: "Pas encore. Pourriez-vous nous apporter la carte des vins, s'il vous plaît ?", en: 'Not yet. Could you bring us the wine list, please?', pose: { sj: 'asking' }, tip: '« La carte des vins » is the wine list. « La carte » alone is the menu of dishes, and « le menu » is a fixed-price set meal.' },
       { who: 'serveur', fr: 'Bien sûr, la voici.', en: 'Of course, here it is.' },
       { who: 'vous', fr: 'Merci. Quel champagne rosé nous conseillez-vous ?', en: 'Thank you. Which rosé champagne do you recommend?' },
@@ -198,6 +214,18 @@ const LESSONS = [
           { about: ['Quel'], t: '« Quel » (which) goes right in front of the noun it asks about: « Quel champagne… ? »' },
           { about: ['nous', 'conseillez-vous ?'], t: '« Nous » (us) sits BEFORE the verb: « nous conseillez-vous ? », do you advise us? The « -vous » is joined on with a dash because the question is turned around.' },
         ] },
+      { type: 'listen', who: 'serveur', line: 'Au fond, à droite.', lineEn: 'At the back, on the right.',
+        prompt: 'You asked for the toilets. Where are they?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'At the back, on the right', why: '« Au fond » = at the back; « à droite » = on the right.' },
+        { t: 'At the front, on the left', why: 'Left is « à gauche »; the front is « devant ».' },
+        { t: 'Upstairs', why: 'Upstairs would be « en haut » or « à l\'étage ».' },
+      ], answer: 'At the back, on the right' },
+      { type: 'listen', who: 'serveur', reply: true, line: 'Merci ! Vous payez par carte ?', lineEn: 'Thank you! Are you paying by card?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Oui, par carte.', why: 'Yes, by card: he asked how you\'re paying.' },
+        { t: "L'addition, s'il vous plaît.", why: 'You already asked for the bill; now he wants to know how you\'ll pay.' },
+        { t: "Une carafe d'eau, s'il vous plaît.", why: 'Water: lovely, but not an answer to « par carte ? ».' },
+      ], answer: 'Oui, par carte.' },
     ],
 
     sayIt: [
@@ -247,6 +275,7 @@ const LESSONS = [
       { who: 'vous', fr: 'Et quelle heure est-il ?', en: 'And what time is it?' },
       { who: 'marchande', fr: 'Il est dix heures. Vous avez le temps ! Bonne journée !', en: "It's ten o'clock. You have time! Have a lovely day!" },
       { who: 'vous', fr: 'Merci, bonne journée ! Mmm… elles sont délicieuses !', en: 'Thank you, have a lovely day! Mmm… they\'re delicious!', pose: { sj: 'tasting', marchande: 'hello' } },
+      { who: 'marchande', fr: 'Merci ! Et revenez samedi prochain : moi, c\'est Josiane !', en: "Thank you! And come back next Saturday: I'm Josiane!", tip: 'Stallholders love regulars. Once she\'s given you her first name, use it: « Bonjour, Josiane ! »' },
     ],
 
     cards: [
@@ -300,6 +329,18 @@ const LESSONS = [
           { about: ['Mon', 'anniversaire'], t: '« Mon » (my) goes in front: « mon anniversaire ». It\'s « mon », not « ma », because « anniversaire » is masculine.' },
           { about: ['est', 'en', 'août.'], t: 'Then the verb « est » (is), then « en » + the month: « en août » (in August).' },
         ] },
+      { type: 'listen', who: 'marchande', line: 'Six euros le kilo.', lineEn: 'Six euros a kilo.',
+        prompt: 'How much are the strawberries?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '€6 a kilo', why: '« Six » = 6. Before a consonant the x is silent: « si(x) euros » runs together as see-zuh-ROH.' },
+        { t: '€16 a kilo', why: 'Sixteen is « seize », with a z sound.' },
+        { t: '€60 a kilo', why: 'Sixty is « soixante ». Strawberries aren\'t that dear!' },
+      ], answer: '€6 a kilo' },
+      { type: 'listen', who: 'marchande', line: 'Il est dix heures. Vous avez le temps !', lineEn: "It's ten o'clock. You have time!",
+        prompt: 'What time is it?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "10 o'clock", why: '« Dix heures »: the x sounds like a z before « heures » (dee-ZUR).' },
+        { t: "2 o'clock", why: 'Two is « deux heures » (duh-ZUR): close! Listen for the « ee » in « dix ».' },
+        { t: "12 o'clock", why: 'Twelve is « douze heures », or « midi » at noon.' },
+      ], answer: "10 o'clock" },
     ],
 
     sayIt: [
@@ -336,7 +377,7 @@ const LESSONS = [
 
     // poses: sj arriving | passports | trolley | arrived; agente hello | stamp | point. Default { sj: 'arriving', agente: 'hello' }
     dialogue: [
-      { who: 'agente', fr: "Bonjour, madame, monsieur. Vos passeports, s'il vous plaît.", en: 'Good morning, madam, sir. Your passports, please.', pose: { sj: 'arriving', agente: 'hello' } },
+      { who: 'agente', fr: "Bonjour, madame, monsieur. Vos passeports, s'il vous plaît.", en: 'Good morning, madam, sir. Your passports, please.', pose: { sj: 'arriving', agente: 'hello' }, tip: 'Officials never give their first names. Her badge says DIALLO, but you simply say « madame », as she says « madame, monsieur » to you.' },
       { who: 'vous', fr: 'Bonjour, madame ! Voici nos passeports.', en: 'Good morning! Here are our passports.', pose: { sj: 'passports' }, tip: '« Voici » = here is / here are, as you hand something over.' },
       { who: 'agente', fr: 'Merci. Vous êtes ici en vacances ?', en: 'Thank you. Are you here on holiday?' },
       { who: 'vous', fr: "Oui, en vacances. C'est pour mon anniversaire !", en: "Yes, on holiday. It's for my birthday!", tip: 'For work it would be « pour le travail ».' },
@@ -402,6 +443,18 @@ const LESSONS = [
         { t: 'Je vous en prie.', why: 'You\'re welcome: the answer to « merci », and she didn\'t thank you.' },
         { t: 'Bon séjour !', why: 'She\'s not on holiday, you are! Wish her « bonne journée » instead.' },
       ], answer: 'Merci, bonne journée !' },
+      { type: 'listen', who: 'agente', line: 'Vous restez combien de temps ?', lineEn: 'How long are you staying?',
+        prompt: 'What does the officer ask?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'How long are you staying?', why: '« Combien de temps ? » = how long?' },
+        { t: 'Where are you staying?', why: 'That would be « Vous restez où ? ».' },
+        { t: 'How many suitcases do you have?', why: 'That would be « Combien de valises avez-vous ? ».' },
+      ], answer: 'How long are you staying?' },
+      { type: 'listen', who: 'agente', reply: true, line: "Bonjour, madame, monsieur. Vos passeports, s'il vous plaît.", lineEn: 'Hello, madam, sir. Your passports, please.',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Bonjour, madame ! Voici nos passeports.', why: 'Greet her, then hand them over: « Voici nos passeports. »' },
+        { t: 'Une semaine.', why: 'A week: the answer to « combien de temps ? », which comes later.' },
+        { t: 'Où sont les taxis ?', why: 'Where are the taxis? First the passports!' },
+      ], answer: 'Bonjour, madame ! Voici nos passeports.' },
     ],
 
     sayIt: [
@@ -438,7 +491,7 @@ const LESSONS = [
 
     // poses: sj luggage | asking | tickets | hurry; guichetier hello | tickets | point. Default { sj: 'luggage', guichetier: 'hello' }
     dialogue: [
-      { who: 'guichetier', fr: 'Bonjour, madame, monsieur !', en: 'Good morning, madam, sir!', pose: { sj: 'luggage', guichetier: 'hello' } },
+      { who: 'guichetier', fr: 'Bonjour, madame, monsieur !', en: 'Good morning, madam, sir!', pose: { sj: 'luggage', guichetier: 'hello' }, tip: 'His name tag says M. Benali. At a counter it\'s always « Bonjour, monsieur »: first names are for friends and colleagues.' },
       { who: 'vous', fr: "Bonjour ! Deux billets pour le train de neuf heures dix, s'il vous plaît.", en: 'Good morning! Two tickets for the 9:10 train, please.', pose: { sj: 'asking' }, tip: 'Stations use the 24-hour clock: 9 h 10 is « neuf heures dix ». The 9:10 in the evening would be « vingt et une heures dix ».' },
       { who: 'guichetier', fr: 'Un aller simple ou un aller-retour ?', en: 'A single or a return?', tip: '« Aller » = to go, « retour » = coming back. In American English: one-way or round trip.' },
       { who: 'vous', fr: "Deux allers simples, s'il vous plaît.", en: 'Two singles, please.', tip: 'Two of them, so both words take an s: « deux allers simples ». The s is silent.' },
@@ -504,6 +557,18 @@ const LESSONS = [
         { t: "C'est combien ?", why: 'How much is it? He has just told you: 24 euros.' },
         { t: 'En espèces.', why: 'In cash: the opposite of what you want here.' },
       ], answer: 'Je peux payer par carte ?' },
+      { type: 'listen', who: 'guichetier', line: 'Voie deux, à gauche.', lineEn: 'Track two, on the left.',
+        prompt: 'Where does the train leave from?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Track 2, on the left', why: '« Voie deux » = track 2; « à gauche » = on the left.' },
+        { t: 'Track 12, on the left', why: 'Twelve is « douze »: listen for the « z ».' },
+        { t: 'Track 2, on the right', why: 'Right is « à droite ».' },
+      ], answer: 'Track 2, on the left' },
+      { type: 'listen', who: 'guichetier', line: 'Ça fait vingt-quatre euros.', lineEn: "That's twenty-four euros.",
+        prompt: 'How much are the tickets?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '€24', why: '« Vingt-quatre » = twenty-four.' },
+        { t: '€34', why: 'Thirty-four is « trente-quatre ».' },
+        { t: '€4', why: 'Just « quatre » would be 4. He said « vingt-quatre ».' },
+      ], answer: '€24' },
     ],
 
     sayIt: [
@@ -543,7 +608,7 @@ const LESSONS = [
     dialogue: [
       { who: 'chauffeur', fr: 'Bonjour, madame, monsieur. Vous êtes Stephanie et Jamie ?', en: 'Good morning, madam, sir. Are you Stephanie and Jamie?', tip: '« Vous êtes… ? » = are you…? His card says « M. et Mme B-W »: M. = Monsieur, Mme = Madame.', pose: { sj: 'trolley', chauffeur: 'card' } },
       { who: 'vous', fr: "Bonjour ! Oui, c'est nous !", en: "Good morning! Yes, that's us!", pose: { sj: 'greeting' }, tip: '« C\'est nous ! » = it\'s us. « C\'est moi ! » = it\'s me.' },
-      { who: 'chauffeur', fr: 'Bienvenue en France ! Je suis votre chauffeur.', en: "Welcome to France! I'm your driver." },
+      { who: 'chauffeur', fr: 'Bienvenue en France ! Je suis Thomas Nguyen, votre chauffeur. Appelez-moi Thomas !', en: "Welcome to France! I'm Thomas Nguyen, your driver. Call me Thomas!", tip: '« Appelez-moi Thomas » = call me Thomas: now his first name is fine. Without that, it would be « Monsieur Nguyen ».' },
       { who: 'chauffeur', fr: 'Vous avez fait bon voyage ?', en: 'Did you have a good trip?', tip: 'Literally "you have made good journey?". You\'ll hear it everywhere you arrive.' },
       { who: 'vous', fr: 'Oui, très bon, merci !', en: 'Yes, very good, thank you!' },
       { who: 'chauffeur', fr: 'Je prends vos valises.', en: "I'll take your suitcases.", pose: { chauffeur: 'suitcase' }, tip: 'French often uses the present tense for "I\'ll do it right now": « je prends » = I take / I\'ll take.' },
@@ -606,6 +671,18 @@ const LESSONS = [
         { t: "C'est nous !", why: "That's us! You said that when you saw the card." },
         { t: 'Bienvenue !', why: 'Welcome! That\'s for the person receiving guests: him, not you.' },
       ], answer: "Merci, c'est très gentil !" },
+      { type: 'listen', who: 'chauffeur', line: 'Environ une heure.', lineEn: 'About an hour.',
+        prompt: 'How long is the drive?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'About an hour', why: '« Environ » = about; « une heure » = one hour.' },
+        { t: 'About half an hour', why: 'Half an hour is « une demi-heure ».' },
+        { t: 'About two hours', why: 'Two hours is « deux heures ».' },
+      ], answer: 'About an hour' },
+      { type: 'listen', who: 'chauffeur', reply: true, line: 'Vous avez fait bon voyage ?', lineEn: 'Did you have a good journey?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Oui, très bon, merci !', why: 'Yes, very good, thank you: he asked about the journey.' },
+        { t: "Oui, c'est nous !", why: 'Yes, that\'s us: the answer when he asks if you\'re Stephanie and Jamie.' },
+        { t: 'Environ une heure.', why: 'About an hour: that\'s his answer about the drive, not yours.' },
+      ], answer: 'Oui, très bon, merci !' },
     ],
 
     sayIt: [
@@ -641,7 +718,7 @@ const LESSONS = [
 
     // poses: sj checkin | key | stairs; receptionniste hello | key | point. Default { sj: 'checkin', receptionniste: 'hello' }
     dialogue: [
-      { who: 'receptionniste', fr: 'Bonjour, madame, monsieur, et bienvenue !', en: 'Good afternoon, madam, sir, and welcome!', pose: { sj: 'checkin', receptionniste: 'hello' }, tip: '« Bonjour » works all day until the evening; then it\'s « bonsoir ».' },
+      { who: 'receptionniste', fr: 'Bonjour, madame, monsieur, et bienvenue ! Je m\'appelle Priya.', en: "Good afternoon, madam, sir, and welcome! My name is Priya.", pose: { sj: 'checkin', receptionniste: 'hello' }, tip: '« Bonjour » works all day until the evening; then it\'s « bonsoir ». Hotel staff often give their first name so you can ask for them: « Priya, s\'il vous plaît ? »' },
       { who: 'vous', fr: 'Bonjour ! Nous avons une réservation au nom de B-W.', en: 'Good afternoon! We have a reservation in the name of B-W.', tip: '« Au nom de… » = in the name of… Spell it out if you need to: the French alphabet is worth a lesson of its own!' },
       { who: 'receptionniste', fr: 'Oui, je vois. Une chambre double, c\'est bien ça ?', en: 'Yes, I see it. A double room, is that right?', tip: '« C\'est bien ça ? » = is that right? Answer « Oui, c\'est ça. »' },
       { who: 'vous', fr: "Oui, c'est ça.", en: "Yes, that's right." },
@@ -707,6 +784,18 @@ const LESSONS = [
         { t: 'Je vous en prie.', why: "You're welcome: the answer to « merci », and she didn't thank you." },
         { t: "L'addition, s'il vous plaît.", why: 'The bill, please! It\'s a welcome glass: there\'s no bill.' },
       ], answer: 'Avec plaisir, merci !' },
+      { type: 'listen', who: 'receptionniste', line: 'De sept heures à dix heures et demie.', lineEn: 'From seven to half past ten.',
+        prompt: 'When is breakfast?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '7:00 to 10:30', why: '« Sept heures » to « dix heures et demie » (half past ten).' },
+        { t: '7:00 to 10:15', why: 'A quarter past is « et quart »; she said « et demie ».' },
+        { t: '6:00 to 10:30', why: 'Six is « six heures »; she said « sept ».' },
+      ], answer: '7:00 to 10:30' },
+      { type: 'listen', who: 'receptionniste', line: 'Chambre douze, au premier étage.', lineEn: 'Room twelve, on the first floor.',
+        prompt: 'Which room, and which floor?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Room 12, first floor', why: '« Douze » = 12; « au premier étage » = on the first floor (one floor up).' },
+        { t: 'Room 2, first floor', why: 'Two is « deux ». She said « douze ».' },
+        { t: 'Room 12, ground floor', why: 'The ground floor is « le rez-de-chaussée ».' },
+      ], answer: 'Room 12, first floor' },
     ],
 
     sayIt: [
@@ -743,7 +832,7 @@ const LESSONS = [
     dialogue: [
       { who: 'serveuse', fr: 'Toc toc ! Le service en chambre !', en: 'Knock knock! Room service!', pose: { sj: 'robes', serveuse: 'hello' }, tip: '« Toc toc » is how French knocks on a door.' },
       { who: 'vous', fr: 'Entrez ! Bonjour, madame !', en: 'Come in! Good morning!', tip: '« Entrez » = come in, the polite « vous » form of « entrer ».' },
-      { who: 'serveuse', fr: 'Bonjour ! Où est-ce que je pose le plateau ?', en: 'Good morning! Where shall I put the tray?', tip: '« Où est-ce que… ? » = where…? « Poser » = to put down.' },
+      { who: 'serveuse', fr: 'Bonjour ! Je suis Maryse. Où est-ce que je pose le plateau ?', en: "Good morning! I'm Maryse. Where shall I put the tray?", tip: '« Où est-ce que… ? » = where…? « Poser » = to put down. She gives her first name, so « Merci, Maryse ! » is friendly and fine.' },
       { who: 'vous', fr: 'Sur la table, près de la fenêtre, merci.', en: 'On the table, by the window, thank you.', tip: '« Sur » = on, « près de » = near.' },
       { who: 'serveuse', fr: "Et voilà ! Des œufs brouillés, des croissants, du café et du jus d'orange. Bon appétit !", en: 'There you are! Scrambled eggs, croissants, coffee and orange juice. Enjoy your meal!', pose: { serveuse: 'cloche' }, tip: '« Des », « du »: "some". « Du café » = (some) coffee.' },
       { who: 'vous', fr: "Merci, ça a l'air délicieux !", en: 'Thank you, it looks delicious!', tip: '« Avoir l\'air » = to look (like). « Ça a l\'air bon ! » = that looks good!' },
@@ -808,6 +897,18 @@ const LESSONS = [
         { t: 'A softer pillow', why: 'Softer would be « plus doux ».' },
         { t: 'No more pillows', why: '« Plus de… » can mean "no more" in a negative sentence, but here it\'s « un oreiller de plus »: one extra.' },
       ], answer: 'One more pillow' },
+      { type: 'listen', who: 'serveuse', line: 'Bien sûr ! Je reviens tout de suite.', lineEn: "Of course! I'll be right back.",
+        prompt: 'What does she say?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "Of course! I'll be right back.", why: '« Je reviens » = I\'m coming back; « tout de suite » = right away.' },
+        { t: 'Sorry, we have no more.', why: 'That would be « Désolée, il n\'y en a plus ».' },
+        { t: 'Come in!', why: 'That\'s « Entrez ! », what YOU say when she knocks.' },
+      ], answer: "Of course! I'll be right back." },
+      { type: 'listen', who: 'serveuse', reply: true, line: 'Toc toc ! Le service en chambre !', lineEn: 'Knock knock! Room service!',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Entrez !', why: 'Come in!' },
+        { t: 'Bonne nuit !', why: 'Good night: not when breakfast arrives!' },
+        { t: 'La climatisation ne marche pas.', why: 'The air conditioning doesn\'t work: maybe later, but first let her in.' },
+      ], answer: 'Entrez !' },
     ],
 
     sayIt: [
@@ -844,7 +945,7 @@ const LESSONS = [
 
     // poses: sj cave | asking | tasting; guide hello | bottle | pouring. Default { sj: 'cave', guide: 'hello' }
     dialogue: [
-      { who: 'guide', fr: 'Bienvenue dans nos caves ! Nous sommes à trente mètres sous terre.', en: 'Welcome to our cellars! We are thirty metres underground.', pose: { sj: 'cave', guide: 'hello' }, tip: '« Sous terre » = under the ground. « Une cave » is a cellar, not a cave (that\'s « une grotte »).' },
+      { who: 'guide', fr: 'Bienvenue dans nos caves ! Je m\'appelle Élie, je suis votre guide. Nous sommes à trente mètres sous terre.', en: "Welcome to our cellars! My name is Élie, I'm your guide. We are thirty metres underground.", pose: { sj: 'cave', guide: 'hello' }, tip: 'Guides nearly always give their first name. « Sous terre » = under the ground. « Une cave » is a cellar, not a cave (that\'s « une grotte »).' },
       { who: 'vous', fr: 'Il fait frais ici !', en: "It's cool in here!", tip: '« Il fait… » for the weather: il fait chaud, il fait froid, il fait frais (cool, fresh).' },
       { who: 'guide', fr: "Oui, douze degrés toute l'année. C'est parfait pour le champagne.", en: "Yes, twelve degrees all year round. It's perfect for champagne.", tip: '« Toute l\'année » = all year. « Le champagne » (the wine) is masculine; « la Champagne » (the region) is feminine.' },
       { who: 'vous', fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?', pose: { sj: 'asking' }, tip: '« Combien de… ? » = how many…? « Y a-t-il » is « il y a » (there is) turned into a question.' },
@@ -912,6 +1013,18 @@ const LESSONS = [
         { t: 'Can we taste some?', why: 'That would be « On peut en goûter ? »' },
         { t: 'Can we go in?', why: 'That would be « On peut entrer ? »' },
       ], answer: 'Can we buy some?' },
+      { type: 'listen', who: 'guide', line: "Oui, douze degrés toute l'année.", lineEn: 'Yes, twelve degrees all year round.',
+        prompt: 'How cool is the cellar?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '12 °C all year', why: '« Douze degrés » = 12 degrees; « toute l\'année » = all year.' },
+        { t: '2 °C all year', why: 'Two is « deux ». He said « douze ».' },
+        { t: '20 °C in summer', why: 'Twenty is « vingt »; « en été » would be in summer.' },
+      ], answer: '12 °C all year' },
+      { type: 'listen', who: 'guide', line: 'On tourne chaque bouteille d\'un quart de tour.', lineEn: 'Each bottle is turned a quarter turn.',
+        prompt: 'What happens to the bottles on the riddling rack?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Each one is turned a quarter turn', why: '« Un quart de tour » = a quarter turn.' },
+        { t: 'Each one is opened and tasted', why: 'Tasting is « la dégustation »: later!' },
+        { t: 'They are counted every day', why: 'Counting is « compter ». He said « on tourne » (we turn).' },
+      ], answer: 'Each one is turned a quarter turn' },
     ],
 
     sayIt: [
@@ -959,8 +1072,8 @@ const LESSONS = [
       { who: 'vous', fr: 'Nous venons du Canada.', en: 'We come from Canada.', pose: { sj: 'chatting' }, tip: '« Venir de » = to come from. « Du Canada » (le Canada), but « de France » (no article for la France).' },
       { who: 'fromagere', fr: 'Du Canada ! Vous êtes en vacances ?', en: 'From Canada! Are you on holiday?', pose: { fromagere: 'hello' }, tip: '« Les vacances » is always plural.' },
       { who: 'vous', fr: "Oui, c'est notre premier séjour en Champagne.", en: "Yes, it's our first stay in Champagne.", tip: '« Un séjour » = a stay. « En Champagne » for the region (feminine).' },
-      { who: 'fromagere', fr: 'Vous avez de la chance, il fait beau cette semaine ! Bonne fin de séjour !', en: "You're lucky, the weather's lovely this week! Enjoy the rest of your stay!", tip: '« Il fait beau » = the weather is nice. « Bonne fin de séjour » = enjoy the rest of your stay.' },
-      { who: 'vous', fr: 'Merci, bonne journée !', en: 'Thank you, have a good day!', tip: 'Always say goodbye as you leave a shop: « Au revoir » or « Bonne journée ».' },
+      { who: 'fromagere', fr: 'Vous avez de la chance, il fait beau cette semaine ! Revenez me voir : je m\'appelle Ana. Bonne fin de séjour !', en: "You're lucky, the weather's lovely this week! Come back and see me: my name is Ana. Enjoy the rest of your stay!", tip: '« Il fait beau » = the weather is nice. « Revenez me voir » = come back and see me. Small talk often ends with a first name in a little shop.' },
+      { who: 'vous', fr: 'Merci, Ana, bonne journée !', en: 'Thank you, Ana, have a good day!', tip: 'Always say goodbye as you leave a shop: « Au revoir » or « Bonne journée ». Adding her name makes it warm.' },
     ],
 
     cards: [
@@ -1014,6 +1127,18 @@ const LESSONS = [
         { t: 'Un petit morceau, merci.', why: 'That\'s for when she asks how much cheese you want.' },
         { t: 'Il fait beau !', why: 'The weather\'s lovely: nice, but she asked if you\'re on holiday.' },
       ], answer: 'Oui, pour une semaine !' },
+      { type: 'listen', who: 'fromagere', line: 'Le langres. Il est plus fort, mais très bon !', lineEn: "Langres. It's stronger, but very good!",
+        prompt: 'What does she say about the langres?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "It's stronger, but very good", why: '« Plus fort » = stronger.' },
+        { t: "It's milder and creamy", why: 'Milder would be « plus doux »: that was the chaource.' },
+        { t: "It's sold out", why: 'Sold out would be « Il n\'y en a plus ».' },
+      ], answer: "It's stronger, but very good" },
+      { type: 'listen', who: 'fromagere', reply: true, line: "Bonjour ! Qu'est-ce qui vous ferait plaisir ?", lineEn: 'Hello! What can I get you?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: "Bonjour ! Qu'est-ce que vous me conseillez ?", why: 'Hello! What do you recommend? The perfect way to start.' },
+        { t: 'Nous venons du Canada.', why: 'We come from Canada: the answer to « Vous êtes d\'où ? ».' },
+        { t: 'Merci, bonne journée !', why: 'That\'s for leaving the shop, not arriving.' },
+      ], answer: "Bonjour ! Qu'est-ce que vous me conseillez ?" },
     ],
 
     sayIt: [
@@ -1065,6 +1190,8 @@ const LESSONS = [
       { who: 'vous', fr: "Deux coupes de champagne rosé, s'il vous plaît !", en: 'Two glasses of rosé champagne, please!', tip: '« Une coupe » = a glass of champagne.' },
       { who: 'serveur', fr: 'Voilà. Bon appétit !', en: 'Here you are. Enjoy your meal!', pose: { sj: 'meal', serveur: 'bow' } },
       { who: 'vous', fr: "Et pour finir, une crème brûlée avec deux cuillères, s'il vous plaît !", en: 'And to finish, one crème brûlée with two spoons, please!', tip: 'Sharing a dessert is perfectly fine: ask for « deux cuillères ».' },
+      { who: 'vous', fr: "C'était parfait, merci ! Comment vous appelez-vous ?", en: 'It was perfect, thank you! What is your name?', tip: 'French waiters don\'t introduce themselves. Asking their name at the END of a lovely meal is a warm compliment (and tipping isn\'t tied to it: service is already included).' },
+      { who: 'serveur', fr: 'Henri, madame. À votre service !', en: 'Henri, madam. At your service!', pose: { serveur: 'bow' }, tip: 'Next time you can say « Bonsoir, Henri ! ». Until a waiter offers his name, it\'s « Monsieur ».' },
     ],
 
     cards: [
@@ -1119,6 +1246,18 @@ const LESSONS = [
         { t: "Une crème brûlée, s'il vous plaît.", why: 'A dessert! Lovely, but he asked about drinks: « boisson » = drink.' },
       ], answer: "Deux coupes de champagne rosé, s'il vous plaît !" },
       { type: 'tap', prompt: 'Touchez les flûtes.', en: 'Tap the right thing in the picture.', answer: 'flutes', why: 'Les flûtes, raised for a toast. « Deux coupes de champagne, s\'il vous plaît ! »' },
+      { type: 'listen', who: 'serveur', line: 'Bien sûr ! Dans le coin, loin de la cuisine.', lineEn: 'Of course! In the corner, away from the kitchen.',
+        prompt: 'Where does he offer you a table?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'In the corner, away from the kitchen', why: '« Dans le coin » = in the corner; « loin de » = far from.' },
+        { t: 'Near the kitchen', why: 'Near is « près de ». He said « loin de », away from.' },
+        { t: 'Outside on the terrace', why: 'That would be « en terrasse ».' },
+      ], answer: 'In the corner, away from the kitchen' },
+      { type: 'listen', who: 'serveur', line: 'Un bœuf mijoté aux carottes, avec une purée maison.', lineEn: 'Slow-cooked beef with carrots, and homemade mashed potatoes.',
+        prompt: 'What is the dish of the day?', en: 'Écoutez · listen first, then choose. 🐢 helps!', options: [
+        { t: 'Slow-cooked beef with carrots and mash', why: '« Bœuf mijoté » = slow-cooked beef; « purée » = mashed potatoes.' },
+        { t: 'Roast chicken with carrots', why: 'Chicken is « le poulet »; he said « bœuf ».' },
+        { t: 'Onion soup', why: 'That\'s « la soupe à l\'oignon », the starter you order.' },
+      ], answer: 'Slow-cooked beef with carrots and mash' },
     ],
 
     sayIt: [
@@ -1155,7 +1294,7 @@ const LESSONS = [
 
     // poses: sj browsing | asking | paying | tasting; marchande rest | hello | bag | clock (pointing up at the town hall)
     dialogue: [
-      { who: 'vous', fr: 'Excusez-moi, madame. Nous cherchons la boulangerie.', en: "Excuse me, madam. We're looking for the bakery.", pose: { sj: 'asking', marchande: 'rest' }, tip: '« Chercher » = to look for. « Nous cherchons… » works for anything: a street, a shop, a toilet.' },
+      { who: 'vous', fr: 'Bonjour, Josiane ! Excusez-moi, nous cherchons la boulangerie.', en: "Hello, Josiane! Excuse me, we're looking for the bakery.", pose: { sj: 'asking', marchande: 'rest' }, tip: 'Josiane from the market (Lesson 2): she gave you her first name, so now you use it. « Chercher » = to look for. « Nous cherchons… » works for anything: a street, a shop, a toilet.' },
       { who: 'marchande', fr: "La boulangerie ? C'est tout près ! Juste en face de la mairie.", en: "The bakery? It's very close! Right opposite the town hall.", pose: { marchande: 'clock' }, tip: '« Tout près » = very close. « En face de » = opposite.' },
       { who: 'vous', fr: "Merci ! Et la pharmacie, c'est loin ?", en: 'Thank you! And the pharmacy, is it far?', tip: '« C\'est loin ? » = is it far? Its opposite: « C\'est près ? »' },
       { who: 'marchande', fr: "Non, c'est à cinq minutes à pied. Allez tout droit, puis prenez la deuxième rue à gauche.", en: "No, it's five minutes on foot. Go straight on, then take the second street on the left.", pose: { marchande: 'hello' }, tip: 'Careful: « tout droit » (straight on) and « à droite » (on the right) sound alike. Listen for « tout ».' },
@@ -1165,7 +1304,7 @@ const LESSONS = [
       { who: 'marchande', fr: "L'église est au bout de la rue, tout droit. Vous ne pouvez pas la manquer !", en: "The church is at the end of the street, straight on. You can't miss it!", tip: '« Au bout de » = at the end of. « Vous ne pouvez pas la manquer » = you can\'t miss it.' },
       { who: 'vous', fr: 'Et la gare, on peut y aller à pied ?', en: 'And the station, can we walk there?', tip: '« Y » = there. « On peut y aller à pied ? » = can we go there on foot?' },
       { who: 'marchande', fr: "Oh non, c'est loin ! Prenez un taxi, ou le bus devant la mairie.", en: "Oh no, it's far! Take a taxi, or the bus in front of the town hall.", pose: { marchande: 'clock' } },
-      { who: 'vous', fr: 'Merci beaucoup, madame. Bonne journée !', en: 'Thank you very much, madam. Have a good day!', pose: { sj: 'browsing', marchande: 'hello' } },
+      { who: 'vous', fr: 'Merci beaucoup, Josiane. Bonne journée !', en: 'Thank you very much, Josiane. Have a good day!', pose: { sj: 'browsing', marchande: 'hello' } },
       { who: 'marchande', fr: 'Bonne promenade !', en: 'Enjoy your walk!', tip: '« Une promenade » = a walk, a stroll. « Se promener » = to go for a walk.' },
     ],
 
@@ -1260,7 +1399,7 @@ const LESSONS = [
 
     // poses: sj asking | ecrire (J's hand behind his ear, S holds out a notebook) | merci; conseiller hello | ecrire | depliant
     dialogue: [
-      { who: 'conseiller', fr: 'Bonjour ! Je peux vous aider ?', en: 'Hello! Can I help you?', pose: { sj: 'asking', conseiller: 'hello' } },
+      { who: 'conseiller', fr: 'Bonjour ! Je suis Lucas. Je peux vous aider ?', en: "Hello! I'm Lucas. Can I help you?", pose: { sj: 'asking', conseiller: 'hello' }, tip: 'Tourist office staff often wear a first-name badge and introduce themselves. « Je peux vous aider ? » = can I help you?' },
       { who: 'vous', fr: "Bonjour ! La visite du village, c'est à quelle heure ?", en: 'Hello! What time is the village tour?', tip: '« À quelle heure ? » = at what time?' },
       { who: 'conseiller', fr: 'À dix heures, le mardi et le jeudi. Et le samedi à quinze heures.', en: "At ten o'clock on Tuesdays and Thursdays. And on Saturdays at three pm.", tip: '« Le mardi » with « le » = every Tuesday. Times use the 24-hour clock: « quinze heures » = 3 pm.' },
       { who: 'vous', fr: 'Et ça coûte combien ?', en: 'And how much does it cost?' },
@@ -1382,8 +1521,8 @@ const LESSONS = [
       { who: 'vous', fr: 'Merci ! Et ce chemin, entre les vignes ?', en: 'Thank you! And this track, between the vines?', pose: { sj: 'perdus', vigneronne: 'rest' } },
       { who: 'vigneronne', fr: "Non, non, c'est pour les tracteurs ! Restez sur la route.", en: "No, no, that's for the tractors! Stay on the road.", tip: 'Careful: « rester » means to STAY, not to rest.' },
       { who: 'vous', fr: "D'accord ! Vos vignes sont magnifiques.", en: 'All right! Your vines are magnificent.' },
-      { who: 'vigneronne', fr: "Merci ! C'est du pinot noir. Vous êtes en vacances ?", en: "Thank you! They're pinot noir. Are you on holiday?" },
-      { who: 'vous', fr: "Oui, c'est pour mon anniversaire ! Merci beaucoup, madame. Au revoir !", en: "Yes, it's for my birthday! Thank you very much, madam. Goodbye!", pose: { sj: 'aurevoir' } },
+      { who: 'vigneronne', fr: "Merci ! Je suis Madame Lefèvre, et ce sont mes vignes de pinot noir. Vous êtes en vacances ?", en: "Thank you! I'm Madame Lefèvre, and these are my pinot noir vines. Are you on holiday?", tip: 'Older country people often stay formal: « Madame Lefèvre », not her first name. So it\'s « Merci, madame Lefèvre ! »' },
+      { who: 'vous', fr: "Oui, c'est pour mon anniversaire ! Merci beaucoup, madame Lefèvre. Au revoir !", en: "Yes, it's for my birthday! Thank you very much, Madame Lefèvre. Goodbye!", pose: { sj: 'aurevoir' } },
       { who: 'vigneronne', fr: 'Bienvenue en Champagne ! Profitez bien de votre voyage et joyeux anniversaire !', en: 'Welcome to Champagne! Enjoy your trip, and happy birthday!', pose: { vigneronne: 'wave' }, tip: 'She said exactly this in the opening film. Now you understand every word!' },
     ],
 
@@ -1481,7 +1620,7 @@ const LESSONS = [
     // poses: sj bonjour (their wave) | permis (S holds up a card) | ecoute (J's hand behind his ear) | cles;
     // loueuse hello | cles | point. The empty 2CV is always there.
     dialogue: [
-      { who: 'loueuse', fr: 'Bonjour ! Vous venez pour la deux-chevaux ?', en: 'Hello! Are you here for the 2CV?', pose: { sj: 'bonjour', loueuse: 'hello' } },
+      { who: 'loueuse', fr: "Bonjour ! Moi, c'est Awa. Vous venez pour la deux-chevaux ?", en: "Hello! I'm Awa. Are you here for the 2CV?", pose: { sj: 'bonjour', loueuse: 'hello' }, tip: '« Moi, c\'est… » is the relaxed way to give your name; « Je m\'appelle… » is the neutral one.' },
       { who: 'vous', fr: 'Oui ! Nous avons réservé, au nom de B-W.', en: "Yes! We've booked, in the name of B-W.", tip: '« Nous avons réservé » = we have booked (the past tense with « avoir »).' },
       { who: 'loueuse', fr: "Parfait. Votre permis de conduire, s'il vous plaît.", en: 'Perfect. Your driving licence, please.', tip: 'Before you go, check whether you also need an international permit: « un permis international ».' },
       { who: 'vous', fr: 'Voici mon permis.', en: "Here's my licence.", pose: { sj: 'permis' } },
@@ -1565,6 +1704,116 @@ const LESSONS = [
       { fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?", en: "Sorry, I don't hear very well. Can you show me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh mohn-TRAY' },
       { fr: 'Le plein est fait ?', en: 'Is the tank full?', hint: 'luh PLAN ay FAY' },
       { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?', hint: 'ohn RAHN lah vwah-TÜR ah kel UR' },
+    ],
+  },
+
+  {
+    // v1.27: the morning bread run (CURRICULUM_CHECK.md), new art (section AA), S & J in a new summer outfit.
+    // The baker is « Madame Roux » (the formal side of the naming lesson): the chalkboard says « Boulangerie Roux ».
+    // The prices on the board add up to what she says: tradition 1,40 + 2 croissants 2,60 + 2 pains au chocolat 3,00 = 7 €.
+    week: 15, unlock: '2027-04-09T08:00:00', scene: 'boulangerie', music: 'accordion',
+    titleFr: 'À la boulangerie', titleEn: 'The morning bread run',
+    dialogueView: { x: 130, y: 120, w: 870, h: 544 },
+
+    objects: [
+      { id: 'boulangere', fr: 'la boulangère', en: 'the baker', hint: 'lah boo-lahn-ZHAIR', tip: 'Madame Roux: the shop has her name. Bakers are known by name in every village, but it stays « Madame Roux », not her first name.', link: { fr: 'Bonjour, madame Roux !', en: 'Good morning, Madame Roux!' } },
+      { id: 'baguettes', fr: 'les baguettes', g: 'f', en: 'the baguettes', hint: 'lay bah-GET', tip: '« Une tradition » is the traditional-recipe baguette, crustier and tastier: the locals\' choice. « Pas trop cuite » = not too well baked (paler); « bien cuite » = extra crusty.', link: { fr: "Une tradition pas trop cuite, s'il vous plaît.", en: 'A traditional baguette, not too well baked, please.' } },
+      { id: 'pains', fr: 'les pains', g: 'm', en: 'the loaves', hint: 'lay PAN', tip: 'A round country loaf is « un pain de campagne ». « Le pain » = bread.', link: { fr: 'Un pain de campagne, s\'il vous plaît.', en: 'A country loaf, please.' } },
+      { id: 'paniers', fr: 'les paniers', g: 'm', en: 'the baskets', hint: 'lay pah-NYAY', link: { fr: 'Elle sort du four !', en: "It's fresh out of the oven!" } },
+      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'French prices use a comma: « 1,20 € » = « un euro vingt ».', link: { fr: 'La baguette, c\'est un euro vingt.', en: 'The baguette is one euro twenty.' } },
+      { id: 'croissants', fr: 'les croissants', g: 'm', en: 'the croissants', hint: 'lay krwah-SAHN', tip: 'And « les pains au chocolat »… which the south-west of France insists on calling « chocolatines »: a famous friendly feud!', link: { fr: 'Deux croissants et deux pains au chocolat.', en: 'Two croissants and two pains au chocolat.' } },
+      { id: 'sacs', fr: 'les sacs en papier', g: 'm', en: 'the paper bags', hint: 'lay SAK ahn pah-PYAY', tip: 'Pastries go in a paper bag; the baguette just gets a little square of paper round its middle.', link: { fr: 'Un sac, s\'il vous plaît.', en: 'A bag, please.' } },
+      { id: 'caisse', fr: 'la caisse', en: 'the till', hint: 'lah KESS', tip: 'If you don\'t catch the price, look at the till\'s display, or ask « Pardon, combien ? ».', link: { fr: 'Pardon, combien ?', en: 'Sorry, how much?' } },
+      { id: 'clochette', fr: 'la clochette', en: 'the shop bell', hint: 'lah kloh-SHET', tip: 'A little « cloche » (bell). It rings as you come in: that\'s your cue for « Bonjour ! ».', link: { fr: 'Bonjour, madame !', en: 'Good morning, madam!' } },
+      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Never walk into a French shop without saying « Bonjour » (and « Au revoir » on the way out). It\'s the most important rule of all.', link: { fr: 'Au revoir, bonne journée !', en: 'Goodbye, have a good day!' } },
+    ],
+
+    // poses: sj choix (S points) | monnaie (J's hand behind his ear, S holds out coins) | baguette;
+    // boulangere hello | baguette | monnaie
+    dialogue: [
+      { who: 'boulangere', fr: "Bonjour, madame, monsieur ! Qu'est-ce que je vous sers ?", en: 'Good morning, madam, sir! What can I get you?', pose: { sj: 'choix', boulangere: 'hello' }, tip: 'The bell rings, and the first word is always « Bonjour ». Walking in without it is the classic tourist mistake.' },
+      { who: 'vous', fr: "Bonjour, madame Roux ! Une tradition, s'il vous plaît, pas trop cuite.", en: 'Good morning, Madame Roux! A traditional baguette, please, not too well baked.', tip: '« Une tradition » = the traditional-recipe baguette. Her name is on the board: « Boulangerie Roux ».' },
+      { who: 'boulangere', fr: 'Et avec ceci ?', en: 'Anything else?', tip: 'You heard it at the market too: « Et avec ceci ? » = and with this?' },
+      { who: 'vous', fr: 'Deux croissants et deux pains au chocolat.', en: 'Two croissants and two pains au chocolat.' },
+      { who: 'boulangere', fr: 'Voilà ! La baguette sort du four.', en: "Here you are! The baguette's fresh out of the oven.", pose: { boulangere: 'baguette' }, tip: '« Sortir du four » = to come out of the oven.' },
+      { who: 'vous', fr: 'Vous faites des sandwichs ? Pour un pique-nique…', en: 'Do you make sandwiches? For a picnic…' },
+      { who: 'boulangere', fr: 'Oui, à partir de onze heures : jambon-beurre ou fromage.', en: 'Yes, from eleven o\'clock: ham and butter, or cheese.', pose: { boulangere: 'hello' }, tip: 'The « jambon-beurre »: a baguette, butter and ham. France\'s favourite sandwich.' },
+      { who: 'vous', fr: "D'accord, on reviendra ! Ça fait combien ?", en: "All right, we'll come back! How much is that?" },
+      { who: 'boulangere', fr: "Sept euros, s'il vous plaît.", en: 'Seven euros, please.' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Combien ?", en: "Sorry, I don't hear very well. How much?", pose: { sj: 'monnaie' }, tip: 'Look at the till too: the total is on its display.' },
+      { who: 'boulangere', fr: 'Sept euros. Sept ! Regardez, c\'est écrit sur la caisse.', en: "Seven euros. Seven! Look, it's on the till.", tip: '« C\'est écrit » = it\'s written.' },
+      { who: 'vous', fr: "Désolée, je n'ai pas de monnaie. J'ai seulement un billet de vingt euros.", en: "Sorry, I don't have any change. I only have a twenty-euro note.", tip: '« La monnaie » = change, small coins (not "money", which is « l\'argent »). Bakers love the right coins in the morning!' },
+      { who: 'boulangere', fr: 'Pas de souci ! Et voici votre monnaie : treize euros. Bonne journée !', en: 'No problem! And here\'s your change: thirteen euros. Have a good day!', pose: { boulangere: 'monnaie' }, tip: '« Pas de souci » = no problem. 20 − 7 = 13: « treize ».' },
+      { who: 'vous', fr: 'Merci, madame Roux, au revoir ! Mmm… elle est encore chaude !', en: 'Thank you, Madame Roux, goodbye! Mmm… it\'s still warm!', pose: { sj: 'baguette' }, tip: 'Biting the tip off the baguette on the way home is a French tradition: « le croûton » or « le quignon ».' },
+    ],
+
+    cards: [
+      { emoji: '🔔', en: 'Good morning, madam!', fr: 'Bonjour, madame !', hint: 'bohn-ZHOOR, mah-DAM', tip: 'Always first, in every shop. Then « Au revoir » as you leave.' },
+      { emoji: '🥖', en: 'A traditional baguette, not too well baked', fr: 'Une tradition, pas trop cuite.', hint: 'ün trah-dee-SYOHN, pah troh KWEET' },
+      { emoji: '🥐', en: 'Two croissants and two pains au chocolat', fr: 'Deux croissants et deux pains au chocolat.', hint: 'duh krwah-SAHN ay duh pan oh shoh-koh-LAH' },
+      { emoji: '🥪', en: 'A ham and butter sandwich', fr: 'Un jambon-beurre', hint: 'uhn zhahm-bohn-BUR' },
+      { emoji: '👂', en: 'Sorry, how much?', fr: 'Pardon, combien ?', hint: 'par-DOHN, kohm-BYAN' },
+      { emoji: '🪙', en: "I don't have any change", fr: "Je n'ai pas de monnaie.", hint: 'zhuh nay pah duh moh-NAY', tip: '« La monnaie » = change, coins. Money in general is « l\'argent ».' },
+      { emoji: '💶', en: 'Here is your change', fr: 'Voici votre monnaie.', hint: 'vwah-SEE VOTR moh-NAY' },
+      { emoji: '🔥', en: "It's still warm!", fr: 'Elle est encore chaude !', hint: 'el ay tahn-kor SHOHD', tip: '« Elle » because « la baguette » is feminine.' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'boulangere', line: "Sept euros, s'il vous plaît.", lineEn: 'Seven euros, please.',
+        prompt: 'How much is it?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '€7', why: '« Sept » = 7 (the p is silent: SET).' },
+        { t: '€17', why: 'Seventeen is « dix-sept ».' },
+        { t: '€70', why: 'Seventy is « soixante-dix ».' },
+      ], answer: '€7' },
+      { type: 'tap', prompt: 'Touchez la caisse.', en: 'Tap the right thing in the picture.', answer: 'caisse', why: 'La caisse: the total shows on it, handy when the price is hard to hear.' },
+      { type: 'choice', prompt: '« Une baguette pas trop cuite, s\'il vous plaît. »', en: 'What kind of baguette is that?', options: [
+        { t: 'Not too well baked (a bit pale)', why: '« Cuit(e) » = baked, cooked. « Pas trop cuite » = not too much.' },
+        { t: 'Not too long', why: 'Long is « longue ».' },
+        { t: 'Not too expensive', why: 'Expensive is « chère ».' },
+      ], answer: 'Not too well baked (a bit pale)' },
+      { type: 'order', prompt: 'Two croissants and two pains au chocolat.', en: 'Tap the words in order.', words: ['Deux', 'croissants', 'et', 'deux', 'pains', 'au', 'chocolat.'], why: '« Deux croissants » + « et » (and) + « deux pains au chocolat ».',
+        hints: [
+          { about: ['Deux', 'croissants'], t: 'The number first, then the thing: « deux croissants ».' },
+          { about: ['et'], t: '« Et » (and) joins the two orders.' },
+          { about: ['pains', 'au', 'chocolat.'], t: '"Pain au chocolat" is one name, three words: « pain » + « au » + « chocolat ». Two of them: « deux pains au chocolat ».' },
+        ] },
+      { type: 'listen', who: 'boulangere', line: 'Voilà ! La baguette sort du four.', lineEn: "Here you are! The baguette's fresh out of the oven.",
+        prompt: 'What does she say about the bread?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "It's fresh out of the oven", why: '« Sortir du four » = to come out of the oven.' },
+        { t: "It's from yesterday", why: 'Yesterday\'s would be « d\'hier ».' },
+        { t: "It's the last one", why: 'The last one is « la dernière ».' },
+      ], answer: "It's fresh out of the oven" },
+      { type: 'tap', prompt: "Touchez l'ardoise.", en: 'Tap the right thing in the picture.', answer: 'ardoise', why: "L'ardoise: Boulangerie Roux, and the day's prices." },
+      { type: 'choice', prompt: '« Je n\'ai pas de monnaie. »', en: 'What does she mean?', options: [
+        { t: "I don't have any change (small coins)", why: '« La monnaie » = change, coins.' },
+        { t: "I don't have any money at all", why: 'That would be « Je n\'ai pas d\'argent ». « Monnaie » is a false friend!' },
+        { t: "I don't want my change", why: 'That would be « Gardez la monnaie » (keep the change).' },
+      ], answer: "I don't have any change (small coins)" },
+      { type: 'listen', who: 'boulangere', reply: true, line: 'Et avec ceci ?', lineEn: 'Anything else?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: "C'est tout, merci.", why: "That's all, thanks: the answer when you have everything." },
+        { t: 'Bonjour, madame !', why: 'You said that coming in; now she\'s asking if you want anything else.' },
+        { t: 'Elle sort du four.', why: 'That\'s HER line about the bread.' },
+      ], answer: "C'est tout, merci." },
+      { type: 'order', prompt: "I don't have any change.", en: 'Tap the words in order.', words: ['Je', "n'ai", 'pas', 'de', 'monnaie.'], why: '« Je n\'ai pas » (I don\'t have) + « de monnaie ». After « pas », « de la » becomes just « de ».',
+        hints: [
+          { about: ['Je', "n'ai", 'pas'], t: '« Ne… pas » wraps round the verb: « je N\'ai PAS ».' },
+          { about: ['de', 'monnaie.'], t: 'After a "not", use plain « de »: « pas DE monnaie » (never « pas de la »).' },
+        ] },
+      { type: 'choice', prompt: 'The bell rings as you walk into the bakery. First you say…', en: 'What comes first?', options: [
+        { t: 'Bonjour, madame !', why: 'Always « Bonjour » first, in every shop.' },
+        { t: 'Une baguette !', why: 'Ordering without « Bonjour » first sounds rude in France, even with a smile.' },
+        { t: 'Salut !', why: '« Salut » is for friends, not for a shopkeeper.' },
+      ], answer: 'Bonjour, madame !' },
+    ],
+
+    sayIt: [
+      { fr: 'Bonjour, madame Roux !', en: 'Good morning, Madame Roux!', hint: 'bohn-ZHOOR, mah-DAM ROO' },
+      { fr: "Une tradition, s'il vous plaît, pas trop cuite.", en: 'A traditional baguette, please, not too well baked.', hint: 'ün trah-dee-SYOHN, seel voo PLAY, pah troh KWEET' },
+      { fr: 'Deux croissants et deux pains au chocolat.', en: 'Two croissants and two pains au chocolat.', hint: 'duh krwah-SAHN ay duh pan oh shoh-koh-LAH' },
+      { fr: "Pardon, je n'entends pas très bien. Combien ?", en: "Sorry, I don't hear very well. How much?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. kohm-BYAN' },
+      { fr: "Désolée, je n'ai pas de monnaie.", en: "Sorry, I don't have any change.", hint: 'day-zoh-LAY, zhuh nay pah duh moh-NAY' },
+      { fr: 'Elle est encore chaude !', en: "It's still warm!", hint: 'el ay tahn-kor SHOHD' },
     ],
   },
 ];
@@ -1692,6 +1941,13 @@ const VOCAB = {
   cles: { fr: 'les clés', g: 'f', en: 'the keys', hint: 'lay KLAY', tip: 'One key: « une clé ». « Les clés de la voiture » = the car keys.' },
   bandana: { fr: 'le bandana', en: 'the bandana', hint: 'luh bahn-dah-NAH', tip: 'Also « un foulard » for any scarf tied on the head.' },
   gravier: { fr: 'le gravier', en: 'the gravel', hint: 'luh grah-VYAY' },
+  // v1.27, the bakery (and S & J's new summer outfit)
+  carrelage: { fr: 'le carrelage', en: 'the tiled floor', hint: 'luh kah-ruh-LAZH', tip: 'One tile: « un carreau ».' },
+  mariniere: { fr: 'la marinière', en: 'the Breton striped top', hint: 'lah mah-ree-NYAIR', tip: 'The classic navy-and-white sailor\'s top from Brittany, a French wardrobe staple.' },
+  chemise: { fr: 'la chemise', en: 'the shirt', hint: 'lah shuh-MEEZ', tip: 'A man\'s shirt; a woman\'s blouse is « un chemisier ». Linen: « en lin ».' },
+  short: { fr: 'le short', en: 'the shorts', hint: 'luh SHORT', tip: 'Borrowed from English, and singular in French: « un short ».' },
+  ballerines: { fr: 'les ballerines', g: 'f', en: 'the ballet flats', hint: 'lay bah-luh-REEN' },
+  mocassins: { fr: 'les mocassins', g: 'm', en: 'the loafers', hint: 'lay moh-kah-SAN' },
   bleu: { fr: 'le bleu de travail', en: 'the overalls', hint: 'luh BLUH duh trah-VIE', tip: 'Literally "work blue", after the colour. Mechanics\' overalls are always « un bleu ».' },
 };
 
@@ -1702,14 +1958,14 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le toit ouvrant': 'voyage', 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'loueuse', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
-    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu'] },
-    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu', 'mariniere', 'chemise', 'short', 'ballerines', 'mocassins'] },
+    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['baguettes', 'pains', 'croissants', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte'] },
-    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
