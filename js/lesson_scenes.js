@@ -120,6 +120,17 @@ const LESSON_ART = {
     v_wave: 'SandJ/local_woman_back_wave.jfif',
     v_point: 'lessons/campagne/local_woman_point.jpg',
   },
+  location: {
+    bg: 'lessons/location/location_bg.jpg',
+    car: 'lessons/campagne/cit_parked.jpg',
+    sj_bonjour: 'lessons/campagne/sj_aurevoir.jpg',      // reused: their wave reads as hello on arrival
+    sj_permis: 'lessons/tourisme/sj_tourisme_merci.jpg', // reused: S holds up a white card = the driving licence
+    sj_ecoute: 'lessons/campagne/sj_ecoute.jpg',         // reused: J's hand behind his ear
+    sj_cles: 'lessons/location/sj_cles.jpg',
+    l_hello: 'lessons/location/loueuse.jpg',
+    l_cles: 'lessons/location/loueuse_cles.jpg',
+    l_point: 'lessons/location/loueuse_point.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1510,6 +1521,97 @@ ${extras([
   ['secateur', [['r', 808, 403, 26, 30]]],
   ['panier', [['r', 866, 448, 52, 70]]],
   ['bottes', [['r', 782, 532, 92, 75]]],
+])}`;
+}
+
+/* Lesson 14 (v1.26): a village garage that rents out the 2CV. The background (1344x756) is 16:9 (x0.82672, ~56 px
+   trimmed each side). Reuses the empty parked 2CV and three S & J poses (same clothes) from Lessons 12–13. */
+LESSON_SCENES.location = function () {
+  const ART = LESSON_ART.location, bg = assetUrl('images/' + ART.bg);
+  // the 2CV (1152x864, content x 36-1121, wheels y 729), parked on the gravel at the left, wheels at y 520
+  const car = { s: 0.42 }; car.x = -40 - 36 * car.s; car.y = 520 - 729 * car.s;
+  // S & J (864x1152; all four pictures share one framing: content x 164-727, feet 1071), centred on x 385, feet 612
+  const sj = { s: 0.4 }; sj.x = 385 - 440 * sj.s; sj.y = 612 - 1071 * sj.s;
+  // the rental agent (832x1248, all three poses share one framing: body x ~268-588, feet 1185), centred on x 835, feet 604
+  const l = { s: 0.36 }; l.x = 835 - 428 * l.s; l.y = 604 - 1185 * l.s;
+  const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+  const carImg = img(car, 1152, 864), sjImg = img(sj, 864, 1152), lImg = img(l, 832, 1248);
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  const ctx = { car, sj, l, rS: rIn(sj), eS: eIn(sj), rCar: rIn(car), rL: rIn(l), eL: eIn(l), obj, extras };
+
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A village garage that rents out classic cars" data-pose='{"sj":"bonjour","loueuse":"hello"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${LOCATION_PAINT()}
+<image data-key="${ART.car}" x="${car.x.toFixed(1)}" y="${car.y.toFixed(1)}" width="${(1152 * car.s).toFixed(1)}" height="${(864 * car.s).toFixed(1)}"/>
+<g class="layer-loueuse"><g class="waiter">
+  ${lImg('l_hello', 'hello', true)}${lImg('l_cles', 'cles')}${lImg('l_point', 'point')}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_bonjour', 'bonjour', true)}${sjImg('sj_permis', 'permis')}${sjImg('sj_ecoute', 'ecoute')}${sjImg('sj_cles', 'cles')}
+</g>
+${LOCATION_TAPS(ctx)}
+</svg>`;
+};
+/* The blank sign over the doors (x 617-882, y 145-210) and the pump's round globe (515, 285): invented, generic.
+   « Le Moulin » is the village on Lesson 13's signpost, so the two lessons join up. */
+function LOCATION_PAINT() {
+  return `<g text-anchor="middle" fill="#2F4A35">
+    <text x="749" y="177" font-size="17" font-family="'Playfair Display', Georgia, serif" font-weight="700" letter-spacing="1">Garage du Moulin</text>
+    <text x="749" y="196" font-size="9" font-family="Lato, system-ui, sans-serif" font-style="italic" fill="#6B4A2E">Location de voitures anciennes</text>
+    <text x="515" y="288.5" font-size="6" font-family="Lato, system-ui, sans-serif" font-weight="700" fill="#B0302A">ESSENCE</text>
+  </g>`;
+}
+/* Tap shapes, in viewBox units (from build/snaps/lo_grid.jpg) or a picture's own pixels (rS: S & J's, rL: hers). */
+function LOCATION_TAPS({ rS, eS, rL, obj, extras }) {
+  return `${extras([
+  ['ciel', [['r', 0, 0, 560, 230]]],
+  ['vignes', [['r', 0, 235, 280, 90]]],
+  ['mur', [['r', 560, 230, 440, 230]]],
+  ['gravier', [['r', 0, 500, 1000, 125]]],
+  ['cheminee', [['r', 368, 72, 52, 72], ['r', 632, 0, 55, 55]]],
+  ['fenetre', [['r', 412, 168, 32, 62], ['r', 722, 60, 58, 82]]],
+  ['volets', [['r', 932, 235, 50, 140]]],
+  ['geraniums', [['e', 590, 435, 32, 22], ['e', 908, 448, 30, 22]]],
+  ['banc', [['r', 932, 405, 68, 110]]],
+])}
+${obj('garage', [['r', 575, 240, 180, 238]])}
+${obj('outils', [['r', 690, 290, 60, 55]])}
+${obj('panneau', [['r', 615, 143, 270, 70]])}
+${obj('pompe', [['r', 482, 268, 70, 198]])}
+${obj('voiture', [['r', 0, 330, 278, 188]])}
+${obj('toit', [['r', 22, 318, 222, 22]])}
+${obj('portiere', [['r', 200, 336, 64, 146]])}
+${obj('volant', [['e', 236, 378, 15, 15]])}
+${obj('roue', [['e', 38, 492, 30, 28]])}
+${obj('loueuse', [rL(268, 90, 590, 1185)])}
+${extras([
+  ['cheveux', [eS(300, 260, 115, 140)]],
+  ['cheveux', [eS(510, 150, 75, 45)]],
+  ['lunettes', [rS(420, 185, 565, 235)]],
+  ['trench', [rS(180, 340, 360, 760)]],
+  ['robe', [rS(170, 760, 430, 910)]],
+  ['echarpe', [eS(330, 420, 40, 90)]],
+  ['sac', [rS(165, 590, 285, 700)]],
+  ['bottines', [rS(185, 950, 400, 1070)]],
+  ['pull', [rS(430, 300, 670, 620)]],
+  ['pantalon', [rS(430, 620, 610, 1000)]],
+  ['chaussures', [rS(400, 990, 610, 1072)]],
+  ['cles', [rS(610, 280, 700, 400)], 'sj:cles'],
+  ['cles', [rL(100, 300, 235, 520)], 'loueuse:cles'],
+  ['bandana', [rL(380, 90, 520, 175)]],
+  ['bleu', [rL(300, 330, 590, 1100)]],
+  ['bottes', [rL(300, 1100, 600, 1185)]],
 ])}`;
 }
 

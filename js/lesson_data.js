@@ -1457,6 +1457,116 @@ const LESSONS = [
       { fr: 'Vos vignes sont magnifiques !', en: 'Your vines are magnificent!', hint: 'voh VEEN-yuh sohn mah-nee-FEEK' },
     ],
   },
+
+  {
+    // v1.26 (the user's request, 30 Nov): picking up the rented 2CV. New garage art (section Z) + the empty 2CV and three
+    // S & J poses reused from Lessons 12–13. « Garage du Moulin » joins up with Lesson 13's signpost (« Le Moulin · 2 km »).
+    week: 14, unlock: '2027-04-02T08:00:00', scene: 'location', music: 'accordion',
+    titleFr: 'Louer la deux-chevaux', titleEn: 'Picking up the rented 2CV',
+    dialogueView: { x: 120, y: 120, w: 880, h: 550 },
+
+    objects: [
+      { id: 'loueuse', fr: 'la loueuse', en: 'the rental agent', hint: 'lah loo-UHZ', tip: 'From « louer », to rent. A man is « le loueur ». Renting is « la location »: a false friend, it doesn\'t mean "location"!', link: { fr: 'Nous avons réservé une deux-chevaux, au nom de B-W.', en: "We've booked a 2CV, in the name of B-W." } },
+      { id: 'voiture', fr: 'la voiture', en: 'the car', hint: 'lah vwah-TÜR', tip: '« Une deux-chevaux » (2CV) is "two horses", from its tiny engine\'s tax rating.', link: { fr: 'Le kilométrage est illimité ?', en: 'Is the mileage unlimited?' } },
+      { id: 'portiere', fr: 'la portière', en: 'the car door', hint: 'lah por-TYAIR', tip: 'Walk round the car before you drive off and point out any scratch: « une rayure ».', link: { fr: 'Il y a une petite rayure sur la portière.', en: "There's a little scratch on the door." } },
+      { id: 'toit', fr: 'le toit ouvrant', en: 'the opening roof', hint: 'luh TWAH oo-VRAHN', tip: 'The 2CV\'s canvas roof rolls right back: open-air driving through the vines!', link: { fr: "Le toit s'ouvre comment ?", en: 'How does the roof open?' } },
+      { id: 'volant', fr: 'le volant', en: 'the steering wheel', hint: 'luh voh-LAHN', tip: 'The gears are « les vitesses ». On a 2CV the gear lever comes out of the dashboard: ask to be shown.', link: { fr: 'Vous pouvez me montrer les vitesses ?', en: 'Can you show me the gears?' } },
+      { id: 'roue', fr: 'la roue', en: 'the wheel', hint: 'lah ROO', tip: 'The spare wheel is « la roue de secours ». A flat tyre: « un pneu crevé ».', link: { fr: 'Il y a une roue de secours ?', en: 'Is there a spare wheel?' } },
+      { id: 'pompe', fr: 'la pompe à essence', en: 'the petrol pump', hint: 'lah POMP ah eh-SAHNS', tip: '« Faire le plein » = to fill up. Petrol is « l\'essence » or « le sans plomb ». Careful: « le gazole » is DIESEL, not gas!', link: { fr: 'Le plein est fait ?', en: 'Is the tank full?' } },
+      { id: 'panneau', fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Garage du Moulin: Le Moulin was on the signpost in the vines (Lesson 13)!', link: { fr: 'On rend la voiture ici ?', en: 'Do we bring the car back here?' } },
+      { id: 'garage', fr: 'le garage', en: 'the garage (the workshop)', hint: 'luh gah-RAZH', tip: 'Said the French way, with a soft « zh » at the end. « Rendre » = to give back.', link: { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?' } },
+      { id: 'outils', fr: 'les outils', g: 'm', en: 'the tools', hint: 'layz oo-TEE', tip: 'The l is silent. « Réparer » = to repair. A breakdown is « une panne ».', link: { fr: 'En cas de panne, on vous appelle ?', en: 'If it breaks down, do we call you?' } },
+    ],
+
+    // poses: sj bonjour (their wave) | permis (S holds up a card) | ecoute (J's hand behind his ear) | cles;
+    // loueuse hello | cles | point. The empty 2CV is always there.
+    dialogue: [
+      { who: 'loueuse', fr: 'Bonjour ! Vous venez pour la deux-chevaux ?', en: 'Hello! Are you here for the 2CV?', pose: { sj: 'bonjour', loueuse: 'hello' } },
+      { who: 'vous', fr: 'Oui ! Nous avons réservé, au nom de B-W.', en: "Yes! We've booked, in the name of B-W.", tip: '« Nous avons réservé » = we have booked (the past tense with « avoir »).' },
+      { who: 'loueuse', fr: "Parfait. Votre permis de conduire, s'il vous plaît.", en: 'Perfect. Your driving licence, please.', tip: 'Before you go, check whether you also need an international permit: « un permis international ».' },
+      { who: 'vous', fr: 'Voici mon permis.', en: "Here's my licence.", pose: { sj: 'permis' } },
+      { who: 'loueuse', fr: 'Merci. Il y a une caution de cinq cents euros, par carte. On vous la rend au retour.', en: "Thank you. There's a five-hundred-euro deposit, by card. You get it back when you return the car.", tip: '« La caution » = the deposit. A false friend: "be careful" is « attention ».' },
+      { who: 'vous', fr: "D'accord. L'assurance est comprise ?", en: 'All right. Is insurance included?', tip: '« Compris(e) » = included, like « service compris » in a restaurant.' },
+      { who: 'loueuse', fr: 'Oui, tout est compris. Mais regardez : il y a une petite rayure sur la portière.', en: "Yes, it's all included. But look: there's a little scratch on the door.", pose: { loueuse: 'point' } },
+      { who: 'vous', fr: "Ah oui ! Vous pouvez la noter, s'il vous plaît ?", en: 'Oh yes! Could you note it down, please?', tip: 'Always have any damage written down before you drive off, so it isn\'t charged to you.' },
+      { who: 'loueuse', fr: "C'est noté. Attention, les vitesses sont un peu spéciales sur une deux-chevaux…", en: "Noted. Careful, the gears are a bit unusual on a 2CV…", pose: { loueuse: 'hello' } },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?", en: "Sorry, I don't hear very well. Can you show me?", pose: { sj: 'ecoute' }, tip: 'Showing beats telling: « Vous pouvez me montrer ? »' },
+      { who: 'loueuse', fr: "Bien sûr, je vous montre ! Et le toit s'ouvre comme ça : c'est très facile.", en: "Of course, I'll show you! And the roof opens like this: it's very easy." },
+      { who: 'vous', fr: "Super ! Et pour l'essence ?", en: 'Great! And what about petrol?', pose: { sj: 'permis' } },
+      { who: 'loueuse', fr: 'Le plein est fait. Rendez-la avec le plein, samedi avant dix-huit heures. Voici les clés. Bonne route !', en: "The tank's full. Bring it back full, on Saturday before six pm. Here are the keys. Have a good drive!", pose: { loueuse: 'cles' }, tip: '« Bonne route ! » = have a good drive.' },
+      { who: 'vous', fr: 'Merci ! Les clés ! On y va !', en: "Thank you! The keys! Let's go!", pose: { sj: 'cles' }, tip: '« On y va ! » = let\'s go!' },
+    ],
+
+    cards: [
+      { emoji: '📋', en: "We've booked, in the name of…", fr: 'Nous avons réservé, au nom de…', hint: 'nooz ah-VOHN ray-zair-VAY, oh NOHN duh' },
+      { emoji: '🪪', en: "Here's my driving licence", fr: 'Voici mon permis de conduire.', hint: 'vwah-SEE mohn pair-MEE duh kohn-DWEER' },
+      { emoji: '🛡️', en: 'Is insurance included?', fr: "L'assurance est comprise ?", hint: 'lah-sü-RAHNS ay kohm-PREEZ' },
+      { emoji: '🔍', en: "There's a scratch on the door", fr: 'Il y a une rayure sur la portière.', hint: 'eel ee ah ün ray-YÜR sür lah por-TYAIR' },
+      { emoji: '✍️', en: 'Could you note it down?', fr: 'Vous pouvez la noter ?', hint: 'voo poo-VAY lah noh-TAY', tip: '« La » = it (« la rayure »).' },
+      { emoji: '👀', en: 'Can you show me?', fr: 'Vous pouvez me montrer ?', hint: 'voo poo-VAY muh mohn-TRAY' },
+      { emoji: '⛽', en: 'To fill up (the tank)', fr: 'Faire le plein', hint: 'fair luh PLAN', tip: 'Petrol: « l\'essence » / « le sans plomb ». Diesel: « le gazole ». Don\'t mix them up!' },
+      { emoji: '🔑', en: 'What time do we bring the car back?', fr: 'On rend la voiture à quelle heure ?', hint: 'ohn RAHN lah vwah-TÜR ah kel UR' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'loueuse', line: 'Il y a une caution de cinq cents euros.', lineEn: "There's a five-hundred-euro deposit.",
+        prompt: 'What does she tell you?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: "There's a €500 deposit", why: '« La caution » = the deposit; « cinq cents » = 500.' },
+        { t: "Careful, it costs €500", why: 'A false friend! « Caution » isn\'t "be careful" (that\'s « attention »).' },
+        { t: "There's a €5 parking fee", why: '« Cinq » alone is 5; « cinq cents » is 500.' },
+      ], answer: "There's a €500 deposit" },
+      { type: 'tap', prompt: 'Touchez la pompe à essence.', en: 'Tap the right thing in the picture.', answer: 'pompe', why: 'La pompe à essence: « Le plein est fait. »' },
+      { type: 'choice', prompt: '« Rendez-la avec le plein. »', en: 'What should you do?', options: [
+        { t: 'Bring it back with a full tank', why: '« Le plein » = a full tank; « rendre » = to give back.' },
+        { t: 'Bring it back clean', why: 'Clean would be « propre ».' },
+        { t: 'Bring it back with the roof open', why: 'The roof is « le toit »; she didn\'t mention it here.' },
+      ], answer: 'Bring it back with a full tank' },
+      { type: 'order', prompt: 'Could you note it down, please?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'la', 'noter,', "s'il", 'vous', 'plaît ?'], why: '« Vous pouvez » + « la noter » (note it) + « s\'il vous plaît ».',
+        hints: [
+          { about: ['Vous', 'pouvez'], t: 'Start with « Vous pouvez… ? » (can you…?).' },
+          { about: ['la', 'noter,'], t: '« La » (it, the scratch) goes BEFORE the verb: « la noter ». Never « noter la ».' },
+          { about: ["s'il", 'vous', 'plaît ?'], t: '« S\'il vous plaît » goes at the end, as one block.' },
+        ] },
+      { type: 'listen', who: 'loueuse', line: 'Rendez-la samedi avant dix-huit heures.', lineEn: 'Bring it back on Saturday before six pm.',
+        prompt: 'When do you bring the car back?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Saturday before 6 pm', why: '« Samedi » = Saturday; « dix-huit heures » = 18:00, 6 pm.' },
+        { t: 'Saturday before 8 pm', why: '8 pm is « vingt heures ».' },
+        { t: 'Sunday before 10 am', why: 'Sunday is « dimanche », 10 am « dix heures ».' },
+      ], answer: 'Saturday before 6 pm' },
+      { type: 'tap', prompt: 'Il y a une rayure ! Touchez la portière.', en: "There's a scratch! Tap the car door.", answer: 'portiere', why: 'La portière, open on the 2CV: check it before you drive off.' },
+      { type: 'choice', prompt: 'You fill up the 2CV with petrol. At the pump you choose…', en: 'Which pump?', options: [
+        { t: 'Sans plomb', why: 'Unleaded petrol: right for the 2CV.' },
+        { t: 'Gazole', why: 'Careful: « gazole » is DIESEL, not gas. It would ruin a petrol engine!' },
+        { t: 'Air', why: 'That\'s for the tyres (« les pneus »).' },
+      ], answer: 'Sans plomb' },
+      { type: 'order', prompt: "We've booked a 2CV.", en: 'Tap the words in order.', words: ['Nous', 'avons', 'réservé', 'une', 'deux-chevaux.'], why: '« Nous avons réservé » (we have booked: « avoir » + the past participle) + what.',
+        hints: [
+          { about: ['Nous', 'avons'], t: 'The past tense uses « avoir »: « nous avons… » (we have…).' },
+          { about: ['réservé'], t: 'Then the past participle: « réservé » (booked).' },
+          { about: ['une', 'deux-chevaux.'], t: 'The thing you booked comes last. « Une deux-chevaux »: « une » because « une voiture ».' },
+        ] },
+      { type: 'listen', who: 'loueuse', reply: true, line: "Votre permis de conduire, s'il vous plaît.", lineEn: 'Your driving licence, please.',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Voici mon permis.', why: "Here's my licence: she asked for « votre permis de conduire »." },
+        { t: 'Au nom de B-W.', why: 'In the name of B-W: the answer when she asks about the booking.' },
+        { t: 'Le plein est fait ?', why: 'Is the tank full? A good question, but not what she asked.' },
+      ], answer: 'Voici mon permis.' },
+      { type: 'order', prompt: 'Is insurance included?', en: 'Tap the words in order.', words: ["L'assurance", 'est', 'comprise ?'], why: 'A statement that becomes a question with your voice: « L\'assurance est comprise ? »',
+        hints: [
+          { about: ["L'assurance"], t: 'Start with the thing: « L\'assurance » (insurance, feminine).' },
+          { about: ['est', 'comprise ?'], t: '« Est comprise » = is included. « Comprise » with an e, because « assurance » is feminine.' },
+        ] },
+    ],
+
+    sayIt: [
+      { fr: 'Nous avons réservé une deux-chevaux, au nom de B-W.', en: "We've booked a 2CV, in the name of B-W.", hint: 'nooz ah-VOHN ray-zair-VAY ün duh-shuh-VOH, oh NOHN duh' },
+      { fr: "L'assurance est comprise ?", en: 'Is insurance included?', hint: 'lah-sü-RAHNS ay kohm-PREEZ' },
+      { fr: "Il y a une rayure sur la portière. Vous pouvez la noter ?", en: "There's a scratch on the door. Could you note it down?", hint: 'eel ee ah ün ray-YÜR sür lah por-TYAIR. voo poo-VAY lah noh-TAY' },
+      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?", en: "Sorry, I don't hear very well. Can you show me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh mohn-TRAY' },
+      { fr: 'Le plein est fait ?', en: 'Is the tank full?', hint: 'luh PLAN ay FAY' },
+      { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?', hint: 'ohn RAHN lah vwah-TÜR ah kel UR' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1578,6 +1688,11 @@ const VOCAB = {
   secateur: { fr: 'le sécateur', en: 'the pruning shears', hint: 'luh say-kah-TUR', tip: 'Every vine grower carries one: the vines are pruned by hand in winter.' },
   panier: { fr: 'le panier', en: 'the basket', hint: 'luh pah-NYAY' },
   bottes: { fr: 'les bottes', g: 'f', en: 'the boots (wellies)', hint: 'lay BOT', tip: 'Rubber boots are « des bottes en caoutchouc ».' },
+  // v1.26, the garage
+  cles: { fr: 'les clés', g: 'f', en: 'the keys', hint: 'lay KLAY', tip: 'One key: « une clé ». « Les clés de la voiture » = the car keys.' },
+  bandana: { fr: 'le bandana', en: 'the bandana', hint: 'luh bahn-dah-NAH', tip: 'Also « un foulard » for any scarf tied on the head.' },
+  gravier: { fr: 'le gravier', en: 'the gravel', hint: 'luh grah-VYAY' },
+  bleu: { fr: 'le bleu de travail', en: 'the overalls', hint: 'luh BLUH duh trah-VIE', tip: 'Literally "work blue", after the colour. Mechanics\' overalls are always « un bleu ».' },
 };
 
 /* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus
@@ -1585,16 +1700,16 @@ const VOCAB = {
    different things in different lessons, so `byFr` (the French) wins over the id. Anything unlisted lands in
    « Autres choses ». Add the ids of each new lesson here. */
 const WORD_CATS = {
-  byFr: { 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
+  byFr: { 'le toit ouvrant': 'voyage', 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
-    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'loueuse', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu'] },
     { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur'] },
-    { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour'] },
+    { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
     { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte'] },
-    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
