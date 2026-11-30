@@ -1025,6 +1025,111 @@ const LESSONS = [
       { fr: "C'est notre premier séjour en Champagne.", en: "It's our first stay in Champagne.", hint: 'say NOTR pruh-MYAY say-ZHOOR ahn shahm-PAHN-yuh' },
     ],
   },
+
+  {
+    // v1.22 (the user, 30 Nov): back in Lesson 1's restaurant (same art) to order a whole meal, and to ask for a
+    // quiet table because Jamie is hard of hearing: « Je n'entends pas très bien » and « Pourriez-vous répéter ? »
+    // come back, just a little, in the later lessons too. Week 10 is a placeholder (the weeks get sorted later).
+    week: 10, unlock: '2027-03-05T08:00:00', scene: 'restaurant', music: 'accordion',
+    titleFr: 'Une table au calme', titleEn: 'A quiet table, and ordering a meal',
+    dialogueView: { x: 110, y: 150, w: 720, h: 450 },
+
+    // several of these are the scene's bonus words (comptoir, bouteille, flutes, cuillere), promoted to lesson words
+    objects: [
+      { id: 'serveur', fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', tip: 'Call him with « Monsieur ! » or « S\'il vous plaît ! », never « garçon ».', link: { fr: 'Bonsoir, nous avons réservé au nom de B-W.', en: 'Good evening, we have a booking in the name of B-W.' } },
+      { id: 'table', fr: 'la table', en: 'the table', hint: 'lah TAH-bl', tip: '« Au calme » = somewhere quiet. You can also ask « loin de la cuisine » (away from the kitchen) or « loin de la musique ».', link: { fr: "Une table au calme, s'il vous plaît.", en: 'A quiet table, please.' } },
+      { id: 'chaise', fr: 'la chaise', en: 'the chair', hint: 'lah SHEZ', tip: '« Le coin » = the corner. A table in the corner, back to the wall, is the quietest spot.', link: { fr: "On peut s'asseoir dans le coin ?", en: 'Can we sit in the corner?' } },
+      { id: 'comptoir', fr: 'le comptoir', en: 'the bar (the counter)', hint: 'luh kohn-TWAHR', tip: 'The bar and the till are the noisiest corner of a restaurant: ask to sit away from them.', link: { fr: 'Loin du bar, si possible.', en: 'Away from the bar, if possible.' } },
+      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'Today\'s special is chalked up here: « le plat du jour », usually the best value on the menu.', link: { fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?' } },
+      { id: 'plat', fr: 'le plat', en: 'the main course (the dish)', hint: 'luh PLAH', tip: 'Three courses: « l\'entrée » (the STARTER), « le plat » (the main course), « le dessert ». Careful: in Canada an "entrée" is the main course; in France it\'s the starter!', link: { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day." } },
+      { id: 'bouteille', fr: 'la bouteille', en: 'the bottle', hint: 'lah boo-TAY', tip: 'Half a bottle is « une demi-bouteille », just right for two.', link: { fr: "Une demi-bouteille de vin rouge, s'il vous plaît.", en: 'Half a bottle of red wine, please.' } },
+      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Champagne by the glass is « une coupe de champagne », whatever the glass looks like.', link: { fr: "Deux coupes de champagne, s'il vous plaît !", en: 'Two glasses of champagne, please!' } },
+      { id: 'cuillere', fr: 'la cuillère', en: 'the spoon', hint: 'lah kwee-YAIR', tip: 'The cutlery is « les couverts »: « la fourchette » (fork), « le couteau » (knife), « la cuillère » (spoon).', link: { fr: "Une crème brûlée et deux cuillères, s'il vous plaît !", en: 'One crème brûlée and two spoons, please!' } },
+      { id: 'bougie', fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: '« Fêter » = to celebrate. Tell them when you book: there may be a candle in the dessert!', link: { fr: 'Nous fêtons un anniversaire !', en: "We're celebrating a birthday!" } },
+    ],
+
+    // poses: sj menus | asking | meal | bill; serveur bow | rose | machine. The scene's default is { sj: 'meal', serveur: 'bow' }
+    dialogue: [
+      { who: 'serveur', fr: 'Bonsoir ! Vous avez réservé ?', en: 'Good evening! Do you have a booking?', pose: { sj: 'asking', serveur: 'bow' }, tip: '« Réserver » = to book. « Une réservation » = a booking.' },
+      { who: 'vous', fr: 'Oui, une table pour deux, au nom de B-W.', en: 'Yes, a table for two, in the name of B-W.', tip: '« Au nom de… » = in the name of…' },
+      { who: 'vous', fr: "Je n'entends pas très bien. Vous avez une table au calme, s'il vous plaît ?", en: "I don't hear very well. Do you have a quiet table, please?", tip: 'Saying why helps: people will find you a quieter spot, face you and speak up. « Au calme » = somewhere quiet.' },
+      { who: 'serveur', fr: 'Bien sûr ! Dans le coin, loin de la cuisine. Ça vous va ?', en: 'Of course! In the corner, away from the kitchen. Does that suit you?', tip: '« Ça vous va ? » = does that suit you? Also used in shops when you try something on.' },
+      { who: 'vous', fr: "C'est parfait, merci beaucoup !", en: "That's perfect, thank you very much!", pose: { sj: 'menus' } },
+      { who: 'serveur', fr: 'Vous avez choisi ?', en: 'Have you chosen?' },
+      { who: 'vous', fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?', tip: 'Look at the chalkboard, « l\'ardoise »: the special is often written there.' },
+      { who: 'serveur', fr: 'Un bœuf mijoté aux carottes, avec une purée maison.', en: 'Slow-cooked beef with carrots, and homemade mashed potatoes.', tip: '« Mijoté » = simmered for hours. « Maison » after a dish = homemade.' },
+      { who: 'vous', fr: "Pardon, pourriez-vous répéter, s'il vous plaît ?", en: 'Sorry, could you repeat that, please?', pose: { sj: 'asking' }, tip: 'Add « plus lentement » (more slowly) or « un peu plus fort » (a little louder) if you need to.' },
+      { who: 'serveur', fr: 'Bien sûr. Un bœuf mijoté… aux carottes… avec une purée.', en: 'Of course. Slow-cooked beef… with carrots… and mashed potatoes.', tip: 'He says it again, slowly. Nobody minds being asked.' },
+      { who: 'vous', fr: "Alors, une soupe à l'oignon à partager, et deux plats du jour, s'il vous plaît.", en: 'Then one onion soup to share, and two dishes of the day, please.', pose: { sj: 'menus' }, tip: '« À partager » = to share. Ordering a starter for two is quite normal.' },
+      { who: 'serveur', fr: 'Très bien. Et comme boisson ?', en: 'Very good. And to drink?', pose: { serveur: 'rose' }, tip: '« Comme boisson ? » = as a drink? He\'ll also ask « Et comme dessert ? » later.' },
+      { who: 'vous', fr: "Deux coupes de champagne rosé, s'il vous plaît !", en: 'Two glasses of rosé champagne, please!', tip: '« Une coupe » = a glass of champagne.' },
+      { who: 'serveur', fr: 'Voilà. Bon appétit !', en: 'Here you are. Enjoy your meal!', pose: { sj: 'meal', serveur: 'bow' } },
+      { who: 'vous', fr: "Et pour finir, une crème brûlée avec deux cuillères, s'il vous plaît !", en: 'And to finish, one crème brûlée with two spoons, please!', tip: 'Sharing a dessert is perfectly fine: ask for « deux cuillères ».' },
+    ],
+
+    cards: [
+      { emoji: '🤫', en: 'A quiet table, please', fr: "Une table au calme, s'il vous plaît.", hint: 'ün TAH-bl oh kah-LM, seel voo PLAY', tip: 'Or « loin de la cuisine » (away from the kitchen).' },
+      { emoji: '👂', en: "I don't hear very well", fr: "Je n'entends pas très bien.", hint: 'zhuh nahn-TAHN pah tray BYAN', tip: 'Say it once at the start: people then face you and speak up.' },
+      { emoji: '🔁', en: 'Could you repeat that, please?', fr: "Pourriez-vous répéter, s'il vous plaît ?", hint: 'poo-ree-AY voo ray-pay-TAY, seel voo PLAY' },
+      { emoji: '📋', en: 'What is the dish of the day?', fr: 'Quel est le plat du jour ?', hint: 'kel ay luh plah dü ZHOOR' },
+      { emoji: '🍽️', en: "I'll have the dish of the day", fr: 'Je vais prendre le plat du jour.', hint: 'zhuh vay PRAHN-druh luh plah dü ZHOOR', tip: '« Je vais prendre… » (I\'m going to have…) is the easy way to order anything.' },
+      { emoji: '🥗', en: 'A starter to share', fr: 'Une entrée à partager.', hint: 'ün ahn-TRAY ah par-tah-ZHAY', tip: 'In France « l\'entrée » is the STARTER, not the main course as in Canada.' },
+      { emoji: '🥩', en: 'Medium, please (for a steak)', fr: "À point, s'il vous plaît.", hint: 'ah PWAN, seel voo PLAY', tip: '« Saignant » = rare, « à point » = medium, « bien cuit » = well done. French kitchens cook rarer than at home: « à point » comes out pink.' },
+      { emoji: '🥄', en: 'Two spoons, please', fr: "Deux cuillères, s'il vous plaît.", hint: 'duh kwee-YAIR, seel voo PLAY' },
+    ],
+
+    quiz: [
+      { type: 'choice', prompt: 'You would like a table where you can hear each other. You ask for…', options: [
+        { t: "Une table au calme, s'il vous plaît.", why: 'A quiet table: exactly right.' },
+        { t: "Une table en terrasse, s'il vous plaît.", why: 'A table outside: lovely, but often by the street and its noise.' },
+        { t: "Une table près du bar, s'il vous plaît.", why: '« Près du bar » = NEAR the bar: the noisiest spot! You want « loin du bar », away from it.' },
+      ], answer: "Une table au calme, s'il vous plaît." },
+      { type: 'order', prompt: "I don't hear very well.", en: 'Tap the words in order.', words: ['Je', "n'entends", 'pas', 'très', 'bien.'], why: '« Ne… pas » wraps round the verb: « je N\'entends PAS ». Then « très bien » (very well).',
+        hints: [
+          { about: ['Je', "n'entends"], t: 'Who first, then the verb: « je n\'entends ». The « ne » shrinks to « n\' » before a vowel.' },
+          { about: ['pas'], t: '« Pas » comes right AFTER the verb: « n\'entends pas ». « Ne » and « pas » are the two halves of "not", either side of the verb.' },
+          { about: ['très', 'bien.'], t: '« Très bien » (very well) goes at the end, as in English.' },
+        ] },
+      { type: 'tap', prompt: 'Loin du bar ! Touchez le comptoir.', en: 'Away from the bar! Tap the right thing in the picture.', answer: 'comptoir', why: 'Le comptoir, the bar, on the left: the noisiest corner, so sit away from it.' },
+      { type: 'choice', prompt: 'On a French menu, « les entrées » are…', options: [
+        { t: 'The starters', why: 'Yes! The courses go: « l\'entrée », « le plat », « le dessert ».' },
+        { t: 'The main courses', why: 'That\'s what "entrées" means in Canada and the US. In France the main course is « le plat ».' },
+        { t: 'The way in', why: '« L\'entrée » is also the entrance of a building, but on a menu it means the starters.' },
+      ], answer: 'The starters' },
+      { type: 'order', prompt: 'Could you repeat that, please?', en: 'Tap the words in order.', words: ['Pourriez-vous', 'répéter,', "s'il", 'vous', 'plaît ?'], why: '« Pourriez-vous » (could you) + « répéter » (repeat) + « s\'il vous plaît ».',
+        hints: [
+          { about: ['Pourriez-vous'], t: 'A polite question can start with the verb itself: « Pourriez-vous… ? » (Could you…?).' },
+          { about: ['répéter,'], t: 'After « pourriez-vous » the next verb stays in its basic form: « répéter » (to repeat).' },
+          { about: ["s'il", 'vous', 'plaît ?'], t: '« S\'il vous plaît » is one block, always s\'il · vous · plaît, at the end.' },
+        ] },
+      { type: 'tap', prompt: 'Le plat du jour est sur… Touchez l\'ardoise.', en: 'The dish of the day is on… Tap the right thing in the picture.', answer: 'ardoise', why: 'L\'ardoise, the chalkboard, where the specials are written.' },
+      { type: 'choice', prompt: '« Votre steak, quelle cuisson ? » You like it pink in the middle. You say…', options: [
+        { t: "À point, s'il vous plaît.", why: 'Medium: pink in the middle.' },
+        { t: "Saignant, s'il vous plaît.", why: '« Saignant » (literally "bleeding") is rare: quite red inside.' },
+        { t: "Bien cuit, s'il vous plaît.", why: '« Bien cuit » is well done: cooked right through.' },
+      ], answer: "À point, s'il vous plaît." },
+      { type: 'order', prompt: 'What is the dish of the day?', en: 'Tap the words in order.', words: ['Quel', 'est', 'le', 'plat', 'du', 'jour ?'], why: '« Quel est… ? » (what is…?) + « le plat du jour » (the dish OF THE day).',
+        hints: [
+          { about: ['Quel', 'est'], t: '« Quel est… ? » (What is…?) opens the question.' },
+          { about: ['le', 'plat', 'du', 'jour ?'], t: 'The thing comes first and what it belongs to after: « le plat DU jour », the dish of the day. « Du » = de + le.' },
+        ] },
+      { type: 'choice', prompt: 'Le serveur : « Et comme boisson ? »', en: 'You reply…', options: [
+        { t: "Deux coupes de champagne rosé, s'il vous plaît !", why: 'Two glasses of rosé champagne: he asked what you\'d like to drink.' },
+        { t: 'Au nom de B-W.', why: 'In the name of B-W: the answer to « Vous avez réservé ? ».' },
+        { t: "Une crème brûlée, s'il vous plaît.", why: 'A dessert! Lovely, but he asked about drinks: « boisson » = drink.' },
+      ], answer: "Deux coupes de champagne rosé, s'il vous plaît !" },
+      { type: 'tap', prompt: 'Touchez les flûtes.', en: 'Tap the right thing in the picture.', answer: 'flutes', why: 'Les flûtes, raised for a toast. « Deux coupes de champagne, s\'il vous plaît ! »' },
+    ],
+
+    sayIt: [
+      { fr: "Je n'entends pas très bien. Vous avez une table au calme, s'il vous plaît ?", en: "I don't hear very well. Do you have a quiet table, please?", hint: 'zhuh nahn-TAHN pah tray BYAN. voo zah-VAY ün TAH-bl oh kah-LM' },
+      { fr: "Pardon, pourriez-vous répéter, s'il vous plaît ?", en: 'Sorry, could you repeat that, please?', hint: 'par-DOHN, poo-ree-AY voo ray-pay-TAY, seel voo PLAY' },
+      { fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?', hint: 'kel ay luh plah dü ZHOOR' },
+      { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day.", hint: 'zhuh vay PRAHN-druh luh plah dü ZHOOR' },
+      { fr: 'Une entrée à partager, et deux plats.', en: 'A starter to share, and two mains.', hint: 'ün ahn-TRAY ah par-tah-ZHAY, ay duh PLAH' },
+      { fr: "À point, s'il vous plaît.", en: 'Medium, please.', hint: 'ah PWAN, seel voo PLAY' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1137,4 +1242,24 @@ const VOCAB = {
   tablier: { fr: 'le tablier', en: 'the apron', hint: 'luh tah-blee-YAY' },
   noeud: { fr: 'le nœud papillon', en: 'the bow tie', hint: 'luh NUH pah-pee-YOHN', tip: 'Literally a "butterfly knot".' },
   moustache: { fr: 'la moustache', en: 'the moustache', hint: 'lah moo-STASH', tip: 'Feminine in French, whoever wears it.' },
+};
+
+/* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus
+   words in their scenes), by category. A word goes in the first category that lists its id; a few ids mean
+   different things in different lessons, so `byFr` (the French) wins over the id. Anything unlisted lands in
+   « Autres choses ». Add the ids of each new lesson here. */
+const WORD_CATS = {
+  byFr: { 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
+  cats: [
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac'] },
+    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
+    { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
+    { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes'] },
+    { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise'] },
+    { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums'] },
+  ],
+  other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
 };

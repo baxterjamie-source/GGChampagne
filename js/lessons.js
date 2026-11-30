@@ -225,6 +225,7 @@ const Lessons = (() => {
   q('#lesson-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); };
 
   function tab(name) {
+    if (name === 'mots') return openWords();   // the word page sits on top; the lesson stays as it was
     q('#lesson-tabs').querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     updateTabCount();
     if (name === 'sayit') { q('#lesson-steps').hidden = true; renderSayIt(); updateNav(); }
@@ -736,6 +737,82 @@ const Lessons = (() => {
     try { r.start(); } catch { out.textContent = 'Speech checking isn\'t available here.'; btn.innerHTML = '👂 Vérifier <small>· check me</small>'; }
   }
 
+  /* ---------- Mes mots (v1.22): every word of the open lessons, by category (?lesson=mots or ?lesson=99) ---------- */
+  // only lessons already unlocked (or all with ?preview / a dev link), so no word gives away a locked lesson
+  const sceneIds = {};
+  function collectWords() {
+    const words = new Map();   // the French -> { id, o, weeks }
+    const add = (id, o, week) => {
+      if (!words.has(o.fr)) words.set(o.fr, { id, o, weeks: new Set() });
+      words.get(o.fr).weeks.add(week);
+    };
+    for (const l of LESSONS.filter(isOpen)) {
+      for (const o of l.objects) add(o.id, o, l.week);
+      if (!sceneIds[l.scene]) sceneIds[l.scene] = [...LESSON_SCENES[l.scene]().matchAll(/class="obj extra" data-id="([^"]+)"/g)].map(m => m[1]);
+      for (const id of sceneIds[l.scene]) if (VOCAB[id] && !l.objects.some(o => o.id === id)) add(id, VOCAB[id], l.week);
+    }
+    const catOf = w => WORD_CATS.byFr[w.o.fr] || (WORD_CATS.cats.find(c => c.ids.includes(w.id)) || WORD_CATS.other).id;
+    const split = fr => { const m = fr.match(/^(les|le|la|l'|un|une)\s?(.*)$/i); return m ? [m[1], m[2]] : ['', fr]; };
+    const flat = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return [...WORD_CATS.cats, WORD_CATS.other].map(c => ({
+      ...c,
+      words: [...words.values()].filter(w => catOf(w) === c.id)
+        .map(w => ({ ...w, parts: split(w.o.fr) }))
+        .sort((a, b) => flat(a.parts[1]).localeCompare(flat(b.parts[1]), 'fr')),
+    })).filter(c => c.words.length);
+  }
+  function openWords() {
+    if (Voice.ok) speechSynthesis.cancel();
+    let page = q('#words');
+    if (!page) { page = el('section', 'screen words'); page.id = 'words'; page.setAttribute('aria-label', 'Mes mots'); document.body.append(page); }
+    const cats = collectWords(), total = cats.reduce((n, c) => n + c.words.length, 0);
+    page.innerHTML = `<header class="lesson-head"><button class="round home" aria-label="Fermer" title="Fermer · close">⌂</button>
+      <span class="lesson-title">Mes mots · <i>all my words</i></span></header>
+      <div class="words-tools"><input type="search" placeholder="Chercher · search (français or English)" aria-label="Chercher"><span class="words-count"></span></div>
+      <nav class="words-cats"></nav>
+      <div class="words-list"><p class="en small">${total} words from your lessons so far. <span class="art-m">le</span> = masculine, <span class="art-f">la</span> = feminine. Tap a word for a tip.</p></div>`;
+    const list = page.querySelector('.words-list'), nav = page.querySelector('.words-cats'), count = page.querySelector('.words-count');
+    for (const c of cats) {
+      const sec = el('section', 'words-cat');
+      sec.innerHTML = `<h2>${c.fr} <small>· ${c.en} (${c.words.length})</small></h2>`;
+      const grid = el('div', 'words-grid');
+      for (const { o, parts: [art, noun], weeks } of c.words) {
+        const g = o.g || (/^(la|une)$/i.test(art) ? 'f' : 'm');
+        const row = el('div', `wrow ${g}`, `<span class="fr"><span class="art">${art}</span>${/'$/.test(art) ? '' : ' '}${noun}</span><span class="en">${o.en}</span><span class="hint">${o.hint || ''}</span>
+          <span class="wk">Leçon ${[...weeks].sort((a, b) => a - b).join(' · ')}</span>
+          ${o.tip ? `<span class="tip">💡 ${nb(o.tip)}</span>` : ''}`);
+        row.querySelector('.fr').append(sayBtn(o.fr));
+        row.dataset.find = `${o.fr} ${o.en}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        row.onclick = () => { row.classList.toggle('open'); Voice.say(o.fr); };
+        grid.append(row);
+      }
+      sec.append(grid); list.append(sec);
+      const chip = el('button', 'chip', `${c.fr} <small>${c.words.length}</small>`);
+      chip.onclick = () => sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      nav.append(chip);
+    }
+    const search = page.querySelector('input');
+    const filter = () => {
+      const t = search.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      let n = 0;
+      page.querySelectorAll('.words-cat').forEach(sec => {
+        let k = 0;
+        sec.querySelectorAll('.wrow').forEach(r => { const on = !t || r.dataset.find.includes(t); r.hidden = !on; if (on) k++; });
+        sec.hidden = !k; n += k;
+      });
+      count.textContent = t ? `${n} / ${total}` : '';
+    };
+    search.oninput = filter;
+    page.querySelector('.home').onclick = () => {
+      if (Voice.ok) speechSynthesis.cancel();
+      page.classList.remove('shown');
+      setTimeout(() => page.classList.remove('active'), 400);
+      if (!root.classList.contains('active')) document.dispatchEvent(new Event('lessonclosed'));
+    };
+    page.classList.add('active');
+    requestAnimationFrame(() => page.classList.add('shown'));
+  }
+
   /* ---------- Menu hooks ---------- */
   function current() {
     const now = new Date();
@@ -749,6 +826,6 @@ const Lessons = (() => {
     return `Leçon ${l.week}${n ? ` · ${n} à dire` : ''}`;
   }
 
-  return { open, close, openFromMenu, menuLabel, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
+  return { open, close, openFromMenu, menuLabel, openWords, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
     say: (text, rate) => Voice.say(text, null, rate) };   // the French voice, also used by the opening film
 })();

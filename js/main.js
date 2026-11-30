@@ -355,6 +355,7 @@ $('#menu').addEventListener('click', e => {
   }
   if (params.has('lesson')) {           // dev: open a lesson straight away, e.g. ?lesson=0 (&tab=sayit)
     show(null); SFX.init();
+    if (/^(mots|99)$/i.test(params.get('lesson'))) { Lessons.openWords(); return; }   // the word page (v1.22)
     Lessons.open(Lessons.byWeek(+params.get('lesson') || 0), { tab: params.get('tab') || 'lesson' });
     return;
   }

@@ -168,6 +168,38 @@ html, body {
   color: var(--cream); opacity: .55; font-size: .62rem; letter-spacing: .04em;
 }
 
+/* ---------- Mes mots: every word so far, by category (v1.22) ---------- */
+#words {
+  z-index: 9; justify-content: flex-start; align-items: stretch;
+  background: radial-gradient(ellipse at 50% 0%, rgba(232,200,114,.16) 0%, transparent 60%), var(--black);
+  opacity: 0; transition: opacity .4s ease; user-select: text; -webkit-user-select: text;
+}
+#words.shown { opacity: 1; }
+.words-tools { display: flex; gap: 10px; align-items: center; padding: 2px 16px 8px; }
+.words-tools input {
+  flex: 1; max-width: 460px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232,200,114,.35);
+  background: rgba(251,245,233,.06); color: var(--cream); font: 1rem var(--sans);
+}
+.words-count { font-size: .8rem; opacity: .7; }
+.words-cats { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; }
+.words-list { flex: 1; overflow-y: auto; padding: 0 16px max(18px, env(safe-area-inset-bottom)); }
+.words-list .art-m { color: var(--gold-hi); font-weight: 700; }
+.words-list .art-f { color: var(--blush); font-weight: 700; }
+.words-cat h2 { font-family: var(--serif); color: var(--gold-hi); font-size: 1.25rem; margin: 18px 0 8px; }
+.words-cat h2 small { font: .8rem var(--sans); color: var(--cream); opacity: .65; }
+.words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.wrow { padding: 8px 12px; border-radius: 12px; background: rgba(251,245,233,.05); border: 1px solid rgba(232,200,114,.2); cursor: pointer; }
+.wrow[hidden], .words-cat[hidden] { display: none; }
+.wrow .fr { display: block; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; }
+.wrow.m .art { color: var(--gold-hi); }
+.wrow.f .art { color: var(--blush); }
+.wrow .en { display: block; font-size: .9rem; opacity: .85; }
+.wrow .hint { display: block; font-style: italic; opacity: .6; font-size: .8rem; }
+.wrow .wk { display: block; font-size: .68rem; opacity: .45; margin-top: 2px; }
+.wrow .tip { display: none; font-size: .85rem; margin-top: 6px; line-height: 1.35; }
+.wrow.open { border-color: var(--gold); }
+.wrow.open .tip { display: block; }
+
 /* ---------- French lesson ---------- */
 #lesson {
   z-index: 8; justify-content: flex-start; align-items: stretch;
