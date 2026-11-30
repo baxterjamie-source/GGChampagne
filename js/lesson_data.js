@@ -1346,6 +1346,117 @@ const LESSONS = [
       { fr: 'Nous arrivons le jeudi dix-sept juin.', en: 'We arrive on Thursday 17 June.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN' },
     ],
   },
+
+  {
+    // v1.25 (the user's idea, 30 Nov): reuse the opening film. Its 2CV and the local woman in the straw hat, on a new
+    // country-lane background with a signpost (art section Y). Lost in the vines, asking the way by car. Her last line
+    // is the one she says in the film (CHAT_LINE in intro.js), so Steph finally understands it word for word.
+    week: 13, unlock: '2027-03-26T08:00:00', scene: 'campagne', music: 'accordion',
+    titleFr: 'Sur la route des vignes', titleEn: 'Lost in the vines: asking the way',
+    dialogueView: { x: 60, y: 130, w: 880, h: 550 },
+
+    objects: [
+      { id: 'vigneronne', fr: 'la vigneronne', en: 'the wine grower', hint: 'lah vee-nyuh-RON', tip: 'A man is « le vigneron ». You\'ve met her before: she waved you off in the opening film!', link: { fr: 'Excusez-moi, nous sommes perdus !', en: "Excuse me, we're lost!" } },
+      { id: 'voiture', fr: 'la voiture', en: 'the car', hint: 'lah vwah-TÜR', tip: 'Theirs is a « deux-chevaux » (a 2CV), the classic French car. « Se garer » = to park.', link: { fr: 'On peut se garer ici ?', en: 'Can we park here?' } },
+      { id: 'panneau', fr: 'le panneau', en: 'the signpost', hint: 'luh pah-NOH', tip: 'Distances are in kilometres: « à trois kilomètres » = three kilometres away (about two miles).', link: { fr: "Saint-Aubin, c'est à combien de kilomètres ?", en: 'How many kilometres to Saint-Aubin?' } },
+      { id: 'route', fr: 'la route', en: 'the road', hint: 'lah ROOT', tip: '« Par là » = that way (with a point). « Par ici » = this way.', link: { fr: 'Suivez cette route, par là.', en: 'Follow this road, that way.' } },
+      { id: 'chemin', fr: 'le chemin', en: 'the track (the path)', hint: 'luh shuh-MAN', tip: '« Le chemin » is also "the way": « C\'est le bon chemin ? » = is this the right way?', link: { fr: "C'est le bon chemin ?", en: 'Is this the right way?' } },
+      { id: 'carrefour', fr: 'le carrefour', en: 'the crossroads', hint: 'luh kar-FOOR', tip: 'A roundabout is « un rond-point » (France has tens of thousands!). « La sortie » = the exit.', link: { fr: 'Au carrefour, tournez à droite.', en: 'At the crossroads, turn right.' } },
+      { id: 'vignes', fr: 'les vignes', g: 'f', en: 'the vines', hint: 'lay VEEN-yuh', tip: 'Champagne\'s three grapes: pinot noir, chardonnay and pinot meunier.', link: { fr: 'Vos vignes sont magnifiques !', en: 'Your vines are magnificent!' } },
+      { id: 'village', fr: 'le village', en: 'the village', hint: 'luh vee-LAZH', tip: 'Every village has its church spire: a handy landmark when you\'re lost.', link: { fr: "C'est loin, le village ?", en: 'Is the village far?' } },
+      { id: 'croix', fr: 'la croix', en: 'the (wayside) cross', hint: 'lah KRWAH', tip: 'Old stone crosses mark crossroads and old paths all over the French countryside. « Au bord de » = at the edge of.', link: { fr: 'Il y a une croix au bord du chemin.', en: "There's a cross at the edge of the track." } },
+      { id: 'coquelicots', fr: 'les coquelicots', g: 'm', en: 'the poppies', hint: 'lay koh-klee-KOH', tip: 'They line the country roads in June, just when you\'ll be there.', link: { fr: 'Quelles jolies fleurs !', en: 'What pretty flowers!' } },
+    ],
+
+    // poses: car chat (S at the window, the film's picture) | parked; sj none (in the car) | perdus | ecoute | aurevoir;
+    // vigneronne rest | wave (both mirrored, facing S & J) | point (turned down the lane to the right)
+    dialogue: [
+      { who: 'vous', fr: 'Excusez-moi, madame ! Bonjour !', en: 'Excuse me, madam! Hello!', pose: { car: 'chat', sj: 'none', vigneronne: 'rest' }, tip: 'Steph leans out of the window, just like in the opening film.' },
+      { who: 'vigneronne', fr: 'Bonjour ! Vous êtes perdus ?', en: 'Hello! Are you lost?', tip: '« Perdu » = lost. « Perdus » with an s, because there are two of you.' },
+      { who: 'vous', fr: "Oui, un peu ! Nous cherchons Saint-Aubin. C'est loin ?", en: "Yes, a little! We're looking for Saint-Aubin. Is it far?", pose: { car: 'parked', sj: 'perdus' } },
+      { who: 'vigneronne', fr: "Non, c'est à trois kilomètres.", en: "No, it's three kilometres away.", tip: 'Look at the signpost: Saint-Aubin · 3 km.' },
+      { who: 'vous', fr: "Par où, s'il vous plaît ?", en: 'Which way, please?', tip: '« Par où ? » = which way? Short and very useful.' },
+      { who: 'vigneronne', fr: "Suivez cette route, par là, jusqu'au carrefour. Au carrefour, tournez à droite. Puis au rond-point, prenez la deuxième sortie.", en: 'Follow this road, that way, as far as the crossroads. At the crossroads, turn right. Then at the roundabout, take the second exit.', pose: { vigneronne: 'point' }, tip: '« Jusqu\'au » = as far as the. « Tournez » = turn. « La deuxième sortie » = the second exit.' },
+      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Plus lentement, s'il vous plaît !", en: "Sorry, I don't hear very well. More slowly, please!", pose: { sj: 'ecoute' } },
+      { who: 'vigneronne', fr: 'Bien sûr ! Cette route… le carrefour… à droite… le rond-point… la deuxième sortie.', en: 'Of course! This road… the crossroads… right… the roundabout… the second exit.', tip: 'Directions in little pieces: much easier to follow.' },
+      { who: 'vous', fr: 'Merci ! Et ce chemin, entre les vignes ?', en: 'Thank you! And this track, between the vines?', pose: { sj: 'perdus', vigneronne: 'rest' } },
+      { who: 'vigneronne', fr: "Non, non, c'est pour les tracteurs ! Restez sur la route.", en: "No, no, that's for the tractors! Stay on the road.", tip: 'Careful: « rester » means to STAY, not to rest.' },
+      { who: 'vous', fr: "D'accord ! Vos vignes sont magnifiques.", en: 'All right! Your vines are magnificent.' },
+      { who: 'vigneronne', fr: "Merci ! C'est du pinot noir. Vous êtes en vacances ?", en: "Thank you! They're pinot noir. Are you on holiday?" },
+      { who: 'vous', fr: "Oui, c'est pour mon anniversaire ! Merci beaucoup, madame. Au revoir !", en: "Yes, it's for my birthday! Thank you very much, madam. Goodbye!", pose: { sj: 'aurevoir' } },
+      { who: 'vigneronne', fr: 'Bienvenue en Champagne ! Profitez bien de votre voyage et joyeux anniversaire !', en: 'Welcome to Champagne! Enjoy your trip, and happy birthday!', pose: { vigneronne: 'wave' }, tip: 'She said exactly this in the opening film. Now you understand every word!' },
+    ],
+
+    cards: [
+      { emoji: '🗺️', en: "We're lost", fr: 'Nous sommes perdus.', hint: 'noo SOM pair-DÜ' },
+      { emoji: '👉', en: 'Which way, please?', fr: "Par où, s'il vous plaît ?", hint: 'par OO, seel voo PLAY' },
+      { emoji: '📏', en: 'How many kilometres is it?', fr: "C'est à combien de kilomètres ?", hint: 'say tah kohm-BYAN duh kee-loh-METR' },
+      { emoji: '🛣️', en: 'Follow this road', fr: 'Suivez cette route.', hint: 'swee-VAY set ROOT' },
+      { emoji: '↪️', en: 'At the crossroads, turn right', fr: 'Au carrefour, tournez à droite.', hint: 'oh kar-FOOR, toor-NAY ah DRWAHT' },
+      { emoji: '🔄', en: 'At the roundabout, take the second exit', fr: 'Au rond-point, prenez la deuxième sortie.', hint: 'oh rohn-PWAN, pruh-NAY lah duh-ZYEM sor-TEE' },
+      { emoji: '🐢', en: 'More slowly, please', fr: "Plus lentement, s'il vous plaît.", hint: 'plü lahnt-MAHN, seel voo PLAY', tip: 'Or « Un peu plus fort » for a little louder.' },
+      { emoji: '🚜', en: 'Stay on the road', fr: 'Restez sur la route.', hint: 'ress-TAY sür lah ROOT', tip: '« Rester » = to stay (a false friend: not "to rest").' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'vigneronne', line: 'Au carrefour, tournez à droite.', lineEn: 'At the crossroads, turn right.',
+        prompt: 'Which way at the crossroads?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Turn right', why: '« À droite » = right.' },
+        { t: 'Turn left', why: 'Left would be « à gauche ».' },
+        { t: 'Go straight on', why: 'Straight on is « tout droit »: it sounds like « à droite », so listen for « tout ».' },
+      ], answer: 'Turn right' },
+      { type: 'tap', prompt: 'Touchez le panneau.', en: 'Tap the right thing in the picture.', answer: 'panneau', why: 'Le panneau: Saint-Aubin · 3 km.' },
+      { type: 'choice', prompt: '« Au rond-point, prenez la deuxième sortie. »', en: 'What do you do?', options: [
+        { t: 'Take the second exit at the roundabout', why: '« Le rond-point » = the roundabout, « la deuxième sortie » = the second exit.' },
+        { t: 'Turn round at the second crossroads', why: 'A crossroads is « un carrefour », and turning round is « faire demi-tour ».' },
+        { t: 'Park at the roundabout', why: 'Parking is « se garer ». « Prenez » = take.' },
+      ], answer: 'Take the second exit at the roundabout' },
+      { type: 'order', prompt: "Excuse me, we're lost.", en: 'Tap the words in order.', words: ['Excusez-moi,', 'nous', 'sommes', 'perdus.'], why: '« Excusez-moi » first, then « nous sommes perdus » (we are lost).',
+        hints: [
+          { about: ['Excusez-moi,'], t: 'Get their attention first: « Excusez-moi, … ».' },
+          { about: ['nous', 'sommes'], t: '« Nous sommes » = we are, from « être ».' },
+          { about: ['perdus.'], t: '« Perdus » (lost) at the end, with an s for the two of you.' },
+        ] },
+      { type: 'listen', who: 'vigneronne', line: "C'est à trois kilomètres.", lineEn: "It's three kilometres away.",
+        prompt: 'How far is Saint-Aubin?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '3 km', why: '« Trois » = three.' },
+        { t: '13 km', why: 'Thirteen is « treize »: listen for the « z » sound at the end.' },
+        { t: '30 km', why: 'Thirty is « trente ».' },
+      ], answer: '3 km' },
+      { type: 'tap', prompt: 'Touchez le chemin pour les tracteurs.', en: 'Tap the tractors\' track in the picture.', answer: 'chemin', why: 'Le chemin, between the vines: « Restez sur la route ! »' },
+      { type: 'order', prompt: 'Follow this road as far as the crossroads.', en: 'Tap the words in order.', words: ['Suivez', 'cette', 'route', "jusqu'au", 'carrefour.'], why: '« Suivez » (follow) + « cette route » (this road) + « jusqu\'au carrefour » (as far as the crossroads).',
+        hints: [
+          { about: ['Suivez'], t: 'Directions start with the verb: « Suivez… » (follow…).' },
+          { about: ['cette', 'route'], t: '« Cette route » = this road. « Cette » for a feminine noun.' },
+          { about: ["jusqu'au", 'carrefour.'], t: '« Jusqu\'au » = as far as the (jusqu\'à + le). The place comes last.' },
+        ] },
+      { type: 'listen', who: 'vigneronne', reply: true, line: 'Bonjour ! Vous êtes perdus ?', lineEn: 'Hello! Are you lost?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Oui, un peu ! Nous cherchons Saint-Aubin.', why: 'Yes, a little! She asked if you\'re lost.' },
+        { t: "Non merci, c'est tout.", why: 'No thanks, that\'s all: an answer for a shop, not for « Vous êtes perdus ? ».' },
+        { t: "Une table pour deux, s'il vous plaît.", why: 'A table for two: wrong place! She asked if you\'re lost.' },
+      ], answer: 'Oui, un peu ! Nous cherchons Saint-Aubin.' },
+      { type: 'choice', prompt: '« Restez sur la route ! »', en: 'What does she mean?', options: [
+        { t: 'Stay on the road', why: '« Rester » = to stay. A classic false friend.' },
+        { t: 'Have a rest by the road', why: 'It looks like "rest", but « rester » means to stay. Resting is « se reposer ».' },
+        { t: 'Turn back', why: 'That would be « faites demi-tour ».' },
+      ], answer: 'Stay on the road' },
+      { type: 'order', prompt: 'More slowly, please.', en: 'Tap the words in order.', words: ['Plus', 'lentement,', "s'il", 'vous', 'plaît.'], why: '« Plus lentement » (more slowly) + « s\'il vous plaît ».',
+        hints: [
+          { about: ['Plus', 'lentement,'], t: '"More slowly" is « plus lentement »: « plus » first, as in « plus fort » (louder).' },
+          { about: ["s'il", 'vous', 'plaît.'], t: '« S\'il vous plaît » is one block, always at the end.' },
+        ] },
+    ],
+
+    sayIt: [
+      { fr: 'Excusez-moi, nous sommes perdus.', en: "Excuse me, we're lost.", hint: 'ex-kü-zay MWAH, noo SOM pair-DÜ' },
+      { fr: "Par où, s'il vous plaît ?", en: 'Which way, please?', hint: 'par OO, seel voo PLAY' },
+      { fr: "C'est à combien de kilomètres ?", en: 'How many kilometres is it?', hint: 'say tah kohm-BYAN duh kee-loh-METR' },
+      { fr: "Pardon, je n'entends pas très bien. Plus lentement, s'il vous plaît !", en: "Sorry, I don't hear very well. More slowly, please!", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. plü lahnt-MAHN, seel voo PLAY' },
+      { fr: 'Au carrefour, tournez à droite.', en: 'At the crossroads, turn right.', hint: 'oh kar-FOOR, toor-NAY ah DRWAHT' },
+      { fr: 'Vos vignes sont magnifiques !', en: 'Your vines are magnificent!', hint: 'voh VEEN-yuh sohn mah-nee-FEEK' },
+    ],
+  },
 ];
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
@@ -1460,7 +1571,13 @@ const VOCAB = {
   moustache: { fr: 'la moustache', en: 'the moustache', hint: 'lah moo-STASH', tip: 'Feminine in French, whoever wears it.' },
   // v1.24, the tourist office
   carnet: { fr: 'le carnet', en: 'the notebook', hint: 'luh kar-NAY', tip: 'Also a book of tickets: « un carnet de tickets » on the bus or metro.' },
-  carte: { fr: 'la carte', en: 'the card', hint: 'lah KART', tip: 'A business card is « une carte de visite ». « La carte » is also the menu, and a map!' },
+  carte: { fr: 'la carte', en: 'the card (or the map)', hint: 'lah KART', tip: 'A road map is « une carte routière »; a business card « une carte de visite ». « La carte » is also the menu!' },
+  // v1.25, the country lane
+  portiere: { fr: 'la portière', en: 'the car door', hint: 'lah por-TYAIR', tip: 'A car door is « une portière »; a house door « une porte ».' },
+  chapeau: { fr: 'le chapeau de paille', en: 'the straw hat', hint: 'luh shah-POH duh PIE', tip: 'Plural with an x: « des chapeaux ».' },
+  secateur: { fr: 'le sécateur', en: 'the pruning shears', hint: 'luh say-kah-TUR', tip: 'Every vine grower carries one: the vines are pruned by hand in winter.' },
+  panier: { fr: 'le panier', en: 'the basket', hint: 'luh pah-NYAY' },
+  bottes: { fr: 'les bottes', g: 'f', en: 'the boots (wellies)', hint: 'lay BOT', tip: 'Rubber boots are « des bottes en caoutchouc ».' },
 };
 
 /* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus
@@ -1470,15 +1587,15 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
-    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['conseiller', 'vigneronne', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes'] },
     { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
-    { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes'] },
-    { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir'] },
+    { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur'] },
+    { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour'] },
     { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte'] },
-    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants'] },
-    { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums'] },
+    { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix'] },
+    { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
 };

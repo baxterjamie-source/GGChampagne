@@ -381,7 +381,7 @@ html, body {
 /* dialogue */
 .chat { display: flex; flex-direction: column; gap: 8px; }
 .bubble { max-width: 85%; padding: 9px 13px; border-radius: 16px; cursor: pointer; animation: rise-in .3s ease; }
-.bubble.serveur, .bubble.marchande, .bubble.agente, .bubble.guichetier, .bubble.chauffeur, .bubble.receptionniste, .bubble.serveuse, .bubble.guide, .bubble.fromagere, .bubble.conseiller { align-self: flex-start; background: rgba(251,245,233,.1); border-bottom-left-radius: 4px; }
+.bubble.serveur, .bubble.marchande, .bubble.agente, .bubble.guichetier, .bubble.chauffeur, .bubble.receptionniste, .bubble.serveuse, .bubble.guide, .bubble.fromagere, .bubble.conseiller, .bubble.vigneronne { align-self: flex-start; background: rgba(251,245,233,.1); border-bottom-left-radius: 4px; }
 .bubble.vous { align-self: flex-end; background: rgba(232,154,154,.25); border-bottom-right-radius: 4px; }
 .bubble .who { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); }
 .bubble .fr { display: block; font-family: var(--serif); font-size: 1.1rem; }

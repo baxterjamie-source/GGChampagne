@@ -109,6 +109,17 @@ const LESSON_ART = {
     c_ecrire: 'lessons/tourisme/conseiller_ecrire.jpg',
     c_depliant: 'lessons/tourisme/conseiller_depliant.jpg',
   },
+  campagne: {
+    bg: 'lessons/campagne/campagne_bg.jpg',
+    car_chat: 'SandJ/Cit-S-window-chat.jpg',   // the opening film's car, S leaning out of the window
+    car_parked: 'lessons/campagne/cit_parked.jpg',
+    sj_perdus: 'lessons/campagne/sj_perdus.jpg',
+    sj_ecoute: 'lessons/campagne/sj_ecoute.jpg',
+    sj_aurevoir: 'lessons/campagne/sj_aurevoir.jpg',
+    v_rest: 'SandJ/local_woman_back.jfif',       // the opening film's local woman
+    v_wave: 'SandJ/local_woman_back_wave.jfif',
+    v_point: 'lessons/campagne/local_woman_point.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1403,6 +1414,104 @@ ${extras([
 </svg>`;
   },
 };
+
+/* Lesson 13 (v1.25): a country lane among the vines, reusing the opening film's 2CV and local woman. */
+LESSON_SCENES.campagne = function () {
+  const ART = LESSON_ART.campagne, bg = assetUrl('images/' + ART.bg);
+  // the car (1152x864; the film's chat picture and the new parked one share a framing: content x 36-1121, the wheels
+  // at y 729). Parked on the lane at the left, a little further back than the people (smaller), wheels at y 487.
+  const car = { s: 0.42 }; car.x = -30 - 36 * car.s; car.y = 487 - 729 * car.s;
+  // S & J standing (864x1152, all three poses share one framing: content x 164-715, feet 1071), in front of the
+  // car's bonnet, centred on x 420, feet at y 612
+  const sj = { s: 0.4 }; sj.x = 420 - 440 * sj.s; sj.y = 612 - 1071 * sj.s;
+  // the woman (832x1248, all three poses share one framing: body x 166-594, feet 1181), on the right, a little
+  // shorter than J. Resting and waving she is MIRRORED, so she faces S & J; pointing she is not: she turns and
+  // points down the lane to the right, the way to the village on the signpost
+  const v = { s: 0.34, cx: 845 }; v.y = 606 - 1181 * v.s;
+  const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
+  const carImg = img(car, 1152, 864), sjImg = img(sj, 864, 1152);
+  const vImg = (key, pose, on, mirror) => {
+    const w = 832 * v.s, h = 1248 * v.s, x = v.cx - 380 * v.s;   // body centre (px 380) on v.cx
+    return mirror
+      ? `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="0" y="0" width="832" height="1248" transform="translate(${(v.cx + 380 * v.s).toFixed(1)} ${v.y.toFixed(1)}) scale(${-v.s} ${v.s})"/>`
+      : `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${x.toFixed(1)}" y="${v.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
+  };
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const rS = rIn(sj), eS = eIn(sj), rCar = rIn(car);
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    if (k === 'p') { const n = a[0].match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => !(i % 2)), ys = n.filter((_, i) => i % 2); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return `<ellipse class="hl" cx="${(x0 + x1) / 2}" cy="${(y0 + y1) / 2}" rx="${(x1 - x0) * .55}" ry="${(y1 - y0) * .55}"/><path d="${a[0]}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  this._campagne = { car, sj, v, rS, eS, rCar, obj, extras };   // for placing tap shapes (below, from the grid snapshot)
+
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A country lane among the vines" data-pose='{"car":"parked","sj":"perdus","vigneronne":"rest"}'>
+<defs>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>
+${CAMPAGNE_PAINT()}
+
+<g class="layer-car">${carImg('car_chat', 'chat')}${carImg('car_parked', 'parked', true)}</g>
+<g class="layer-vigneronne"><g class="waiter">
+  ${vImg('v_rest', 'rest', true, true)}${vImg('v_wave', 'wave', false, true)}${vImg('v_point', 'point', false, false)}
+</g></g>
+<g class="layer-sj">
+  ${sjImg('sj_perdus', 'perdus', true)}${sjImg('sj_ecoute', 'ecoute')}${sjImg('sj_aurevoir', 'aurevoir')}
+</g>
+${CAMPAGNE_TAPS(this._campagne)}
+</svg>`;
+};
+/* The signpost's three blank boards (viewBox units, from build/snaps/ca_grid.jpg): the top one points right (the way
+   the woman points), the two below point left. Invented names, nothing real. */
+function CAMPAGNE_PAINT() {
+  const t = (x, y, txt, size, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${txt}</text>`;
+  return `<g font-family="Lato, system-ui, sans-serif" font-weight="700" fill="#3B2A1A" text-anchor="middle">
+    ${t(689, 299.5, 'Saint-Aubin · 3 km', 5.6)}
+    ${t(684, 321, 'Le Moulin · 2 km', 5.4)}
+    ${t(680, 343.5, 'Chemin des vignes', 4.9, 'font-style="italic"')}
+  </g>`;
+}
+/* Tap shapes, in viewBox units unless given in a picture's own pixels (rS: S & J's). */
+function CAMPAGNE_TAPS({ rS, eS, obj, extras }) {
+  return `${extras([
+  ['ciel', [['r', 0, 0, 1000, 200]]],
+  ['arbre', [['e', 220, 225, 32, 32], ['e', 902, 205, 32, 32]]],
+])}
+${obj('vignes', [['r', 0, 235, 1000, 222]])}
+${obj('village', [['r', 575, 165, 255, 68]])}
+${obj('croix', [['r', 143, 250, 26, 42]])}
+${obj('chemin', [['p', 'M478 462 L565 462 L652 258 L618 258 Z']])}
+${obj('panneau', [['r', 640, 280, 95, 158]])}
+${obj('route', [['r', 0, 462, 1000, 82]])}
+${obj('carrefour', [['e', 545, 478, 75, 20]])}
+${obj('coquelicots', [['e', 30, 528, 24, 22], ['e', 88, 557, 20, 18], ['e', 940, 537, 22, 18], ['e', 916, 562, 18, 16]])}
+${obj('voiture', [['r', 0, 288, 312, 198]])}
+${obj('vigneronne', [['r', 772, 240, 128, 365]])}
+${extras([
+  ['portiere', [['r', 208, 300, 62, 150]], 'car:parked'],
+  ['cheveux', [eS(300, 260, 115, 140)]],
+  ['cheveux', [eS(510, 150, 75, 45)]],
+  ['lunettes', [rS(420, 185, 565, 235)]],
+  ['trench', [rS(180, 340, 360, 760)]],
+  ['robe', [rS(170, 760, 430, 910)]],
+  ['echarpe', [eS(330, 420, 40, 90)]],
+  ['sac', [rS(165, 590, 285, 700)]],
+  ['bottines', [rS(185, 950, 400, 1070)]],
+  ['pull', [rS(430, 300, 670, 620)]],
+  ['pantalon', [rS(430, 620, 610, 1000)]],
+  ['chaussures', [rS(400, 990, 610, 1072)]],
+  ['carte', [rS(265, 441, 527, 616)], 'sj:perdus'],
+  ['chapeau', [['r', 782, 236, 98, 64]]],
+  ['secateur', [['r', 808, 403, 26, 30]]],
+  ['panier', [['r', 866, 448, 52, 70]]],
+  ['bottes', [['r', 782, 532, 92, 75]]],
+])}`;
+}
 
 /* What the code writes into the tourist office, all of it matching Lesson 12's dialogue (viewBox units, from the grid
    snapshot build/snaps/to_grid.jpg). The tours are invented and generic (checked against REVEAL_SCHEDULE.md: no
