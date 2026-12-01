@@ -30,7 +30,7 @@ const Ratings = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get: (k, d) => { try { return localStorage.getItem('rate.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('rate.' + k, v); } catch { } } };
 
-  let fs = null, db = null, page = null, items = [], rates = {}, open = null, unsub = [], birdsWas = 0, error = '';
+  let fs = null, db = null, page = null, items = [], rates = {}, open = null, unsub = [], birdsWas = 0, error = '', saved = {};
 
   const isOpen = () => preview || new Date() >= UNLOCK;
   const dayLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -150,11 +150,13 @@ const Ratings = (() => {
     const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= n ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${n ? n + ' / 5' : 'Touchez · tap'}</span>`; };
     draw();
     const note = el('textarea', 'rate-comment'); note.placeholder = 'Un commentaire ? · a comment (optional)'; note.value = mine?.comment || ''; note.maxLength = 2000;
-    const status = el('span', 'rate-status');
+    // the confirmation survives the redraw that the saved rating itself triggers (it shows for 4 s)
+    const status = el('span', 'rate-status', saved.id === it.id && Date.now() - saved.t < 4000 ? saved.msg : '');
+    const say = msg => { saved = { id: it.id, t: Date.now(), msg }; status.textContent = msg; };
     const save = async () => {
-      status.textContent = 'Enregistrement…';
-      try { await saveRating(it.id, n, note.value); status.textContent = '✓ Enregistré · saved'; }
-      catch (e) { status.textContent = e.code === 'permission-denied' ? '⚙️ rule not added yet' : '📶 saved on this phone, will sync'; }
+      say('Enregistrement…');
+      try { await saveRating(it.id, n, note.value); say('✓ Enregistré · saved'); }
+      catch (e) { say(e.code === 'permission-denied' ? '⚙️ rule not added yet' : '📶 saved on this phone, will sync'); }
     };
     pick.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; n = +b.dataset.n; draw(); save(); };
     note.onchange = save;
