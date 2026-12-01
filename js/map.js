@@ -28,7 +28,7 @@ const TripMap = (() => {
   const COS = Math.cos(49.1 * Math.PI / 180);
   const VIEWS = {
     region: { s: 48.915, n: 49.305, w: 3.70, e: 4.30, W: 1000 },     // Reims → Épernay → the Côte des Blancs
-    paris: { s: 48.72, n: 49.40, w: 2.20, e: 4.25, W: 1000 },        // Paris-CDG → Reims
+    paris: { s: 48.72, n: 49.40, w: 2.20, e: 4.45, W: 1000 },        // Paris-CDG → Reims (room east of Reims for its label)
   };
   for (const v of Object.values(VIEWS)) v.H = Math.round(v.W * (v.n - v.s) / ((v.e - v.w) * COS));
   const P = (v, lat, lng) => [(lng - v.w) / (v.e - v.w) * v.W, (v.n - lat) / (v.n - v.s) * v.H];
@@ -117,7 +117,11 @@ const TripMap = (() => {
   // our base for "getting there": the hotel we're in on that day (or, before the trip, the first one unlocked)
   function hub(forPin) {
     const hotels = pins.filter(p => p.kind === 'hotel').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
-    if (!hotels.length) return null;
+    if (!hotels.length) {   // before the hotels are revealed: the nearer town centre, so a distance always shows
+      if (!forPin) return null;
+      const towns = GEO.towns.filter(t => t.big).map(t => ({ id: 'town-' + t.n, name: `the centre of ${t.n}`, lat: t.lat, lng: t.lng }));
+      return towns.sort((a, b) => km(a, forPin) - km(b, forPin))[0];
+    }
     const day = forPin?.day || new Date().toISOString().slice(0, 10);
     return hotels.filter(h => !h.from || h.from <= day).pop() || hotels[0];
   }
