@@ -292,6 +292,7 @@ function updateNextReveal() {
   const n = daysUntil(CONFIG.firstReveal);
   $('#next-reveal').textContent = n > 0 ? `First reveal in ${n} day${n === 1 ? '' : 's'}` : "This week's reveal";
   $('#french-sub').textContent = Lessons.menuLabel();
+  $('#history-sub').textContent = History.menuLabel();
 }
 document.addEventListener('lessonclosed', () => {
   // a lesson opened straight from a link (?lesson=N) has no menu under it: bring up the menu scene
@@ -319,6 +320,9 @@ $('#menu').addEventListener('click', e => {
   } else if (a === 'french') {
     $('#menu-toast').hidden = true;
     if (!Lessons.openFromMenu()) toast(`🇫🇷 Your first French lesson unlocks on <b>Christmas Day</b>.`);
+  } else if (a === 'history') {
+    $('#menu-toast').hidden = true;
+    History.openList();
   } else if (a === 'trip') {
     toast(`🔒 <i>Le voyage</i> unlocks just before we leave in June.`);
   }
@@ -363,6 +367,12 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init();
     if (/^(mots|99)$/i.test(params.get('lesson'))) { Lessons.openWords(); return; }   // the word page (v1.22)
     Lessons.open(Lessons.byWeek(+params.get('lesson') || 0), { tab: params.get('tab') || 'lesson' });
+    return;
+  }
+  if (params.has('history')) {          // dev (v1.30): the region & history chapters, e.g. ?history or ?history=craie (&at=3)
+    show(null); SFX.init();
+    const ch = HISTORY.find(c => c.id === params.get('history'));
+    if (ch) History.openChapter(ch, params.has('at') ? +params.get('at') : undefined); else History.openList();
     return;
   }
   if (params.has('shot')) {             // dev: jump straight to a shot, e.g. ?shot=5
