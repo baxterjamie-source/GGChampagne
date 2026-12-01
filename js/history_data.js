@@ -49,7 +49,7 @@ const HISTORY = [
           { t: 'Des moines au Moyen Âge', why: 'Les moines faisaient du vin, mais les puits sont plus anciens.' },
           { t: 'Les Romains', why: 'Oui ! Ils extrayaient la craie comme pierre de construction.' },
           { t: 'Les maisons de champagne, au XIXe siècle', why: 'Elles ont creusé les galeries qui relient les anciens puits, mais les puits sont romains.' } ] } },
-      { type: 'read', photo: 'history/grapes_photo.jpg', paint: 'history/grapes_paint.jpg', credit: 'Photo: INRA DIST · CC BY 2.0 · Wikimedia Commons',
+      { type: 'read', photo: 'history/grapes_photo.jpg', /* paint: 'history/grapes_paint.jpg' (the user, 1 Dec: not painted enough; repainted from scratch after Gemini's reset, ART_PROMPTS DD-G) */ credit: 'Photo: INRA DIST · CC BY 2.0 · Wikimedia Commons',
         en: { h: 'Three grapes', t: 'Almost all champagne comes from three grapes: <b>chardonnay</b> (white, for finesse), <b>pinot noir</b> (black, for body) and <b>meunier</b> (black, for fruit). Most champagnes blend them.' },
         fr: { h: 'Trois cépages', t: 'Presque tout le champagne vient de trois cépages : le <b>chardonnay</b> (blanc, pour la finesse), le <b>pinot noir</b> (noir, pour la structure) et le <b>meunier</b> (noir, pour le fruit). La plupart des champagnes les assemblent.' } },
       { type: 'flip', emoji: '🍇',

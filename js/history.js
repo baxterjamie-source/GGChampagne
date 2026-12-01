@@ -31,8 +31,16 @@ const History = (() => {
     document.body.append(page);
     return page;
   }
-  function show() { ensurePage(); page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown')); }
+  // the user (1 Dec): no birdsong while reading. Silence it on the way in, and bring it back (at the menu's pace) on the
+  // way out; the menu's ♪ preference itself is left alone
+  let birdsWas = 0;
+  function show() {
+    ensurePage();
+    if (!page.classList.contains('active') && SFX.birdsGap) { birdsWas = SFX.birdsGap; SFX.birds(false); }
+    page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
+  }
   function close() {
+    if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
     clearTimeout(paintTimer);
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     page.classList.remove('shown');
