@@ -325,6 +325,9 @@ $('#menu').addEventListener('click', e => {
   } else if (a === 'history') {
     $('#menu-toast').hidden = true;
     History.openList();
+  } else if (a === 'follow') {
+    $('#menu-toast').hidden = true;
+    Follow.signUp();
   } else if (a === 'map') {
     $('#menu-toast').hidden = true;
     TripMap.openFromMenu();
@@ -375,6 +378,11 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init();
     if (/^(mots|99)$/i.test(params.get('lesson'))) { Lessons.openWords(); return; }   // the word page (v1.22)
     Lessons.open(Lessons.byWeek(+params.get('lesson') || 0), { tab: params.get('tab') || 'lesson' });
+    return;
+  }
+  if (params.has('suivre') || params.has('abonnements')) {   // v1.33: the weekly emails: sign up, or the link in every email
+    show(null); SFX.init();
+    if (params.get('abonnements')) Follow.manage(params.get('abonnements')); else Follow.signUp();
     return;
   }
   if (params.has('map')) {              // dev (v1.32): « La carte », e.g. ?map&mute or ?map=paris&mute

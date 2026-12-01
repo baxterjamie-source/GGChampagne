@@ -1,0 +1,30 @@
+# « Suivez-nous »: the weekly emails (mailer/send.mjs). The job works out Toronto time itself:
+# 7 am → Stephanie & Jamie, 8 am → family & friends. These UTC hours cover both EST (UTC-5) and EDT (UTC-4).
+# Tuesday = history + itinerary, Thursday = French lesson, Friday = "this week's secret is out" (family only).
+name: Weekly emails
+on:
+  schedule:
+    - cron: '0 11,12,13 * * 2,4,5'
+  workflow_dispatch:
+    inputs:
+      test_to:
+        description: 'Send this hour''s emails to this one address only (a test)'
+        required: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mailer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node send.mjs ${{ inputs.test_to && format('--test={0}', inputs.test_to) || '' }}
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          OWNERS: ${{ secrets.OWNERS }}
