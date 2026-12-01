@@ -161,7 +161,8 @@ html, body {
 }
 /* v1.30: five cards (La Champagne added): 2 columns on a phone held upright, 3 in between, 5 in a row when wide */
 @media (min-width: 560px) { .menu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 760px) { .menu-cards { max-width: 900px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
+/* v1.31: six cards (Notez-le ! added): 3 + 3 from 560 px, all six in a row from 760 px */
+@media (min-width: 760px) { .menu-cards { max-width: 980px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } }
 @media (min-width: 760px) and (max-width: 1000px) { .menu-cards .card { padding: 12px; } .menu-cards .card-title { font-size: 1rem; } }
 /* the version, small and faint in the bottom right corner of the menu only (as in the user's games);
    bump it with every push so it's easy to see on the phone whether the new build has loaded */
@@ -293,6 +294,54 @@ html, body {
   .hist-body.read .hist-pic, .hist-body.timeline .hist-pic { aspect-ratio: auto; height: calc(100dvh - 110px); }
   .hist-p { font-size: .95rem; }
 }
+
+/* ---------- « Notez-le ! » : trip ratings out of 5 bottles (v1.31, ratings.js) ---------- */
+#ratings {
+  z-index: 9; justify-content: flex-start; align-items: stretch;
+  background: radial-gradient(ellipse at 50% 0%, rgba(242,169,0,.22) 0%, transparent 60%), var(--black);
+  opacity: 0; transition: opacity .4s ease; user-select: text; -webkit-user-select: text;
+}
+#ratings.shown { opacity: 1; }
+#ratings .lesson-title { color: var(--gold-hi); }
+.card-rate { background: linear-gradient(135deg, rgba(242,169,0,.25), rgba(30,59,44,.8)); border-color: var(--gold); }
+.who-chip { border: 1px solid var(--gold); background: rgba(232,200,114,.12); color: var(--gold-hi); border-radius: 999px; padding: 6px 12px; font: 700 .8rem var(--sans); cursor: pointer; }
+.rate-who { margin: auto; text-align: center; display: grid; gap: 12px; max-width: 360px; padding: 20px; }
+.rate-who h2 { font-family: var(--serif); color: var(--gold-hi); margin: 0; }
+.rate-list { flex: 1; overflow-y: auto; padding: 4px 14px max(20px, env(safe-area-inset-bottom)); max-width: 720px; width: 100%; margin: 0 auto; }
+.rate-note { padding: 12px 14px; border-radius: 12px; background: rgba(251,245,233,.07); font-size: .9rem; }
+.rate-day { font-family: var(--serif); color: var(--gold-hi); font-size: 1.1rem; margin: 18px 2px 8px; text-transform: capitalize; }
+.rate-row { border-radius: 14px; background: rgba(251,245,233,.05); border: 1px solid rgba(232,200,114,.22); margin-bottom: 8px; overflow: hidden; }
+.rate-row.open { border-color: var(--gold); }
+.rate-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: none; border: 0; color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
+.rate-head .kind { font-size: 1.3rem; }
+.rate-head .what { flex: 1; min-width: 0; }
+.rate-head .what b { display: block; font-family: var(--serif); font-size: 1.05rem; }
+.rate-head .what small { opacity: .65; font-size: .75rem; }
+.rate-head .score { font-weight: 700; color: var(--orange); white-space: nowrap; }
+.rate-head .todo { font-weight: 400; font-size: .75rem; opacity: .55; color: var(--cream); }
+.rate-card { padding: 4px 14px 14px; animation: rise-in .25s ease; }
+.rate-me { margin: 0 0 4px; font-size: .8rem; opacity: .75; }
+.rate-pick { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rate-pick button { font-size: 1.9rem; line-height: 1; padding: 4px; background: none; border: 0; cursor: pointer; filter: grayscale(1) opacity(.35); transition: filter .15s, transform .15s; }
+.rate-pick button.on { filter: none; transform: translateY(-2px); }
+.rate-pick .n { margin-left: 8px; font-size: .85rem; opacity: .8; }
+.rate-comment { width: 100%; min-height: 70px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,200,114,.35); background: rgba(251,245,233,.06); color: var(--cream); font: .95rem var(--sans); resize: vertical; }
+.rate-status { display: block; font-size: .75rem; opacity: .7; margin-top: 4px; min-height: 1em; }
+.rate-other { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(251,245,233,.1); font-size: .85rem; }
+.rate-other q { display: block; margin-top: 4px; font-style: italic; opacity: .85; }
+.bottles i { font-style: normal; filter: grayscale(1) opacity(.3); }
+.bottles i.on { filter: none; }
+.bottles.small { font-size: .85rem; }
+.rate-top { padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(242,169,0,.18), rgba(18,18,18,.6)); border: 1px solid var(--orange); margin: 6px 0 4px; }
+.rate-top h3 { margin: 0 0 6px; font-family: var(--serif); color: var(--gold-hi); font-size: 1rem; }
+.rate-top-row { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+.rate-top-row .avg { margin-left: auto; color: var(--orange); font-weight: 700; }
+.rate-add { width: 100%; margin-top: 14px; }
+.rate-form { margin-top: 10px; padding: 14px; border-radius: 14px; background: rgba(251,245,233,.06); border: 1px solid var(--gold); display: grid; gap: 10px; }
+.rate-form h3 { margin: 0; font-family: var(--serif); color: var(--gold-hi); }
+.rate-form label { display: grid; gap: 4px; font-size: .8rem; opacity: .9; }
+.rate-form input, .rate-form select { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(232,200,114,.35); background: rgba(18,18,18,.6); color: var(--cream); font: 1rem var(--sans); }
+.rate-form-btns { display: flex; gap: 10px; justify-content: flex-end; }
 
 /* listening questions (v1.23): hear it first, the words appear once it's understood */
 .listen-box { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
