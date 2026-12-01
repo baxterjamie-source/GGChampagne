@@ -44,6 +44,10 @@ const TripMap = (() => {
     return d;
   };
 
+  /* ---------- base images, in EXACTLY the VIEWS projection (reveal_app/tools/map_trace.js draws the trace from
+     OpenStreetMap; the painted version replaces it later). Map data © OpenStreetMap contributors (ODbL). ---------- */
+  const BASE = { region: 'map/region_trace.jpg' };
+
   /* ---------- geography (approximate real coordinates; public knowledge, nothing secret) ---------- */
   const GEO = {
     marne: [[49.085, 3.70], [49.075, 3.78], [49.068, 3.86], [49.078, 3.92], [49.058, 3.945], [49.046, 3.962], [49.052, 3.99], [49.050, 4.02], [49.040, 4.06], [49.025, 4.10], [49.010, 4.16], [48.995, 4.22], [48.975, 4.30]],
@@ -161,10 +165,8 @@ const TripMap = (() => {
         <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
       </defs>
       <rect width="${v.W}" height="${v.H}" fill="url(#paper)"/>
-      ${r ? `<path d="${path(v, GEO.forest)}Z" fill="#7d9a63" opacity=".75" filter="url(#rough)"/>
-        ${['vinesNorth', 'vinesSouth', 'vinesMarne', 'vinesBlancs'].map(k => `<path d="${path(v, GEO[k])}Z" fill="url(#vines)" opacity=".9" filter="url(#rough)"/>`).join('')}
-        <path d="${smooth(v, GEO.road)}" class="map-road"/><path d="${smooth(v, GEO.roadBlancs)}" class="map-road"/>
-        <path d="${smooth(v, GEO.marne)}" class="map-river"/><path d="${smooth(v, GEO.vesle)}" class="map-river thin"/>
+      ${r ? `<image href="${assetUrl('images/' + BASE.region)}" width="${v.W}" height="${v.H}" preserveAspectRatio="none"/>
+        <text x="${v.W - 8}" y="${v.H - 8}" class="map-credit">© OpenStreetMap contributors</text>
         <text ${xy(v, 49.062, 3.80)} class="map-rlabel">la Marne</text><text ${xy(v, 49.140, 3.96)} class="map-flabel">Montagne de Reims</text><text ${xy(v, 48.955, 3.955)} class="map-flabel" transform="rotate(-62 ${P(v, 48.955, 3.955).join(' ')})">Côte des Blancs</text>`
         : `<path d="${smooth(v, GEO.marneParis)}" class="map-river"/><path d="${smooth(v, GEO.a4)}" class="map-road wide"/>
         <text ${xy(v, 48.93, 3.02)} class="map-rlabel">la Marne</text><text ${xy(v, 49.12, 3.38)} class="map-flabel">A4 · l'autoroute de l'Est</text>`}

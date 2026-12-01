@@ -368,7 +368,8 @@ html, body {
 .map-river.thin { stroke-width: 4; }
 .map-road { fill: none; stroke: #c9a56a; stroke-width: 3; stroke-dasharray: 10 6; opacity: .85; }
 .map-road.wide { stroke-width: 5; stroke-dasharray: none; stroke: #b9955a; }
-.map-rlabel { font: italic 34px var(--serif); fill: #4d7286; }
+.map-rlabel { font: italic 34px var(--serif); fill: #4d7286; paint-order: stroke; stroke: #f3ead3; stroke-width: 6px; }
+.map-credit { font: 16px var(--sans); fill: #4a3320; opacity: .7; text-anchor: end; }
 .map-flabel { font: italic 600 36px var(--serif); fill: #3c5a2e; opacity: .85; }
 .map-town circle { fill: #6b4a2b; stroke: #f7efdc; stroke-width: 2; }
 .map-town text { font: 700 28px var(--sans); fill: #4a3320; paint-order: stroke; stroke: #f7efdc; stroke-width: 4px; }
