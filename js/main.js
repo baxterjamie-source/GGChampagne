@@ -325,6 +325,9 @@ $('#menu').addEventListener('click', e => {
   } else if (a === 'history') {
     $('#menu-toast').hidden = true;
     History.openList();
+  } else if (a === 'map') {
+    $('#menu-toast').hidden = true;
+    TripMap.openFromMenu();
   } else if (a === 'rate') {
     $('#menu-toast').hidden = true;
     if (!Ratings.openFromMenu()) toast(`🔒 <i>Notez-le !</i> opens on the trip: rate everything out of 5 🍾.`);
@@ -372,6 +375,10 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init();
     if (/^(mots|99)$/i.test(params.get('lesson'))) { Lessons.openWords(); return; }   // the word page (v1.22)
     Lessons.open(Lessons.byWeek(+params.get('lesson') || 0), { tab: params.get('tab') || 'lesson' });
+    return;
+  }
+  if (params.has('map')) {              // dev (v1.32): « La carte », e.g. ?map&mute or ?map=paris&mute
+    show(null); SFX.init(); TripMap.open(params.get('map') === 'paris' ? 'paris' : 'region');
     return;
   }
   if (params.has('ratings')) {          // dev (v1.31): « Notez-le ! » before it unlocks, e.g. ?ratings&preview&mute

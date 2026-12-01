@@ -343,6 +343,74 @@ html, body {
 .rate-form input, .rate-form select { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(232,200,114,.35); background: rgba(18,18,18,.6); color: var(--cream); font: 1rem var(--sans); }
 .rate-form-btns { display: flex; gap: 10px; justify-content: flex-end; }
 
+/* ---------- « La carte » : the trip map (v1.32, map.js) ---------- */
+#tripmap {
+  z-index: 9; justify-content: flex-start; align-items: stretch;
+  background: radial-gradient(ellipse at 50% 0%, rgba(232,200,114,.18) 0%, transparent 60%), var(--black);
+  opacity: 0; transition: opacity .4s ease; user-select: text; -webkit-user-select: text;
+}
+#tripmap.shown { opacity: 1; }
+#tripmap .lesson-title { color: var(--gold-hi); }
+.card-map { background: linear-gradient(135deg, rgba(232,200,114,.28), rgba(30,59,44,.85)); border-color: var(--gold-hi); }
+.map-tabs button.on { background: var(--gold-hi); }
+.map-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 12px max(12px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.map-wrap { position: relative; flex: none; }
+.map-svg { display: block; width: 100%; height: auto; max-height: 72vh; border-radius: 16px; border: 1px solid rgba(201,161,59,.45); background: #efe3c6; }
+.map-side { min-width: 0; }
+@media (min-width: 760px), (orientation: landscape) and (min-width: 560px) {
+  .map-body { flex-direction: row; align-items: flex-start; }
+  .map-wrap { flex: 1.5 1 0; position: sticky; top: 0; }
+  .map-svg { max-height: calc(100dvh - 90px); width: auto; max-width: 100%; margin: 0 auto; }
+  .map-side { flex: 1 1 0; }
+}
+.map-note { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(18,18,18,.8); font-size: .8rem; }
+.map-river { fill: none; stroke: #7fa3b5; stroke-width: 7; stroke-linecap: round; opacity: .85; }
+.map-river.thin { stroke-width: 4; }
+.map-road { fill: none; stroke: #c9a56a; stroke-width: 3; stroke-dasharray: 10 6; opacity: .85; }
+.map-road.wide { stroke-width: 5; stroke-dasharray: none; stroke: #b9955a; }
+.map-rlabel { font: italic 34px var(--serif); fill: #4d7286; }
+.map-flabel { font: italic 600 36px var(--serif); fill: #3c5a2e; opacity: .85; }
+.map-town circle { fill: #6b4a2b; stroke: #f7efdc; stroke-width: 2; }
+.map-town text { font: 700 28px var(--sans); fill: #4a3320; paint-order: stroke; stroke: #f7efdc; stroke-width: 4px; }
+.map-town.big text { font: 800 46px var(--serif); fill: #1e3b2c; }
+.map-rose circle { fill: rgba(255,255,255,.4); stroke: #6b4a2b; }
+.map-rose path { fill: #6b4a2b; }
+.map-rose text { font: 700 14px var(--serif); fill: #6b4a2b; text-anchor: middle; }
+.map-scale line { stroke: #4a3320; stroke-width: 2; }
+.map-scale text { font: 26px var(--sans); fill: #4a3320; text-anchor: middle; }
+.map-pin { cursor: pointer; }
+.map-pin path { fill: var(--orange); stroke: #4a3320; stroke-width: 1.5; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); transition: transform .2s; }
+.map-pin.on path { fill: #e8c872; }
+.map-pin.on > * { transform: scale(2.7); }
+.map-pin text { font-size: 13px; text-anchor: middle; }
+.map-pin > * { transform: scale(2.2); }
+.map-pin text.avg { font: 700 13px var(--sans); fill: #4a3320; paint-order: stroke; stroke: #f7efdc; stroke-width: 4px; }
+.map-pin .hit { fill: transparent; }
+.map-pin.tease { cursor: default; opacity: .9; animation: tease 2.4s ease-in-out infinite; }
+.map-pin.tease path { fill: #e8c872; }
+.map-pin.tease text { font: 800 16px var(--serif); fill: #4a3320; }
+@keyframes tease { 50% { opacity: .55; } }
+.map-route { fill: none; stroke: #c9a13b; stroke-width: 5; stroke-dasharray: 2 10; stroke-linecap: round; opacity: .6; }
+.map-leg-path { fill: none; stroke: #f2a900; stroke-width: 5; stroke-linecap: round; }
+#route-paris.map-route { opacity: 1; stroke: #f2a900; stroke-dasharray: none; }
+.map-mover text { font-size: 44px; text-anchor: middle; }
+.map-mover .deuche path { fill: #8fb3d9; stroke: #2f4b66; stroke-width: 1.2; }
+.map-mover .deuche .roof { fill: #222; }
+.map-mover circle { fill: #222; }
+.map-mover .limo rect { fill: #1b1b1b; stroke: #888; stroke-width: .8; }
+.map-intro h2, .map-card h2 { font-family: var(--serif); color: var(--gold-hi); margin: 2px 0 8px; }
+.map-card { padding: 14px; border-radius: 16px; background: rgba(251,245,233,.06); border: 1px solid rgba(232,200,114,.35); animation: rise-in .3s ease; }
+.map-blurb { margin: 0 0 8px; line-height: 1.5; }
+.map-fr { margin: 0 0 8px; font-family: var(--serif); font-style: italic; color: var(--pink); }
+.map-leg { padding: 10px 12px; border-radius: 12px; background: rgba(242,169,0,.12); margin: 8px 0; line-height: 1.5; }
+.map-avg { margin: 6px 0; color: var(--orange); font-weight: 700; }
+.map-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.map-btns a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+/* v1.32: « Revoir l'intro » is a small round button (the user's replay icon) instead of a card */
+.round.replay-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); opacity: .55; transition: opacity .2s; z-index: 3; display: grid; place-items: center; padding: 0; color: var(--gold-hi); }
+.round.replay-btn:hover, .round.replay-btn:focus-visible { opacity: .9; }
+.round.replay-btn svg { width: 20px; height: 20px; }
+
 /* listening questions (v1.23): hear it first, the words appear once it's understood */
 .listen-box { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
 .listen-btn {
