@@ -67,7 +67,8 @@ const TripMap = (() => {
   const rad = d => d * Math.PI / 180;
   function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
     const M = 111200, mLon = M * Math.cos(rad(c.cam.lat));
-    const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? c.target.alt) - c.cam.alt];
+    // v1.54: points sit on the street level (c.ground, in Earth Studio's altitude units), not on the aim point's height
+    const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? c.ground ?? c.target.alt) - c.cam.alt];
     const t = [(c.target.lon - c.cam.lon) * mLon, (c.target.lat - c.cam.lat) * M, c.target.alt - c.cam.alt];
     const tl = Math.hypot(...t), f = t.map(x => x / tl);
     let r = [f[1], -f[0], 0]; const rl = Math.hypot(...r); r = r.map(x => x / rl);
@@ -390,7 +391,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.53')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.54')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
