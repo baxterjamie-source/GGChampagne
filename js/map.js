@@ -1,4 +1,4 @@
-﻿/* Â« La carte Â» : the trip map (v1.32). Plan: reveal_app/MENU_IDEAS.md Â§3 and STATUS.md (trip map, 30 Nov + 1 Dec).
+/* Â« La carte Â» : the trip map (v1.32). Plan: reveal_app/MENU_IDEAS.md Â§3 and STATUS.md (trip map, 30 Nov + 1 Dec).
    Decisions:
    - a painted base map true to the real geography (an OpenStreetMap trace repainted by Gemini; until then the base
      below is drawn in code from real coordinates, same projection, so pins don't move when the painting arrives)
