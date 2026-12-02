@@ -197,8 +197,15 @@ const Tweak = {
   setPaused(p) {
     this.paused = p;
     if (SFX.ctx) p ? SFX.ctx.suspend() : SFX.ctx.resume();
-    if (VID.earth && SHOTS[Intro.idx] && SHOTS[Intro.idx].name === 'earth') p ? VID.earth.pause() : VID.earth.play().catch(() => {});
+    // the Earth video pauses with everything else (but stays paused on resume while the cut-away runs)
+    if (VID.earth && SHOTS[Intro.idx] && SHOTS[Intro.idx].name === 'earth') {
+      if (p) VID.earth.pause();
+      else if (!(Intro.L && typeof Intro.L.cut === 'number')) VID.earth.play().catch(() => {});
+    }
     if ('speechSynthesis' in window) p ? speechSynthesis.pause() : speechSynthesis.resume();
+    // v1.43: the intro's own pause/play button shows the same state
+    const pb = $('#intro-pause');
+    if (pb) { pb.textContent = p ? '▶' : '❚❚'; pb.classList.toggle('paused', p); pb.setAttribute('aria-label', p ? 'Lecture' : 'Pause'); pb.title = p ? 'Lecture · play' : 'Pause'; }
     this.update();
   },
   jump(i) {
@@ -247,11 +254,13 @@ function startIntro(from = 0) {
   hideMenu();
   Intro.start(sctx, { from, onMenu: showMenu });
   $('#skip').hidden = from >= SHOTS.length - 1;
+  if (Tweak.paused) Tweak.setPaused(false);
+  $('#intro-pause').hidden = false;                  // v1.43: pause / play, left of « Passer »
   resize();
   if (Tweak.on) Tweak.show();
   mode = {
     frame(dt) {
-      if (Tweak.on) { dt = Tweak.dt(dt); if (dt === null) return; }   // paused: keep the frame on screen
+      if (Tweak.on || Tweak.paused) { dt = Tweak.dt(dt); if (dt === null) return; }   // paused (tweak bar or the pause button): keep the frame on screen
       // Fill the screen. Wider than 16:9 (a phone held sideways, even with the browser bar showing,
       // up to ~2.6:1): always fill the width and trim the spare height. Narrower (tablets): scale up
       // past "fit" by at most 25%. The trim happens where each shot can lose it: shot.fy is
@@ -271,7 +280,9 @@ function startIntro(from = 0) {
     },
   };
 }
+$('#intro-pause').addEventListener('click', e => { e.stopPropagation(); Tweak.setPaused(!Tweak.paused); });
 $('#skip').addEventListener('click', () => {
+  if (Tweak.paused) Tweak.setPaused(false);
   SFX.setRain(0); SFX.setEngine(0);
   Intro.go(SHOTS.length - 1);
   $('#skip').hidden = true;
@@ -280,7 +291,7 @@ $('#skip').addEventListener('click', () => {
 /* ---------- Menu ---------- */
 function showMenu() {
   store.set('introSeen', '1');
-  $('#skip').hidden = true; $('#rotate-hint').hidden = true;
+  $('#skip').hidden = true; $('#rotate-hint').hidden = true; $('#intro-pause').hidden = true;
   const m = $('#menu');
   m.classList.add('active'); m.classList.remove('standalone');
   requestAnimationFrame(() => m.classList.add('shown'));
