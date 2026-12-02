@@ -33,7 +33,7 @@ if (arg('date')) { const d = new Date(arg('date') + 'T12:00:00'); now = { date: 
 const audience = now.hour === 7 ? 'owners' : now.hour === 8 ? 'family' : null;
 console.log(`Toronto ${now.date} ${now.weekday} ${now.hour}:00 → ${audience || 'not a sending hour'}`);
 if (!audience && !TEST) process.exit(0);
-if (now.date < START || now.date > END) { console.log('outside the season'); process.exit(0); }
+if (!TEST && (now.date < START || now.date > END)) { console.log('outside the season'); process.exit(0); }   // a test may run any day
 
 /* ---------- the app's own data (the same files the app loads) ---------- */
 function load(file, names) {
