@@ -59,6 +59,7 @@ const TripMap = (() => {
   // v1.46: « Vol en 3D », Earth Studio fly-overs between two pins (reveal_app/tools/flyover_esp.js → cloud render →
   // reveal_app/video, copied by sync_assets.ps1 from the 'video/…' paths here; loaded only when played). Keyed by the two
   // pin ids, so the button shows only once Firestore has unlocked BOTH ends (a hotel stays hidden until its reveal).
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
   const FLIGHTS = [
     { from: 'p11', to: 'p01', video: 'video/fly_01.mp4' },   // the château in its park → orbit round → the cathedral's west front
   ];
@@ -464,7 +465,8 @@ const TripMap = (() => {
     if (avg) c.append(el('p', 'map-avg', `Our rating: 🍾 ${(Math.round(avg * 2) / 2).toString().replace('.', ',')} / 5`));
     const btns = el('div', 'map-btns');
     if (lg) { const b = el('button', 'btn', '▶ Montrer le chemin · show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
-    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
+    // (with ?preview, e.g. ?map&preview&mute, the button shows before its far end unlocks, so Jamie can watch it now)
+    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && (PREVIEW || (pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to))));
     if (fl) { const b = el('button', 'btn fly', '🎥 Vol en 3D · fly there'); b.onclick = () => fly(fl); btns.append(b); }
     const gm = el('a', 'btn ghost', '📍 Ouvrir dans Google Maps');
     gm.href = from && p.id !== 'cdg'
