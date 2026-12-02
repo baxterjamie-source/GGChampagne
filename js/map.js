@@ -47,6 +47,9 @@ const TripMap = (() => {
   /* ---------- base images, in EXACTLY the VIEWS projection (reveal_app/tools/map_trace.js draws the trace from
      OpenStreetMap; v1.39: Gemini repainted it as a vintage watercolour map, ART_PROMPTS EE). Map data © OpenStreetMap contributors (ODbL). ---------- */
   const BASE = { region: 'map/region_painted.jpg' };
+  // v1.44 (the user chose "hybrid"): a Gemini watercolour wash under each town plan (roofs, parks, water, trees, vines;
+  // ART_PROMPTS GG, traced by reveal_app/tools/town_trace.js in exactly the town box); the app inks the real streets on top
+  const TOWN_PAINT = { reims: 'map/town_reims_painted.jpg' };
 
   /* ---------- geography (approximate real coordinates; public knowledge, nothing secret) ---------- */
   const GEO = {
@@ -276,12 +279,16 @@ const TripMap = (() => {
     const ORDER = [['built', 'fill'], ['park', 'fill'], ['wood', 'fill'], ['vine', 'fill'], ['water', 'fill'], ['canal', 'line'], ['river', 'line'], ['rail', 'line'],
       ['street', 'line'], ['pedestrian', 'line'], ['tertiary', 'line'], ['secondary', 'line'], ['primary', 'line'], ['motorway', 'line']];
     const [bx1, by1] = P(v, t.box.n, t.box.w), [bx2, by2] = P(v, t.box.s, t.box.e);
-    let s = `<g class="map-townplan" data-town="${name}"><rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
-    // one combined path per kind (≈14 per town instead of thousands): far lighter to redraw while gliding
-    for (const [k, how] of ORDER) {
-      const all = (t.layers[k] || []).map(g => d(g) + (how === 'fill' ? 'Z' : '')).join('');
-      if (all) s += `<path d="${all}" class="tp-${k}"/>`;
-    }
+    const paint = TOWN_PAINT[name];
+    let s = `<g class="map-townplan${paint ? ' painted' : ''}" data-town="${name}"><rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
+    if (paint) s += `<image href="${assetUrl('images/' + paint)}" x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" preserveAspectRatio="none"/>`;
+    // one combined path per kind (≈14 per town instead of thousands): far lighter to redraw while gliding.
+    // Painted towns: the wash already has the land and water, so only the streets are drawn, each with a brown ink edge
+    const PAINTED = new Set(['built', 'park', 'wood', 'vine', 'water', 'canal', 'river', 'rail']);
+    const kinds = ORDER.filter(([k]) => !(paint && PAINTED.has(k)));
+    const all = k => (t.layers[k] || []).map(g => d(g) + (ORDER.find(o => o[0] === k)[1] === 'fill' ? 'Z' : '')).join('');
+    if (paint) for (const [k] of kinds) { const a = all(k); if (a) s += `<path d="${a}" class="tp-ink tp-ink-${k}"/>`; }
+    for (const [k] of kinds) { const a = all(k); if (a) s += `<path d="${a}" class="tp-${k}"/>`; }
     return s + '</g>';
   }
   function ensureTown(svg, v, b) {   // before gliding in: put that town's plan just above the region picture

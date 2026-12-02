@@ -443,6 +443,12 @@ html, body {
 .tp-secondary { fill: none; stroke: #fffaf0; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .tp-primary { fill: none; stroke: #f0d9a6; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
 .tp-motorway { fill: none; stroke: #e3b46a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* v1.44: painted towns: cream lanes with a soft brown ink edge over the watercolour wash */
+.painted .tp-ink { fill: none; stroke: #6b4a2e; stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
+.painted .tp-ink-street { stroke-width: 2.8; } .painted .tp-ink-pedestrian { stroke-width: 3; stroke-opacity: .35; }
+.painted .tp-ink-tertiary { stroke-width: 3.8; } .painted .tp-ink-secondary { stroke-width: 4.8; }
+.painted .tp-ink-primary { stroke-width: 6; } .painted .tp-ink-motorway { stroke-width: 7; }
+.painted .tp-street, .painted .tp-tertiary, .painted .tp-secondary { stroke: #fbf3df; }
 
 /* v1.36: ＋ － ⤢ on the map (drag to pan, pinch, wheel) */
 .map-frame { position: relative; width: min(100%, calc(72vh * var(--ar))); aspect-ratio: var(--ar); margin: 0 auto; border-radius: 16px; overflow: hidden; }
