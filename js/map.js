@@ -516,7 +516,7 @@ const TripMap = (() => {
   function showRoute(svg, v, p, from, lg) {
     cancelAnimationFrame(anim);
     svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove());
-    let line, depth = null;
+    let line, depth = null;   // (depth: left from v1.45; the 3D view no longer has a mover)
     const c3 = in3d && views3d?.[in3d];
     if (p.id === 'cdg') line = svg.querySelector('#route-paris');
     else if (c3) {   // v1.45: the same gentle bend, laid on the ground and seen through the 3D camera
@@ -530,8 +530,11 @@ const TripMap = (() => {
       depth = { pts, ref: (pts[0][2] + pts[pts.length - 1][2]) / 2 };   // the car shrinks a little as it drives away
       line = document.createElementNS(NS, 'path');
       line.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(''));
-      line.setAttribute('class', 'map-leg-path');
-      svg.insertBefore(line, svg.querySelector('.map-pin'));
+      line.setAttribute('class', 'map-leg-path in3d');
+      // v1.48 (the user: "remove the walking people images and draw a solid line from origin to destination on the 3D
+      // painterly map"): no figures in 3D, just a bold gold line on a dark edge so it reads over the rooftops
+      const edge = line.cloneNode(); edge.setAttribute('class', 'map-leg-path map-leg-edge');
+      svg.insertBefore(edge, svg.querySelector('.map-pin')); svg.insertBefore(line, svg.querySelector('.map-pin'));
     } else {
       const [x1, y1] = P(v, from.lat, from.lng), [x2, y2] = P(v, p.lat, p.lng);
       const mx = (x1 + x2) / 2 + (y2 - y1) * 0.15, my = (y1 + y2) / 2 - (x2 - x1) * 0.15;   // a gentle bend, like a road
@@ -540,8 +543,16 @@ const TripMap = (() => {
       svg.insertBefore(line, svg.querySelector('.map-pin'));
     }
     if (!line) return;
-    const L = line.getTotalLength();
-    line.style.strokeDasharray = `${L}`; line.style.strokeDashoffset = `${L}`;
+    const L = line.getTotalLength(), edge = svg.querySelector('.map-leg-edge');
+    for (const l of [line, edge]) if (l) { l.style.strokeDasharray = `${L}`; l.style.strokeDashoffset = `${L}`; }
+    if (c3) {   // 3D: the line draws itself from the start to the end, then stays
+      const t0 = performance.now(), dur = 1800;
+      const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3;
+        for (const l of [line, edge]) if (l) l.style.strokeDashoffset = `${L * (1 - e)}`;
+        if (k < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+      return;
+    }
     const mover = document.createElementNS(NS, 'g'); mover.setAttribute('class', 'map-mover');
     mover.innerHTML = lg.mode === 'walk' ? '<text>🚶‍♀️🚶</text>'
       : lg.mode === 'driver' ? '<g class="limo"><rect x="-16" y="-9" width="32" height="10" rx="4"/><rect x="-9" y="-15" width="17" height="8" rx="3"/><circle cx="-9" cy="2" r="3.2"/><circle cx="9" cy="2" r="3.2"/></g>'

@@ -783,6 +783,9 @@ html, body {
 .map-3d { animation: map3d-in .9s ease-out both; background: #cfe0ef; }
 .map-3d image { image-rendering: auto; }
 @keyframes map3d-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+/* v1.48: the route on the 3D view: a solid gold line on a dark edge, no figures */
+.map-leg-path.in3d { stroke: #f2a900; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.map-leg-path.map-leg-edge { stroke: #3a2614; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
 /* v1.46: pins that would overlap fan out, with a thin line and a dot back to their true place */
 .map-pin .lead { stroke: #4a3320; stroke-width: 1.2; stroke-dasharray: 2 2; opacity: .8; }
 .map-pin .spot { fill: #4a3320; stroke: #f7efdc; stroke-width: 1; }
