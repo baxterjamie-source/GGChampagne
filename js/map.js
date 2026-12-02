@@ -101,7 +101,7 @@ const TripMap = (() => {
   }
 
   /* ---------- screen ---------- */
-  let page = null, view = 'region', sel = null, birdsWas = 0, anim = 0;
+  let page = null, view = 'region', sel = null, birdsWas = 0, anim = 0, box = null;   // box: the zoomed viewBox (null = whole map)
   function ensure() { if (page) return; page = el('section', 'screen tripmap'); page.id = 'tripmap'; page.setAttribute('aria-label', 'La carte'); document.body.append(page); }
   async function open(which) {
     ensure();
@@ -109,6 +109,7 @@ const TripMap = (() => {
     page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
     if (which) view = which;
     draw();
+    loadTowns();
     try { await load(); } catch { err = 'offline'; }
     draw();
   }
@@ -139,12 +140,13 @@ const TripMap = (() => {
       <span class="lesson-title">La carte · <i>${view === 'region' ? 'la Champagne' : 'de Paris à Reims'}</i></span>
       <nav class="lesson-tabs map-tabs"><button data-v="region" class="${view === 'region' ? 'on' : ''}">La région</button><button data-v="paris" class="${view === 'paris' ? 'on' : ''}">✈️ Paris → Reims</button></nav>`);
     h.querySelector('.home').onclick = close;
-    h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; draw(); } };
+    h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; box = null; draw(); } };
     page.append(h);
     const body = el('div', 'map-body');
     const wrap = el('div', 'map-wrap');
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${v.W} ${v.H}`); svg.setAttribute('class', 'map-svg');
+    svg.setAttribute('class', 'map-svg');
+    setBox(svg, v, box || full(v));
     svg.innerHTML = base(v) + overlays(v);
     wrap.append(svg);
     if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
@@ -156,6 +158,56 @@ const TripMap = (() => {
     svg.addEventListener('click', e => { const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
     card(side, v, svg);
   }
+  /* ---------- zoom (v1.34, the user: "when I click Saint-Remi the map should zoom into a map of Reims and show the
+     route from our hotel"). The viewBox glides to a box around the route; a crisp vector town plan (js/map_towns.json,
+     cut from OpenStreetMap by reveal_app/tools/map_towns.js) fades in over the region picture as we zoom;
+     pins, labels and lines keep their screen size through the CSS variable --k (the zoom factor). ---------- */
+  const full = v => ({ x: 0, y: 0, w: v.W, h: v.H });
+  function setBox(svg, v, b) {
+    svg.setAttribute('viewBox', `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`);
+    const k = v.W / b.w;
+    svg.style.setProperty('--k', k.toFixed(3));
+    svg.classList.toggle('zoomed', k > 1.6);
+    svg.style.setProperty('--town', Math.max(0, Math.min(1, (k - 1.3) / 1.7)).toFixed(2));   // the town plan fades in
+  }
+  // a box around two places, at least ~2 km across, with the map's own proportions, kept inside the map
+  function boxFor(v, a, b) {
+    const [x1, y1] = P(v, a.lat, a.lng), [x2, y2] = P(v, b.lat, b.lng);
+    const unitsPerKm = v.W / ((v.e - v.w) * 111.32 * COS);
+    let w = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1) * v.W / v.H) * 1.6 + unitsPerKm * 0.6;
+    w = Math.min(v.W, Math.max(w, unitsPerKm * 2.2));
+    const h = w * v.H / v.W, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+    return { x: Math.min(v.W - w, Math.max(0, cx - w / 2)), y: Math.min(v.H - h, Math.max(0, cy - h / 2)), w, h };
+  }
+  function glide(svg, v, to, then) {
+    const from = box || full(v), t0 = performance.now(), D = 1100;
+    cancelAnimationFrame(anim);
+    const step = t => {
+      const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      const b = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+      setBox(svg, v, b);
+      if (k < 1) anim = requestAnimationFrame(step); else { box = to.w >= v.W - 1 ? null : to; then && then(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  let towns = null;
+  async function loadTowns() {
+    if (towns) return;
+    try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active')) draw(); } catch { towns = {}; }
+  }
+  function townLayer(v) {
+    if (!towns) return '';
+    const d = pts => pts.map(([la, ln], i) => { const [x, y] = P(v, la, ln); return `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`; }).join('');
+    const ORDER = [['built', 'fill'], ['wood', 'fill'], ['vine', 'fill'], ['water', 'fill'], ['canal', 'line'], ['river', 'line'], ['rail', 'line'], ['secondary', 'line'], ['primary', 'line'], ['motorway', 'line']];
+    let s = '<g class="map-townplan">';
+    for (const t of Object.values(towns)) {
+      const [bx1, by1] = P(v, t.box.n, t.box.w), [bx2, by2] = P(v, t.box.s, t.box.e);
+      s += `<rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
+      for (const [k, how] of ORDER) for (const g of t.layers[k] || []) s += `<path d="${d(g)}${how === 'fill' ? 'Z' : ''}" class="tp-${k}"/>`;
+    }
+    return s + '</g>';
+  }
+
   function base(v) {
     const r = view === 'region';
     const towns = r ? GEO.towns : GEO.paris;
@@ -166,6 +218,7 @@ const TripMap = (() => {
       </defs>
       <rect width="${v.W}" height="${v.H}" fill="url(#paper)"/>
       ${r ? `<image href="${assetUrl('images/' + BASE.region)}" width="${v.W}" height="${v.H}" preserveAspectRatio="none"/>
+        ${townLayer(v)}
         <text x="${v.W - 8}" y="${v.H - 8}" class="map-credit">© OpenStreetMap contributors</text>
         <text ${xy(v, 49.062, 3.80)} class="map-rlabel">la Marne</text><text ${xy(v, 49.140, 3.96)} class="map-flabel">Montagne de Reims</text><text ${xy(v, 48.955, 3.955)} class="map-flabel" transform="rotate(-62 ${P(v, 48.955, 3.955).join(' ')})">Côte des Blancs</text>`
         : `<path d="${smooth(v, GEO.marneParis)}" class="map-river"/><path d="${smooth(v, GEO.a4)}" class="map-road wide"/>
@@ -231,10 +284,15 @@ const TripMap = (() => {
       : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
     gm.target = '_blank'; gm.rel = 'noopener';
     btns.append(gm);
-    const back = el('button', 'link-btn', '← Toute la carte · whole map'); back.onclick = () => { sel = null; draw(); };
+    const back = el('button', 'link-btn', '← Toute la carte · whole map');
+    back.onclick = () => { svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove()); sel = null; glide(svg, v, full(v), draw); };
     c.append(btns, back);
     side.append(c, finePrint());
-    if (lg) showRoute(svg, v, p, from, lg);
+    if (!lg) return;
+    // zoom in on short trips (anything within a town or two), then draw the route at that scale
+    if (view === 'region' && lg.km < 15) glide(svg, v, boxFor(v, from, p), () => showRoute(svg, v, p, from, lg));
+    else if (box && view === 'region') glide(svg, v, full(v), () => showRoute(svg, v, p, from, lg));
+    else showRoute(svg, v, p, from, lg);
   }
   const finePrint = () => el('p', 'fine-print', '* Not all items here are in the final itinerary, please consult your trip coordinator for details.');
 
@@ -259,13 +317,14 @@ const TripMap = (() => {
       : lg.mode === 'driver' ? '<g class="limo"><rect x="-16" y="-9" width="32" height="10" rx="4"/><rect x="-9" y="-15" width="17" height="8" rx="3"/><circle cx="-9" cy="2" r="3.2"/><circle cx="9" cy="2" r="3.2"/></g>'
       : '<g class="deuche"><path d="M-15,1 C-15,-9 -9,-15 0,-15 C9,-15 14,-8 15,-2 L15,1Z"/><rect x="-9" y="-12" width="15" height="5" rx="2" class="roof"/><circle cx="-8" cy="2" r="3.4"/><circle cx="9" cy="2" r="3.4"/></g>';
     svg.append(mover);
-    const dur = Math.min(6000, 1800 + L * 8), t0 = performance.now();
+    const zk = v.W / (box || full(v)).w;   // zoom factor: the walkers / car keep their size on screen
+    const dur = Math.min(6500, 2200 + L * zk * 8), t0 = performance.now();
     const step = t => {
       const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       line.style.strokeDashoffset = `${L * (1 - e)}`;
-      const pt = line.getPointAtLength(L * e), pt2 = line.getPointAtLength(Math.min(L, L * e + 1));
+      const pt = line.getPointAtLength(L * e), pt2 = line.getPointAtLength(Math.min(L, L * e + 0.2));
       const flip = pt2.x < pt.x ? -1 : 1;
-      mover.setAttribute('transform', `translate(${pt.x} ${pt.y - 6}) scale(${flip} 1)`);
+      mover.setAttribute('transform', `translate(${pt.x} ${pt.y - 6 / zk}) scale(${flip * 1.6 / zk} ${1.6 / zk})`);
       if (k < 1) anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);

@@ -407,6 +407,34 @@ html, body {
 .map-avg { margin: 6px 0; color: var(--orange); font-weight: 700; }
 .map-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 .map-btns a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+/* v1.34: zooming. --k is the zoom factor: pins, labels, dots and lines keep their size on screen; the vector town
+   plan (--town) fades in over the region picture as we zoom into Reims or Épernay */
+.map-svg { --k: 1; --town: 0; }
+.map-pin > * { transform: scale(calc(2.2 / var(--k))); }
+.map-pin.on > * { transform: scale(calc(2.7 / var(--k))); }
+.map-town circle { r: calc(7px / var(--k)); stroke-width: calc(2px / var(--k)); }
+.map-town.big circle { r: calc(12px / var(--k)); }
+.map-town text { font-size: calc(28px / var(--k)); stroke-width: calc(7px / var(--k)); }
+.map-town.big text { font-size: calc(46px / var(--k)); }
+.map-rlabel { font-size: calc(34px / var(--k)); stroke-width: calc(6px / var(--k)); }
+.map-flabel { font-size: calc(36px / var(--k)); }
+.map-credit { font-size: calc(16px / var(--k)); }
+.map-svg.zoomed .map-rose, .map-svg.zoomed .map-scale, .map-svg.zoomed .map-flabel { display: none; }
+.map-leg-path, .map-route { vector-effect: non-scaling-stroke; }
+.map-townplan { opacity: var(--town); pointer-events: none; }
+.map-townplan path, .map-townplan rect { vector-effect: non-scaling-stroke; }
+.tp-paper { fill: #f3ead3; }
+.tp-built { fill: #e6d2ae; }
+.tp-wood { fill: #a9c28f; }
+.tp-vine { fill: #d4e3a8; stroke: #b7cc82; stroke-width: .6; }
+.tp-water { fill: #a9cadb; }
+.tp-river { fill: none; stroke: #7fa9c0; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.tp-canal { fill: none; stroke: #8fb3c8; stroke-width: 3.5; }
+.tp-rail { fill: none; stroke: #9a8f80; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.tp-secondary { fill: none; stroke: #fffaf0; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.tp-primary { fill: none; stroke: #f0d9a6; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.tp-motorway { fill: none; stroke: #e3b46a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
 /* v1.32: « Revoir l'intro » is a small round button (the user's replay icon) instead of a card */
 .round.replay-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); opacity: .55; transition: opacity .2s; z-index: 3; display: grid; place-items: center; padding: 0; color: var(--gold-hi); }
 .round.replay-btn:hover, .round.replay-btn:focus-visible { opacity: .9; }

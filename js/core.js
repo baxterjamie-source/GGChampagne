@@ -488,6 +488,9 @@ const SFX = {
     this.chain(o, g); o.start(); o.stop(this.t + 0.2);
   },
   chirp(when = 0) {
+    // v1.34 (the user): no birdsong while reading or using the new screens, however they were opened
+    // (from the menu, or straight from an email link)
+    if (document.querySelector('#history.active, #ratings.active, #tripmap.active, #follow.active')) return;
     const t = this.t + when;
     const base = 2600 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 4);
     for (let i = 0; i < n; i++) {
