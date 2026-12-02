@@ -94,8 +94,8 @@ const ASSET_FILES = {
   // the opening (v1.40): the painted region map the Earth fly-over cross-fades into (same file as « La carte »)
   regionMap: 'map/region_painted.jpg',
   // v1.41: the mid-flight cut-away to S & J at their window (ART_PROMPTS FF; mirrored so the plane flies left to right)
+  // (v1.42: only the wide shot; the close-up faced the wrong way, the user said)
   cutWide: 'opening/plane_window_wide.jpg',
-  cutClose: 'opening/plane_window_close.jpg',
 };
 /* Videos (in reveal_app/video/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
 const VIDEO_FILES = {
@@ -114,6 +114,7 @@ function loadVideos() {
 /* Recorded sounds (in sounds/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
 const SOUND_FILES = {
   idle: 'car-tractor-idling.mp3',
+  jet: 'commercial_jet.mp3',        // v1.42: the Earth fly-over (louder during the cut-away beside the plane)
 };
 const RAW = {};   // HTMLImageElements
 const A = {};     // processed canvases
@@ -355,7 +356,7 @@ function finishAssets() {
   // the front-on close-ups get the wider despill (a yellow-green glow showed round S's hair, Batch 3)
   for (const k of ['frontShock', 'frontSmile', 'frontAwe']) A[k] = keyGreen(RAW[k], null, 6);
   for (const k of ['inSunny', 'inAnxious', 'inShocked', 'inSteerR', 'inHands']) A[k] = keyGreen(RAW[k]);
-  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing', 'regionMap', 'cutWide', 'cutClose']) A[k] = RAW[k];
+  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing', 'regionMap', 'cutWide']) A[k] = RAW[k];
   A.forestFar = makeTileable(keyMagenta(RAW.forestFar, true));
   A.forestNear = makeTileable(keyMagenta(RAW.forestNear, true));
   A.chair = trimAlpha(keyMagenta(RAW.chair));
@@ -579,6 +580,10 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.connect(g); src.start(); l.src = src;
     g.gain.setTargetAtTime(vol, this.t, fade / 3);
+  },
+  loopVol(key, vol, fade = 1) {                      // v1.42: change a running loop's volume
+    const l = this.loops[key];
+    if (l) l.g.gain.setTargetAtTime(Math.max(vol, 0.0001), this.t, fade / 3);
   },
   stopLoop(key, fade = 1) {
     const l = this.loops[key];
