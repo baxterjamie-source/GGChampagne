@@ -779,3 +779,7 @@ html, body {
   border: 1.5px solid rgba(255,246,214,.85); animation: bubble-up 2.4s ease-in infinite;
 }
 @keyframes bubble-up { to { transform: translateY(-140px); opacity: 0; } }
+/* v1.45: the painted 3D town view (Reims): cross-fades in, the camera settling slightly */
+.map-3d { animation: map3d-in .9s ease-out both; background: #cfe0ef; }
+.map-3d image { image-rendering: auto; }
+@keyframes map3d-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }

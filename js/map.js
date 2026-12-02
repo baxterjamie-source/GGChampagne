@@ -50,6 +50,25 @@ const TripMap = (() => {
   // v1.44 (the user chose "hybrid"): a Gemini watercolour wash under each town plan (roofs, parks, water, trees, vines;
   // ART_PROMPTS GG, traced by reveal_app/tools/town_trace.js in exactly the town box); the app inks the real streets on top
   const TOWN_PAINT = { reims: 'map/town_reims_painted.jpg' };
+  // v1.45 (the user: "3D painterly would give much more sense of the place, the height, the greenery, the streetscape"):
+  // zooming into a town (or showing a route inside it) cross-fades into a painted 3D view from the south. Earth Studio
+  // rendered it from a known camera (reveal_app/tools/town_view_esp.js → js/town_views.json), Gemini painted it
+  // (ART_PROMPTS GG2), and pins and routes are projected onto it with that same camera.
+  const TOWN3D = { reims: 'map/reims_view_painted.jpg' };
+  let views3d = null, in3d = null;   // in3d: the town whose 3D view is showing
+  const rad = d => d * Math.PI / 180;
+  function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
+    const M = 111200, mLon = M * Math.cos(rad(c.cam.lat));
+    const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? c.target.alt) - c.cam.alt];
+    const t = [(c.target.lon - c.cam.lon) * mLon, (c.target.lat - c.cam.lat) * M, c.target.alt - c.cam.alt];
+    const tl = Math.hypot(...t), f = t.map(x => x / tl);
+    let r = [f[1], -f[0], 0]; const rl = Math.hypot(...r); r = r.map(x => x / rl);
+    const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], z = dot(d, f);
+    const fpx = (c.H / 2) / Math.tan(rad(c.fovV / 2));
+    return [c.W / 2 + fpx * dot(d, r) / z, c.H / 2 - fpx * dot(d, up) / z, z];
+  }
+  const on3d = (c, lat, lng) => { const [x, y, z] = project3d(c, lat, lng); return z > 0 && x > 20 && x < c.W - 20 && y > c.H * 0.12 && y < c.H - 10 ? [x, y, z] : null; };
 
   /* ---------- geography (approximate real coordinates; public knowledge, nothing secret) ---------- */
   const GEO = {
@@ -143,7 +162,7 @@ const TripMap = (() => {
       <span class="lesson-title">La carte · <i>${view === 'region' ? 'la Champagne' : 'de Paris à Reims'}</i></span>
       <nav class="lesson-tabs map-tabs"><button data-v="region" class="${view === 'region' ? 'on' : ''}">La région</button><button data-v="paris" class="${view === 'paris' ? 'on' : ''}">✈️ Paris → Reims</button></nav>`);
     h.querySelector('.home').onclick = close;
-    h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; box = null; draw(); } };
+    h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; box = null; in3d = null; draw(); } };
     page.append(h);
     const body = el('div', 'map-body');
     const wrap = el('div', 'map-wrap');
@@ -153,7 +172,22 @@ const TripMap = (() => {
     svg.innerHTML = base(v) + overlays(v);
     const frame = el('div', 'map-frame');   // hugs the map (its exact proportions), so the zoom buttons sit on it
     frame.style.setProperty('--ar', (v.W / v.H).toFixed(4));
-    frame.append(svg); wrap.append(frame);
+    let svg3 = null;
+    if (view === 'region' && in3d && views3d?.[in3d]) {   // the painted 3D town view instead of the flat map
+      const c = views3d[in3d];
+      frame.style.setProperty('--ar', (c.W / c.H).toFixed(4));
+      svg3 = document.createElementNS(NS, 'svg');
+      svg3.setAttribute('class', 'map-svg map-3d'); svg3.setAttribute('viewBox', `0 0 ${c.W} ${c.H}`);
+      svg3.style.setProperty('--k', (1000 / c.W).toFixed(4));   // pins the same size on screen as on the flat map
+      svg3.innerHTML = `<image href="${assetUrl('images/' + TOWN3D[in3d])}" width="${c.W}" height="${c.H}" preserveAspectRatio="none"/>
+        <text x="${c.W - 14}" y="${c.H - 14}" class="map-credit">Painted from Google Earth · © Google</text>` + overlays(v, c);
+      frame.append(svg3);
+      const z = el('div', 'map-zoom zoomed', `<button data-z="all" class="all" aria-label="Toute la carte · whole map" title="Toute la carte · whole map">⤢</button>`);
+      z.onclick = () => leave3d();
+      frame.append(z);
+      svg3.addEventListener('click', e => { const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
+    } else frame.append(svg);
+    wrap.append(frame);
     if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
     else if (err) wrap.append(el('p', 'map-note', '📶 Offline: showing the map without pins.'));
     body.append(wrap);
@@ -161,8 +195,8 @@ const TripMap = (() => {
     body.append(side);
     page.append(body);
     svg.addEventListener('click', e => { if (dragged) { dragged = false; return; } const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
-    if (view === 'region') controls(frame, svg, v);
-    card(side, v, svg);
+    if (view === 'region' && !svg3) controls(frame, svg, v);
+    card(side, v, svg3 || svg);
   }
   /* ---------- zoom (v1.34, the user: "when I click Saint-Remi the map should zoom into a map of Reims and show the
      route from our hotel"). The viewBox glides to a box around the route; a crisp vector town plan (js/map_towns.json,
@@ -211,6 +245,8 @@ const TripMap = (() => {
     let to = clampBox(v, { x: px - (px - b.x) / f, y: py - (py - b.y) / f, w, h });
     if (to.w >= v.W - 1) to = full(v);
     ensureTown(svg, v, to.w >= v.W - 1 ? null : to);
+    const n3 = want3d(v, to, px, py);
+    if (n3) { if (smooth) glide(svg, v, to, () => enter3d(n3)); else { setBox(svg, v, to); box = to; enter3d(n3); } return; }
     if (smooth) glide(svg, v, to, () => syncControls(svg, v));
     else { setBox(svg, v, to); box = to.w >= v.W - 1 ? null : to; syncControls(svg, v); }
   }
@@ -262,9 +298,21 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.45')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
+  // v1.45: into / out of a town's painted 3D view (a cross-fade, see .map-3d in style.css)
+  function enter3d(name) { if (!views3d?.[name]) return; in3d = name; draw(); }
+  function leave3d() {
+    const name = in3d; in3d = null; draw();
+    const svg = page.querySelector('.map-svg'), v = VIEWS[view];
+    if (!svg || !box) return;
+    ensureTown(svg, v, null); glide(svg, v, full(v), () => syncControls(svg, v));
+  }
+  // zooming in by hand far enough over a town with a 3D view switches to it
+  // (the town under the frame's centre, or under the point she's zooming towards)
+  const want3d = (v, b, px, py) => { const n = b && b.w <= v.W / 2.4 && (townAt(v, b) || (px != null && townAt(v, { x: px, y: py, w: 0, h: 0 }))); return n && TOWN3D[n] && views3d?.[n] ? n : null; };
   // only the town we're zooming into is drawn, and only while zoomed (thousands of streets: kept off the whole-map view
   // so phones stay smooth)
   function townAt(v, b) {
@@ -323,21 +371,27 @@ const TripMap = (() => {
     const kmPer = (v.e - v.w) * 111.32 * COS / v.W, len = view === 'region' ? 5 : 20, px = len / kmPer;
     return `<g class="map-scale" transform="translate(30 ${v.H - 30})"><line x2="${px}"/><line y1="-5" y2="5"/><line x1="${px}" x2="${px}" y1="-5" y2="5"/><text x="${px / 2}" y="-9">${len} km</text></g>`;
   }
-  function overlays(v) {
+  // c: a 3D town camera (v1.45): pins go where that camera sees them, and only those in its picture
+  function overlays(v, c) {
     const r = view === 'region', have = new Set(pins.map(p => p.id));
-    const inView = p => p.lat >= v.s && p.lat <= v.n && p.lng >= v.w && p.lng <= v.e && (r ? p.view !== 'paris' : p.view === 'paris');
+    const inView = p => p.lat >= v.s && p.lat <= v.n && p.lng >= v.w && p.lng <= v.e && (r ? p.view !== 'paris' : p.view === 'paris')
+      && (!c || on3d(c, p.lat, p.lng));
+    const at = p => c ? project3d(c, p.lat, p.lng) : P(v, p.lat, p.lng);
     let s = '';
     if (!r) {   // the drive from CDG, once its pin is unlocked
       const cdg = pins.find(p => p.id === 'cdg');
       if (cdg) s += `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>`;
     }
+    const spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
     for (const t of teasers) {
       if (have.has(t.id) || !inView({ ...t, view: t.view })) continue;
-      const [x, y] = P(v, t.lat, t.lng);
+      const [x, y] = at(t), key = `${Math.round(x)},${Math.round(y)}`;
+      if (spots.has(key)) continue; spots.add(key);
       s += `<g class="map-pin tease" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-21">?</text></g>`;
     }
-    for (const p of pins.filter(inView)) {
-      const [x, y] = P(v, p.lat, p.lng), avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
+    // far pins first, so nearer ones (lower in the 3D picture) sit on top
+    for (const p of pins.filter(inView).sort((a, b) => c ? b.lat - a.lat : 0)) {
+      const [x, y] = at(p), avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
       s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="28" cy="-22" class="hit"/></g>`;
     }
     return s;
@@ -376,10 +430,14 @@ const TripMap = (() => {
     gm.target = '_blank'; gm.rel = 'noopener';
     btns.append(gm);
     const back = el('button', 'link-btn', '← Toute la carte · whole map');
-    back.onclick = () => { svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove()); sel = null; glide(svg, v, full(v), draw); };
+    back.onclick = () => { svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove()); sel = null; if (in3d) leave3d(); else glide(svg, v, full(v), draw); };
     c.append(btns, back);
     side.append(c, finePrint());
     if (!lg) return;
+    if (in3d) { if (views3d[in3d] && on3d(views3d[in3d], p.lat, p.lng) && on3d(views3d[in3d], from.lat, from.lng)) showRoute(svg, v, p, from, lg); return; }
+    // v1.45: a trip inside a town with a 3D view (both ends in its picture): cross-fade into it and drive it there
+    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && on3d(views3d[n], p.lat, p.lng) && on3d(views3d[n], from.lat, from.lng));
+    if (t3) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => enter3d(t3)); return; }
     // zoom in on short trips (anything within a town or two), then draw the route at that scale
     if (view === 'region' && lg.km < 15) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => showRoute(svg, v, p, from, lg)); }
     else if (box && view === 'region') glide(svg, v, full(v), () => showRoute(svg, v, p, from, lg));
@@ -391,9 +449,23 @@ const TripMap = (() => {
   function showRoute(svg, v, p, from, lg) {
     cancelAnimationFrame(anim);
     svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove());
-    let line;
+    let line, depth = null;
+    const c3 = in3d && views3d?.[in3d];
     if (p.id === 'cdg') line = svg.querySelector('#route-paris');
-    else {
+    else if (c3) {   // v1.45: the same gentle bend, laid on the ground and seen through the 3D camera
+      const mLon = 111200 * Math.cos(rad(from.lat)), M = 111200;
+      const a = [from.lng * mLon, from.lat * M], b = [p.lng * mLon, p.lat * M];
+      const m = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.15, (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.15];
+      const pts = [];
+      for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t;
+        const e = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], n = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1];
+        pts.push(project3d(c3, n / M, e / mLon)); }
+      depth = { pts, ref: (pts[0][2] + pts[pts.length - 1][2]) / 2 };   // the car shrinks a little as it drives away
+      line = document.createElementNS(NS, 'path');
+      line.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(''));
+      line.setAttribute('class', 'map-leg-path');
+      svg.insertBefore(line, svg.querySelector('.map-pin'));
+    } else {
       const [x1, y1] = P(v, from.lat, from.lng), [x2, y2] = P(v, p.lat, p.lng);
       const mx = (x1 + x2) / 2 + (y2 - y1) * 0.15, my = (y1 + y2) / 2 - (x2 - x1) * 0.15;   // a gentle bend, like a road
       line = document.createElementNS(NS, 'path');
@@ -408,7 +480,7 @@ const TripMap = (() => {
       : lg.mode === 'driver' ? '<g class="limo"><rect x="-16" y="-9" width="32" height="10" rx="4"/><rect x="-9" y="-15" width="17" height="8" rx="3"/><circle cx="-9" cy="2" r="3.2"/><circle cx="9" cy="2" r="3.2"/></g>'
       : '<g class="deuche"><path d="M-15,1 C-15,-9 -9,-15 0,-15 C9,-15 14,-8 15,-2 L15,1Z"/><rect x="-9" y="-12" width="15" height="5" rx="2" class="roof"/><circle cx="-8" cy="2" r="3.4"/><circle cx="9" cy="2" r="3.4"/></g>';
     svg.append(mover);
-    const zk0 = v.W / (box || full(v)).w;
+    const zk0 = c3 ? 1000 / c3.W : v.W / (box || full(v)).w;
     const dur = Math.min(6500, 2200 + L * zk0 * 8), t0 = performance.now();
     const step = t => {
       const zk = v.W / (svg.viewBox.baseVal.width || v.W);   // zoom factor now (she may zoom while it drives): keep its size
@@ -416,7 +488,9 @@ const TripMap = (() => {
       line.style.strokeDashoffset = `${L * (1 - e)}`;
       const pt = line.getPointAtLength(L * e), pt2 = line.getPointAtLength(Math.min(L, L * e + 0.2));
       const flip = pt2.x < pt.x ? -1 : 1;
-      mover.setAttribute('transform', `translate(${pt.x} ${pt.y - 6 / zk}) scale(${flip * 1.6 / zk} ${1.6 / zk})`);
+      let s = 1.6 / zk;
+      if (depth) { const i = Math.min(depth.pts.length - 1, Math.round(e * (depth.pts.length - 1))); s *= Math.max(0.7, Math.min(1.4, depth.ref / depth.pts[i][2])); }
+      mover.setAttribute('transform', `translate(${pt.x} ${pt.y - 4 * s}) scale(${flip * s} ${s})`);
       if (k < 1) anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
