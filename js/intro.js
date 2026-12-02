@@ -487,11 +487,217 @@ function drawBirds(ctx, t) {
   ctx.restore();
 }
 
+/* ---------- v1.40: the opening, before the roadside chat (the user, 2 Dec) ----------
+   "Where S and J are in the world": an Earth Studio fly-over Toronto -> Paris-CDG -> straight down onto
+   Champagne (VID.earth, made by reveal_app/tools/globe_esp.js; its timings and the plane's track are in
+   EARTH, js/opening_track.js), with the plane, captions and an S & J porthole drawn over it. Then the real
+   Earth cross-fades into the painted map (the same frame: both are 43.8 km wide and centred on 49.11 N,
+   4.00 E), a gold line draws itself as their car (with a driver) comes in from Paris on the A4 and turns
+   up into the vineyards, and the map melts into the sunny roadside chat. */
+const MAP_BOX = { s: 48.915, n: 49.305, w: 3.70, e: 4.30 };
+// The painted map on the frame: its full width is the frame's width; its height keeps the map's true
+// proportions (js/map.js VIEWS.region: 1000 x 993). MAP_FIT nudges it onto the video's last frame.
+// (Fitted 2 Dec by correlating the edges of the video's last frame with the map: best at dy -4 px, k 1.)
+const MAP_FIT = { dx: 0, dy: -4, k: 1 };
+function mapRect() {
+  const w = W * MAP_FIT.k, h = w * 993 / 1000;
+  return { x: (W - w) / 2 + MAP_FIT.dx, y: (H - h) / 2 + MAP_FIT.dy, w, h };
+}
+function mapXY(lat, lon) {
+  const r = mapRect();
+  return [r.x + (lon - MAP_BOX.w) / (MAP_BOX.e - MAP_BOX.w) * r.w, r.y + (MAP_BOX.n - lat) / (MAP_BOX.n - MAP_BOX.s) * r.h];
+}
+// Their drive: in from the west along the Marne valley (entering the map at its west edge), through Épernay
+// and Aÿ, then up into the vines towards Mutigny, where the roadside chat happens. (Not the A4 into Reims:
+// on a phone held sideways the frame's top and bottom are trimmed, and the A4 runs in the trimmed band.
+// All public places; nothing near a booked hotel.)
+const DRIVE = [[49.074, 3.700], [49.078, 3.780], [49.072, 3.880], [49.068, 3.925], [49.050, 3.950],
+  [49.046, 3.968], [49.055, 4.005], [49.062, 4.022], [49.072, 4.030], [49.080, 4.036]];
+function drivePoints() {
+  const pts = DRIVE.map(([la, lo]) => mapXY(la, lo)), len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, len, total: len[len.length - 1] };
+}
+function driveAt(D, p) {                                   // point and heading at fraction p of the way
+  const d = U.clamp(p) * D.total;
+  let i = 1; while (i < D.pts.length - 1 && D.len[i] < d) i++;
+  const a = D.pts[i - 1], b = D.pts[i], k = (d - D.len[i - 1]) / ((D.len[i] - D.len[i - 1]) || 1);
+  return { x: U.lerp(a[0], b[0], k), y: U.lerp(a[1], b[1], k), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), i };
+}
+/* The plane, seen from above, nose up at (0,0); s = length in px. White with a Clicquot-orange tail. */
+function drawPlane(ctx, x, y, angDeg, s, alpha) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  const body = c => {
+    c.beginPath();
+    c.moveTo(0, -0.5 * s);                                                 // nose
+    c.quadraticCurveTo(0.07 * s, -0.42 * s, 0.07 * s, -0.25 * s);
+    c.lineTo(0.07 * s, -0.08 * s); c.lineTo(0.48 * s, 0.08 * s); c.lineTo(0.48 * s, 0.15 * s); c.lineTo(0.07 * s, 0.07 * s);   // right wing
+    c.lineTo(0.06 * s, 0.33 * s); c.lineTo(0.2 * s, 0.43 * s); c.lineTo(0.2 * s, 0.49 * s); c.lineTo(0, 0.45 * s);               // right tailplane
+    c.lineTo(-0.2 * s, 0.49 * s); c.lineTo(-0.2 * s, 0.43 * s); c.lineTo(-0.06 * s, 0.33 * s);
+    c.lineTo(-0.07 * s, 0.07 * s); c.lineTo(-0.48 * s, 0.15 * s); c.lineTo(-0.48 * s, 0.08 * s); c.lineTo(-0.07 * s, -0.08 * s);
+    c.lineTo(-0.07 * s, -0.25 * s); c.quadraticCurveTo(-0.07 * s, -0.42 * s, 0, -0.5 * s);
+    c.closePath();
+  };
+  // its shadow on the ground far below, offset down-right and soft
+  ctx.save(); ctx.translate(x + s * 0.28, y + s * 0.36); ctx.rotate(angDeg * Math.PI / 180);
+  ctx.filter = `blur(${Math.max(1, s * 0.05)}px)`; ctx.fillStyle = 'rgba(0,0,0,.35)'; body(ctx); ctx.fill(); ctx.restore();
+  ctx.translate(x, y); ctx.rotate(angDeg * Math.PI / 180);
+  ctx.fillStyle = PAL.cream; ctx.strokeStyle = 'rgba(40,30,20,.75)'; ctx.lineWidth = Math.max(1.2, s * 0.025); ctx.lineJoin = 'round';
+  body(ctx); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAL.orange;                                              // the tail fin seen from above, and wingtips
+  ctx.beginPath(); ctx.moveTo(-0.025 * s, 0.25 * s); ctx.lineTo(0.025 * s, 0.25 * s); ctx.lineTo(0.025 * s, 0.47 * s); ctx.lineTo(-0.025 * s, 0.47 * s); ctx.fill();
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 0.45 * s, 0.115 * s, 0.035 * s, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+/* A caption in the title's gold script with a dark outline, centred at (x, y). k: 0..1 appearance. */
+function drawCaption(ctx, text, x, y, k, size = 46) {
+  if (k <= 0) return;
+  ctx.save(); ctx.globalAlpha = U.clamp(k);
+  ctx.font = `italic 700 ${size}px "Playfair Display", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const yy = y + (1 - U.easeOut(U.clamp(k))) * 14;
+  ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = 'rgba(30,20,10,.7)'; ctx.strokeText(text, x, yy);
+  ctx.fillStyle = goldFill(ctx, yy + size * 0.35, size); ctx.fillText(text, x, yy);
+  ctx.restore();
+}
+/* An aircraft window with S & J inside, raising a glass (the toast picture, cropped to their heads and
+   flutes). Placeholder until a painting of them in their plane seats exists. k: 0..1 (pops in / out). */
+function drawPorthole(ctx, x, y, k) {
+  if (k <= 0 || !A.cheers) return;
+  const s = 0.75 + 0.25 * U.easeOut(U.clamp(k * 1.4)), w = 230 * s, h = 300 * s, r = 105 * s;
+  ctx.save(); ctx.globalAlpha = U.clamp(k * 2);
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = '#EDE6D8'; ctx.beginPath(); ctx.roundRect(x - w / 2 - 22 * s, y - h / 2 - 22 * s, w + 44 * s, h + 44 * s, r + 20 * s); ctx.fill();   // the cabin wall
+  ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, r); ctx.clip();
+  ctx.fillStyle = '#9fc4e8'; ctx.fillRect(x - w / 2, y - h / 2, w, h);                                                                              // sky behind them
+  const src = [200, 60, 470, 610];                                    // in the 864x1152 toast picture: their heads, shoulders and flutes
+  const sc = Math.max(w / src[2], h / src[3]);
+  ctx.drawImage(A.cheers, src[0], src[1], src[2], src[3], x - src[2] * sc / 2, y - src[3] * sc / 2, src[2] * sc, src[3] * sc);
+  const g = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);                                                                    // glare on the glass
+  g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.08)');
+  ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.restore();
+  ctx.lineWidth = 9 * s; ctx.strokeStyle = '#c9c0ae'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, r); ctx.stroke();
+  ctx.lineWidth = 3 * s; ctx.strokeStyle = PAL.gold; ctx.beginPath(); ctx.roundRect(x - w / 2 - 6 * s, y - h / 2 - 6 * s, w + 12 * s, h + 12 * s, r + 6 * s); ctx.stroke();
+  ctx.restore();
+}
+/* Their car on the painted map, from above: the powder-blue 2CV with its black roof, as in the roadside
+   chat the map melts into. */
+function drawMapCar(ctx, x, y, ang, s) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.roundRect(-s * 0.5 + 3, -s * 0.24 + 4, s, s * 0.48, s * 0.14); ctx.fill();
+  ctx.fillStyle = '#9DBBD0'; ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-s * 0.5, -s * 0.24, s, s * 0.48, s * 0.16); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7f9fb6'; ctx.beginPath(); ctx.roundRect(s * 0.22, -s * 0.2, s * 0.26, s * 0.4, s * 0.12); ctx.fill();   // the bonnet
+  ctx.fillStyle = '#1c1c1c'; ctx.beginPath(); ctx.roundRect(-s * 0.36, -s * 0.19, s * 0.44, s * 0.38, s * 0.08); ctx.fill();  // the black canvas roof
+  ctx.fillStyle = '#cfe3f0'; ctx.beginPath(); ctx.roundRect(s * 0.08, -s * 0.18, s * 0.12, s * 0.36, 3); ctx.fill();          // windscreen
+  ctx.fillStyle = '#FFF3C8'; for (const sy of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 0.49, sy * s * 0.15, s * 0.05, 0, Math.PI * 2); ctx.fill(); }   // headlights
+  ctx.restore();
+}
+/* The plane's place on the video at time vt (s), from EARTH.plane.track (every EARTH.plane.every frames). */
+function earthPlaneAt(vt) {
+  const tr = EARTH.plane.track, f = vt * EARTH.fps / EARTH.plane.every;
+  const i = U.clamp(Math.floor(f), 0, tr.length - 1), j = Math.min(i + 1, tr.length - 1), k = U.clamp(f - i);
+  let da = tr[j].a - tr[i].a; if (da > 180) da -= 360; if (da < -180) da += 360;
+  return { x: U.lerp(tr[i].x, tr[j].x, k) * W, y: U.lerp(tr[i].y, tr[j].y, k) * H, a: tr[i].a + da * k };
+}
+const EARTH_DUR = EARTH.frames / EARTH.fps;
+const MAPLEG = { dur: 5.2, fadeIn: [0, 0.9], drive: [0.9, 3.7], zoom: [3.7, 5.2] };
+
 /* Shot 6: the cut-away to the two of them through the windscreen, worried, bumping up the hill. */
 const FORK_FACES = frontCloseShot({ dur: 0.85, img: 'carFront', light: 0.18, match: true, faceLift: 1.2, rain: 0.85, shake: () => 5, zoom: p => U.lerp(2.2, 2.35, p),
   lurch: t => Math.sin(t * 6) * 0.025 });
 
+// (v1.40: two opening shots now come first, so every shot number in the comments below is 2 lower than
+// its index: "shot 0" the roadside chat is SHOTS[2], ?shot=2.)
 const SHOTS = [
+  { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
+    name: 'earth', fy: 0.5, dur: EARTH_DUR,
+    enter: (S, L) => {
+      SFX.setRain(0); SFX.setEngine(0);
+      L.v = VID.earth; L.wait = 0;
+      if (L.v) { try { L.v.pause(); L.v.currentTime = 0; } catch (e) { /* not loaded yet */ } L.v.play().catch(() => {}); }
+    },
+    leave: () => { if (VID.earth) VID.earth.pause(); },
+    draw: (ctx, t, dt, S, L) => {
+      const v = L.v, ok = v && !v.error && v.readyState >= 2;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      if (!ok) {
+        // still buffering: hold on black (the shot's clock stays at 0); give up after 6 s, or at once on an error
+        L.wait += dt; Intro.t = 0;
+        if (!v || v.error || L.wait > 6) Intro.t = EARTH_DUR;
+        else if (v.paused) v.play().catch(() => {});
+        return;
+      }
+      // the video is the clock (it may have started late, or stalled for a moment): the shot follows it
+      const vt = v.currentTime;
+      Intro.t = v.ended ? EARTH_DUR : Math.min(vt, EARTH_DUR - 0.001);
+      ctx.drawImage(v, 0, 0, W, H);
+      // S & J at their window, mid-Atlantic (top right, clear of the plane and the attribution)
+      const ph = EARTH.porthole;
+      drawPorthole(ctx, 1270, 350, U.seg(vt, ph.from, ph.from + 0.5) * (1 - U.seg(vt, ph.to - 0.4, ph.to)));
+      // the plane, at the centre of the frame until it touches down at CDG
+      const P = earthPlaneAt(vt), pa = U.seg(vt, 0, 0.4) * (1 - U.seg(vt, EARTH.plane.to - 0.8, EARTH.plane.to));
+      drawPlane(ctx, P.x, P.y, P.a, 78, pa);
+      for (const lb of EARTH.labels) {
+        const k = U.seg(vt, lb.from, lb.from + 0.45) * (1 - U.seg(vt, lb.to - 0.5, lb.to));
+        drawCaption(ctx, lb.text, P.x, P.y + 92, k);
+      }
+    },
+  },
+  { // E2 (v1.40). The real Earth melts into the painted map; a gold line draws itself as their car (with a
+    // driver) comes in from Paris on the A4 and turns up through the vines; we zoom into the spot and it melts
+    // into the roadside chat.
+    name: 'map-drive', fy: 0.5, dur: MAPLEG.dur,
+    enter: (S, L) => { L.D = drivePoints(); L.rL = { fired: {}, w0: S.scroll }; },
+    draw: (ctx, t, dt, S, L) => {
+      const D = L.D, end = D.pts[D.pts.length - 1], R = mapRect();
+      const fade = U.ease(U.seg(t, ...MAPLEG.fadeIn)), p = U.ease(U.seg(t, ...MAPLEG.drive));
+      const zk = U.seg(t, ...MAPLEG.zoom), z = Math.exp(Math.log(5) * U.ease(zk));   // ×5 into the spot, steady
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      // zoom into the end of the drive while bringing it to the centre of the frame
+      const e = U.ease(zk);
+      ctx.translate(U.lerp(0, W / 2 - end[0], e), U.lerp(0, H / 2 - end[1], e));
+      ctx.translate(end[0], end[1]); ctx.scale(z, z); ctx.translate(-end[0], -end[1]);
+      // under the map as it fades in: the video's last frame (only if it really played to the end; jumping
+      // straight here, or a video that never loaded, fades the map in from black instead)
+      const v = VID.earth, atEnd = v && v.readyState >= 2 && v.duration && v.currentTime > v.duration - 0.3;
+      if (fade < 1 && atEnd) ctx.drawImage(v, 0, 0, W, H);
+      ctx.globalAlpha = fade;
+      if (A.regionMap) ctx.drawImage(A.regionMap, R.x, R.y, R.w, R.h);
+      ctx.globalAlpha = 1;
+      if (p > 0) {
+        // the route so far: a dark edge under a dotted gold line
+        const c = driveAt(D, p);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(D.pts[0][0], D.pts[0][1]);
+        for (let i = 1; i < c.i; i++) ctx.lineTo(D.pts[i][0], D.pts[i][1]);
+        ctx.lineTo(c.x, c.y);
+        ctx.strokeStyle = 'rgba(40,25,10,.55)'; ctx.lineWidth = 11; ctx.stroke();
+        ctx.setLineDash([2, 14]); ctx.strokeStyle = PAL.goldHi; ctx.lineWidth = 7; ctx.stroke(); ctx.setLineDash([]);
+        // where they're going: a soft gold glow that swells as they arrive
+        const g = U.seg(p, 0.75, 1);
+        if (g > 0) {
+          const rg = ctx.createRadialGradient(end[0], end[1], 2, end[0], end[1], 60);
+          rg.addColorStop(0, `rgba(255,236,170,${0.85 * g})`); rg.addColorStop(1, 'rgba(255,236,170,0)');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(end[0], end[1], 60, 0, Math.PI * 2); ctx.fill();
+        }
+        drawMapCar(ctx, c.x, c.y, c.ang, 44);
+      }
+      ctx.restore();
+      drawCaption(ctx, 'La Champagne', W / 2, 205, U.seg(t, 0.8, 1.3) * (1 - U.seg(t, MAPLEG.zoom[0], MAPLEG.zoom[0] + 0.5)), 64);
+      // the melt: the roadside chat's first frame fades in over the last of the zoom
+      const melt = U.ease(U.seg(t, MAPLEG.dur - 0.9, MAPLEG.dur));
+      if (melt > 0) {
+        const R0 = SHOTS.find(s => s.name === 'roadside-chat'), x = S.offX;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+        x.save(); R0.draw(x, 0, 0, S, L.rL); x.restore();
+        ctx.save(); ctx.globalAlpha = melt; ctx.drawImage(S.off, 0, 0); ctx.restore();
+      }
+    },
+  },
   { // 0. Sunshine. Wide, then a 2 s zoom in: the 2CV stopped on the lane, S leaning out of her window,
     // a local woman beside the car. She waves them off in French as they pull slowly away; S sits up and waves.
     name: 'roadside-chat', fy: 0.95, dur: 10,
@@ -856,6 +1062,8 @@ const Intro = {
     this.go(from);
   },
   go(i) {
+    const prev = SHOTS[this.idx];
+    if (prev && prev.leave) prev.leave(this.S, this.L);   // e.g. the Earth video stops when we move on
     this.idx = i; this.t = 0;
     this.L = { fired: {} };
     const sh = SHOTS[i];
@@ -880,6 +1088,6 @@ const Intro = {
       }
     }
   },
-  stop() { this.running = false; SFX.stopAll(); },
+  stop() { this.running = false; SFX.stopAll(); for (const v of Object.values(VID)) v.pause(); },
   get total() { return SHOTS.reduce((a, s) => a + s.dur, 0); },
 };

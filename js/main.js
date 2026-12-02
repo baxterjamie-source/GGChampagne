@@ -197,6 +197,7 @@ const Tweak = {
   setPaused(p) {
     this.paused = p;
     if (SFX.ctx) p ? SFX.ctx.suspend() : SFX.ctx.resume();
+    if (VID.earth && SHOTS[Intro.idx] && SHOTS[Intro.idx].name === 'earth') p ? VID.earth.pause() : VID.earth.play().catch(() => {});
     if ('speechSynthesis' in window) p ? speechSynthesis.pause() : speechSynthesis.resume();
     this.update();
   },

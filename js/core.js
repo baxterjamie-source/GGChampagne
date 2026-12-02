@@ -91,7 +91,23 @@ const ASSET_FILES = {
   scRoadside: 'scenery/shot0/roadside.jfif',
   scRoad: 'scenery/shot0/road.jfif',
   scTree: 'scenery/shot0/tree_1.jfif',
+  // the opening (v1.40): the painted region map the Earth fly-over cross-fades into (same file as « La carte »)
+  regionMap: 'map/region_painted.jpg',
 };
+/* Videos (in reveal_app/video/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
+const VIDEO_FILES = {
+  earth: 'opening_yyz_cdg.mp4',     // Earth Studio: Toronto -> Paris-CDG -> down onto Champagne (tools/globe_esp.js)
+};
+const VID = {};   // HTMLVideoElements, preloading from startup (the intro waits for them at its first shot)
+function loadVideos() {
+  for (const [k, f] of Object.entries(VIDEO_FILES)) {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    v.src = assetUrl('video/' + f);
+    v.load();
+    VID[k] = v;
+  }
+}
 /* Recorded sounds (in sounds/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
 const SOUND_FILES = {
   idle: 'car-tractor-idling.mp3',
@@ -111,6 +127,7 @@ function loadImage(src) {
 async function loadAssets(onProgress) {
   const keys = Object.keys(ASSET_FILES);
   let done = 0;
+  loadVideos();                  // not awaited: the video streams in while the bottle is being opened
   await Promise.all(keys.map(async k => {
     RAW[k] = await loadImage(ASSET_FILES[k]);
     onProgress && onProgress(++done / keys.length);
@@ -335,7 +352,7 @@ function finishAssets() {
   // the front-on close-ups get the wider despill (a yellow-green glow showed round S's hair, Batch 3)
   for (const k of ['frontShock', 'frontSmile', 'frontAwe']) A[k] = keyGreen(RAW[k], null, 6);
   for (const k of ['inSunny', 'inAnxious', 'inShocked', 'inSteerR', 'inHands']) A[k] = keyGreen(RAW[k]);
-  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing']) A[k] = RAW[k];
+  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing', 'regionMap']) A[k] = RAW[k];
   A.forestFar = makeTileable(keyMagenta(RAW.forestFar, true));
   A.forestNear = makeTileable(keyMagenta(RAW.forestNear, true));
   A.chair = trimAlpha(keyMagenta(RAW.chair));
