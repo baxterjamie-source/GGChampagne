@@ -93,6 +93,9 @@ const ASSET_FILES = {
   scTree: 'scenery/shot0/tree_1.jfif',
   // the opening (v1.40): the painted region map the Earth fly-over cross-fades into (same file as « La carte »)
   regionMap: 'map/region_painted.jpg',
+  // v1.41: the mid-flight cut-away to S & J at their window (ART_PROMPTS FF; mirrored so the plane flies left to right)
+  cutWide: 'opening/plane_window_wide.jpg',
+  cutClose: 'opening/plane_window_close.jpg',
 };
 /* Videos (in reveal_app/video/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
 const VIDEO_FILES = {
@@ -352,7 +355,7 @@ function finishAssets() {
   // the front-on close-ups get the wider despill (a yellow-green glow showed round S's hair, Batch 3)
   for (const k of ['frontShock', 'frontSmile', 'frontAwe']) A[k] = keyGreen(RAW[k], null, 6);
   for (const k of ['inSunny', 'inAnxious', 'inShocked', 'inSteerR', 'inHands']) A[k] = keyGreen(RAW[k]);
-  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing', 'regionMap']) A[k] = RAW[k];
+  for (const k of ['fwdVines', 'fwdFork', 'fwdForest', 'fwdClearing', 'pano', 'clearing', 'regionMap', 'cutWide', 'cutClose']) A[k] = RAW[k];
   A.forestFar = makeTileable(keyMagenta(RAW.forestFar, true));
   A.forestNear = makeTileable(keyMagenta(RAW.forestNear, true));
   A.chair = trimAlpha(keyMagenta(RAW.chair));

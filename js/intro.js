@@ -560,27 +560,56 @@ function drawCaption(ctx, text, x, y, k, size = 46) {
   ctx.fillStyle = goldFill(ctx, yy + size * 0.35, size); ctx.fillText(text, x, yy);
   ctx.restore();
 }
-/* An aircraft window with S & J inside, raising a glass (the toast picture, cropped to their heads and
-   flutes). Placeholder until a painting of them in their plane seats exists. k: 0..1 (pops in / out). */
-function drawPorthole(ctx, x, y, k) {
-  if (k <= 0 || !A.cheers) return;
-  const s = 0.75 + 0.25 * U.easeOut(U.clamp(k * 1.4)), w = 230 * s, h = 300 * s, r = 105 * s;
-  ctx.save(); ctx.globalAlpha = U.clamp(k * 2);
-  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-  ctx.fillStyle = '#EDE6D8'; ctx.beginPath(); ctx.roundRect(x - w / 2 - 22 * s, y - h / 2 - 22 * s, w + 44 * s, h + 44 * s, r + 20 * s); ctx.fill();   // the cabin wall
-  ctx.shadowColor = 'transparent';
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, r); ctx.clip();
-  ctx.fillStyle = '#9fc4e8'; ctx.fillRect(x - w / 2, y - h / 2, w, h);                                                                              // sky behind them
-  const src = [200, 60, 470, 610];                                    // in the 864x1152 toast picture: their heads, shoulders and flutes
-  const sc = Math.max(w / src[2], h / src[3]);
-  ctx.drawImage(A.cheers, src[0], src[1], src[2], src[3], x - src[2] * sc / 2, y - src[3] * sc / 2, src[2] * sc, src[3] * sc);
-  const g = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);                                                                    // glare on the glass
-  g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.08)');
-  ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+/* v1.41: the cut-away (the user, 2 Dec). Once the plane is in the air the Earth video pauses and the camera
+   zooms from the little plane into the side of the plane (A.cutWide), then into their window (A.cutClose):
+   S at the glass looking down, excited, J just behind her. It holds a few seconds, zooms back out, and the
+   video carries on. One zoom value Z runs through three layers: the video (Z 1..), the wide picture and the
+   close-up, each anchored on its window so the window stays at the centre of the frame.
+   Window centres and heights in the (mirrored) pictures, as fractions of the picture: */
+const CUT = {
+  at: 2.4,                                   // video time when it cuts away (climbing out of Toronto)
+  zin: 1.7, hold: 2.6, zout: 1.2,            // seconds: zoom in, hold on their faces, zoom out
+  wide: { cx: 0.512, cy: 0.476, h: 0.31 },   // plane_window_wide.jpg: their window
+  close: { cx: 0.50, cy: 0.466, h: 0.81 },   // plane_window_close.jpg: the same window, close up
+  zWide: 3.2,                                // Z where the wide picture is shown at its own size (the plane fills the frame)
+};
+CUT.zClose = CUT.zWide * CUT.close.h / CUT.wide.h;   // Z where the close-up is at its own size (same window size on screen)
+CUT.dur = CUT.zin + CUT.hold + CUT.zout;
+/* Z at time ct into the cut-away: log-eased in, a slow drift during the hold, log-eased out. */
+function cutZ(ct) {
+  // (only a 3% drift during the hold: on a phone held sideways the window already nearly fills the height)
+  const L0 = 0, L1 = Math.log(CUT.zClose), L2 = Math.log(CUT.zClose * 1.03);
+  if (ct < CUT.zin) return Math.exp(U.lerp(L0, L1, U.ease(ct / CUT.zin)));
+  if (ct < CUT.zin + CUT.hold) return Math.exp(U.lerp(L1, L2, (ct - CUT.zin) / CUT.hold));
+  return Math.exp(U.lerp(L2, L0, U.ease(U.clamp((ct - CUT.zin - CUT.hold) / CUT.zout))));
+}
+/* One picture drawn full-frame at scale s (1 = it fills the 16:9 frame), with its window centre (cx, cy) at (px, py). */
+function drawAnchored(ctx, img, w, s, px, py, alpha) {
+  if (alpha <= 0.002 || !img) return;
+  ctx.save(); ctx.globalAlpha = U.clamp(alpha);
+  ctx.drawImage(img, px - w.cx * W * s, py - w.cy * H * s, W * s, H * s);
   ctx.restore();
-  ctx.lineWidth = 9 * s; ctx.strokeStyle = '#c9c0ae'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, r); ctx.stroke();
-  ctx.lineWidth = 3 * s; ctx.strokeStyle = PAL.gold; ctx.beginPath(); ctx.roundRect(x - w / 2 - 6 * s, y - h / 2 - 6 * s, w + 12 * s, h + 12 * s, r + 6 * s); ctx.stroke();
-  ctx.restore();
+}
+/* The cut-away frame. Z: the zoom; P: the plane on the paused video frame (its window comes to the centre). */
+function drawCutaway(ctx, v, P, Z) {
+  const cx = W / 2, cy = H / 2;
+  // how far the plane has travelled to the centre of the frame (it gets there by the time the wide picture is in)
+  const k = U.clamp(Math.log(Z) / Math.log(CUT.zWide)), ax = U.lerp(P.x, cx, U.ease(k)), ay = U.lerp(P.y, cy, U.ease(k));
+  // 1) the video, zoomed about the plane, fading as the plane fills the frame
+  const aVid = 1 - U.seg(Z, CUT.zWide * 0.8, CUT.zWide * 1.15);
+  if (aVid > 0) {
+    ctx.save(); ctx.translate(ax, ay); ctx.scale(Z, Z); ctx.translate(-P.x, -P.y);
+    ctx.drawImage(v, 0, 0, W, H);
+    drawPlane(ctx, P.x, P.y, P.a, 78, 1);
+    ctx.restore();
+  }
+  // 2) the side of the plane, their window at the centre (shown from a little before it covers the frame)
+  const sW = Z / CUT.zWide;
+  const aWide = U.seg(Z, CUT.zWide * 0.8, CUT.zWide * 1.15) * (1 - U.seg(Z, CUT.zClose * 0.72, CUT.zClose * 0.97));
+  drawAnchored(ctx, A.cutWide, CUT.wide, sW, ax, ay, aWide);
+  // 3) the close-up of their window
+  const sC = Z / CUT.zClose;
+  drawAnchored(ctx, A.cutClose, CUT.close, sC, cx, cy, U.seg(Z, CUT.zClose * 0.72, CUT.zClose * 0.97));
 }
 /* Their car on the painted map, from above: the powder-blue 2CV with its black roof, as in the roadside
    chat the map melts into. */
@@ -613,10 +642,11 @@ const FORK_FACES = frontCloseShot({ dur: 0.85, img: 'carFront', light: 0.18, mat
 // its index: "shot 0" the roadside chat is SHOTS[2], ?shot=2.)
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
+    // (its clock follows the video, which pauses during the cut-away, so it really runs EARTH_DUR + CUT.dur)
     name: 'earth', fy: 0.5, dur: EARTH_DUR,
     enter: (S, L) => {
       SFX.setRain(0); SFX.setEngine(0);
-      L.v = VID.earth; L.wait = 0;
+      L.v = VID.earth; L.wait = 0; L.cut = null;      // L.cut: the cut-away's own clock while it runs, then 'done'
       if (L.v) { try { L.v.pause(); L.v.currentTime = 0; } catch (e) { /* not loaded yet */ } L.v.play().catch(() => {}); }
     },
     leave: () => { if (VID.earth) VID.earth.pause(); },
@@ -633,10 +663,16 @@ const SHOTS = [
       // the video is the clock (it may have started late, or stalled for a moment): the shot follows it
       const vt = v.currentTime;
       Intro.t = v.ended ? EARTH_DUR : Math.min(vt, EARTH_DUR - 0.001);
+      // v1.41: the cut-away to S & J at their window. The video waits (paused) while it runs on its own clock.
+      if (L.cut == null && vt >= CUT.at && A.cutWide && A.cutClose) { v.pause(); L.cut = 0; }
+      if (typeof L.cut === 'number') {
+        if (!v.paused) v.pause();                       // (e.g. the tweak bar's play button)
+        L.cut += dt;
+        drawCutaway(ctx, v, earthPlaneAt(vt), cutZ(L.cut));
+        if (L.cut >= CUT.dur) { L.cut = 'done'; v.play().catch(() => {}); }
+        return;
+      }
       ctx.drawImage(v, 0, 0, W, H);
-      // S & J at their window, mid-Atlantic (top right, clear of the plane and the attribution)
-      const ph = EARTH.porthole;
-      drawPorthole(ctx, 1270, 350, U.seg(vt, ph.from, ph.from + 0.5) * (1 - U.seg(vt, ph.to - 0.4, ph.to)));
       // the plane, at the centre of the frame until it touches down at CDG
       const P = earthPlaneAt(vt), pa = U.seg(vt, 0, 0.4) * (1 - U.seg(vt, EARTH.plane.to - 0.8, EARTH.plane.to));
       drawPlane(ctx, P.x, P.y, P.a, 78, pa);
