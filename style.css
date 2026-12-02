@@ -783,6 +783,13 @@ html, body {
 .map-3d { animation: map3d-in .9s ease-out both; background: #cfe0ef; }
 .map-3d image { image-rendering: auto; }
 @keyframes map3d-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+/* v1.51: the preview date picker (only with ?preview) */
+.map-asof { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 12px 8px; padding: 6px 12px; border-radius: 12px;
+  background: rgba(232,200,114,.14); border: 1px dashed rgba(232,200,114,.6); color: #e8c872; font: 600 .85rem var(--sans); }
+.map-asof select, .map-asof input { font: 600 .85rem var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(232,200,114,.6); background: #1d1712; color: #f7efdc; max-width: 70vw; }
+.map-asof .btn { flex: none; width: auto; min-width: 0; padding: 4px 14px; font-size: .85rem; }
+.map-asof input { width: 12em; }
+.map-asof-n { opacity: .8; font-weight: 500; }
 /* v1.48: the route on the 3D view: a solid gold line on a dark edge, no figures */
 .map-leg-path.in3d { stroke: #f2a900; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .map-leg-path.map-leg-edge { stroke: #3a2614; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }

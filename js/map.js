@@ -148,6 +148,53 @@ const TripMap = (() => {
     pins = ps.status === 'fulfilled' ? ps.value.docs.map(d => ({ id: d.id, ...d.data() })) : [];
     teasers = ts.status === 'fulfilled' ? ts.value.docs.map(d => ({ id: d.id, ...d.data() })) : [];
     err = ps.status === 'rejected' ? (ps.reason.code === 'permission-denied' ? 'rules' : 'offline') : '';
+    // v1.51 preview: every pin from the secret preview copy, then shown by the chosen date (applyDate)
+    allPins = null; pkeyErr = '';
+    if (PREVIEW && pkey) {
+      try { allPins = (await fs.getDocs(fs.collection(db, 'champagneTrip_preview', pkey, 'pins'))).docs.map(d => ({ id: d.id, ...d.data() })); if (!allPins.length) pkeyErr = 'empty'; }
+      catch (e) { pkeyErr = e.code === 'permission-denied' ? 'key' : 'offline'; }
+      applyDate();
+    }
+  }
+  /* ---------- v1.51: the preview date picker (the user: "a by-date system for debugging… so we can both be confident
+     things will reveal as planned"). With ?preview, the map loads every pin (secret preview copy) and shows only those
+     unlocked by the chosen date; the rest become « ? » teasers, as Steph will see them. Steph's map is unchanged: Firebase
+     itself still refuses a pin before its date. ---------- */
+  let allPins = null, pkeyErr = '', asOf = Date.now(), pkey = '';
+  try { pkey = localStorage.getItem('map.pkey') || ''; } catch {}
+  const ms = t => t?.toMillis ? t.toMillis() : +new Date(t);
+  const dayOf = t => new Date(t).toISOString().slice(0, 10);
+  function applyDate() {
+    if (!allPins) return;
+    const r = x => Math.round(x / 0.02) * 0.02;   // like the seeded teasers: ~2 km, no name
+    pins = allPins.filter(p => ms(p.unlock) <= asOf);
+    teasers = allPins.filter(p => ms(p.unlock) > asOf).map(p => ({ id: p.id, lat: r(p.lat), lng: r(p.lng), view: p.view || 'region' }));
+  }
+  function dateBar() {
+    if (!PREVIEW) return null;
+    const bar = el('div', 'map-asof');
+    if (!pkey || pkeyErr === 'key') {
+      bar.innerHTML = `<span>👁 Aperçu · ${pkeyErr === 'key' ? 'wrong key, try again' : 'preview key'}:</span><input type="password" autocomplete="off" aria-label="Preview key"><button class="btn">OK</button>`;
+      const inp = bar.querySelector('input');
+      const go = async () => { pkey = inp.value.trim(); try { localStorage.setItem('map.pkey', pkey); } catch {} try { await load(); } catch {} draw(); };
+      bar.querySelector('button').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+      return bar;
+    }
+    if (!allPins) { bar.textContent = pkeyErr === 'empty' ? '👁 Preview copy is empty (run the seed script)' : '👁 Preview: loading…'; return bar; }
+    const fmt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const today = new Date(); today.setHours(23, 59, 0, 0);
+    const opts = [{ t: today.getTime(), label: `Aujourd'hui · today (${fmt(today)})` }];
+    const byDay = {};
+    for (const p of allPins) { const d = dayOf(ms(p.unlock) + 3600000); if (ms(p.unlock) > today.getTime()) (byDay[d] ||= []).push(p.name); }
+    for (const d of Object.keys(byDay).sort()) opts.push({ t: +new Date(d + 'T23:59:00+01:00'), label: `${fmt(d + 'T12:00')} · + ${byDay[d].join(', ')}` });
+    for (const [d, what] of [['2027-06-18', 'arrivée · trip day 1'], ['2027-06-21', 'Épernay · day 4'], ['2027-06-23', 'tout ouvert · last day']])
+      if (!opts.some(o => dayOf(o.t) === d)) opts.push({ t: +new Date(d + 'T23:59:00+02:00'), label: `${fmt(d + 'T12:00')} · ${what}` });
+    opts.sort((a, b) => a.t - b.t);
+    const near = opts.reduce((best, o) => Math.abs(o.t - asOf) < Math.abs(best.t - asOf) ? o : best, opts[0]);
+    bar.innerHTML = `<label>👁 Aperçu au · preview as of <select aria-label="Preview date">${opts.map(o => `<option value="${o.t}"${o === near ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>
+      <span class="map-asof-n">${pins.length} open · ${allPins.length - pins.length} locked</span>`;
+    bar.querySelector('select').onchange = e => { asOf = +e.target.value; applyDate(); sel = null; box = null; in3d = null; draw(); };
+    return bar;
   }
 
   /* ---------- screen ---------- */
@@ -178,7 +225,7 @@ const TripMap = (() => {
       const towns = GEO.towns.filter(t => t.big).map(t => ({ id: 'town-' + t.n, town: t.n, name: `the centre of ${t.n}`, lat: t.lat, lng: t.lng }));
       return towns.sort((a, b) => km(a, forPin) - km(b, forPin))[0];
     }
-    const day = forPin?.day || new Date().toISOString().slice(0, 10);
+    const day = forPin?.day || dayOf(asOf);   // (the preview date, else today)
     return hotels.filter(h => !h.from || h.from <= day).pop() || hotels[0];
   }
 
@@ -193,6 +240,7 @@ const TripMap = (() => {
     h.querySelector('.home').onclick = close;
     h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; box = null; in3d = null; draw(); } };
     page.append(h);
+    const asof = dateBar(); if (asof) page.append(asof);
     const body = el('div', 'map-body');
     const wrap = el('div', 'map-wrap');
     const svg = document.createElementNS(NS, 'svg');
@@ -421,7 +469,7 @@ const TripMap = (() => {
     const at = p => c ? project3d(c, p.lat, p.lng) : P(v, p.lat, p.lng);
     let s = '';
     if (!r) {   // the drive from CDG, once its pin is unlocked
-      const cdg = pins.find(p => p.id === 'cdg');
+      const cdg = pins.find(p => p.kind === 'airport');   // (v1.51: the CDG pin is p10, kind 'airport')
       if (cdg) s += `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>`;
     }
     const items = [], spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
@@ -466,7 +514,7 @@ const TripMap = (() => {
     if (!p) {
       side.append(el('div', 'map-intro', view === 'region'
         ? `<h2>La Champagne</h2><p>Tap a pin to see what it is and how we get there. Gold <b>?</b> pins are places still to be revealed…</p>`
-        : `<h2>De Paris à Reims</h2><p>${pins.find(x => x.id === 'cdg') ? 'Tap the ✈ to see the drive from the airport.' : 'How we get from the airport to Champagne is still a secret… 🤫'}</p>`));
+        : `<h2>De Paris à Reims</h2><p>${pins.find(x => x.kind === 'airport') ? 'Tap the ✈ to see the drive from the airport.' : 'How we get from the airport to Champagne is still a secret… 🤫'}</p>`));
       side.append(finePrint());
       return;
     }
@@ -475,7 +523,7 @@ const TripMap = (() => {
     if (p.blurb) c.append(el('p', 'map-blurb', esc(p.blurb)));
     if (p.fr) c.append(el('p', 'map-fr', `« ${esc(p.fr)} »`));
     let lg = null, from = null;
-    if (p.id === 'cdg') {
+    if (p.kind === 'airport') {
       lg = { mode: 'driver', km: p.km || 145, min: p.min || 90 };
       c.append(el('div', 'map-leg', `🚘 <b>Paris-CDG → Reims</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} by car, with our driver`));
     } else if ((from = hub(p)) && from.id !== p.id) {
@@ -487,10 +535,11 @@ const TripMap = (() => {
     const btns = el('div', 'map-btns');
     if (lg) { const b = el('button', 'btn', '▶ Montrer le chemin · show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
     // (with ?preview, e.g. ?map&preview&mute, the button shows before its far end unlocks, so Jamie can watch it now)
-    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && (PREVIEW || (pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to))));
+    // shown once both ends are open (in preview: by the chosen date)
+    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
     if (fl) { const b = el('button', 'btn fly', '🎥 Vol en 3D · fly there'); b.onclick = () => fly(fl); btns.append(b); }
     const gm = el('a', 'btn ghost', '📍 Ouvrir dans Google Maps');
-    gm.href = from && p.id !== 'cdg'
+    gm.href = from && p.kind !== 'airport'
       // v1.50: names, not bare coordinates, so Google shows "Domaine Les Crayères → Reims Cathedral" (the coordinate
       // origin read as "rue Robespierre"); from the hotel of that day once it's unlocked, else the town centre
       ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(gmPlace(from))}&destination=${encodeURIComponent(gmPlace(p))}&travelmode=${lg?.mode === 'walk' ? 'walking' : 'driving'}`
@@ -541,7 +590,7 @@ const TripMap = (() => {
     svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove());
     let line, depth = null;   // (depth: left from v1.45; the 3D view no longer has a mover)
     const c3 = in3d && views3d?.[in3d];
-    if (p.id === 'cdg') line = svg.querySelector('#route-paris');
+    if (p.kind === 'airport') line = svg.querySelector('#route-paris');
     else if (c3) {   // v1.45: the same gentle bend, laid on the ground and seen through the 3D camera
       const mLon = 111200 * Math.cos(rad(from.lat)), M = 111200;
       const a = [from.lng * mLon, from.lat * M], b = [p.lng * mLon, p.lat * M];
@@ -577,7 +626,7 @@ const TripMap = (() => {
       const to = { x: Math.max(0, Math.min(c3.W - w, cx - w / 2)), y: Math.max(0, Math.min(c3.H - h, cy - h / 2)), w, h };
       const vb = svg.viewBox.baseVal, from = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
       const set = b => { svg.setAttribute('viewBox', `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`); svg.style.setProperty('--k', (1000 / b.w).toFixed(4)); };
-      const t0 = performance.now(), zoomD = 1000, dur = 1800;
+      const t0 = performance.now(), zoomD = 1000, dur = 5400;   // v1.51: the line draws at a third of the old speed
       const step = t => {
         const kz = Math.min(1, (t - t0) / zoomD), ez = kz < .5 ? 4 * kz ** 3 : 1 - (-2 * kz + 2) ** 3 / 2;
         set({ x: from.x + (to.x - from.x) * ez, y: from.y + (to.y - from.y) * ez, w: from.w + (to.w - from.w) * ez, h: from.h + (to.h - from.h) * ez });
@@ -593,7 +642,7 @@ const TripMap = (() => {
       : '<g class="deuche"><path d="M-15,1 C-15,-9 -9,-15 0,-15 C9,-15 14,-8 15,-2 L15,1Z"/><rect x="-9" y="-12" width="15" height="5" rx="2" class="roof"/><circle cx="-8" cy="2" r="3.4"/><circle cx="9" cy="2" r="3.4"/></g>';
     svg.append(mover);
     const zk0 = c3 ? 1000 / c3.W : v.W / (box || full(v)).w;
-    const dur = Math.min(6500, 2200 + L * zk0 * 8), t0 = performance.now();
+    const dur = 3 * Math.min(6500, 2200 + L * zk0 * 8), t0 = performance.now();   // v1.51: a third of the old speed (the user)
     const step = t => {
       const zk = v.W / (svg.viewBox.baseVal.width || v.W);   // zoom factor now (she may zoom while it drives): keep its size
       const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
