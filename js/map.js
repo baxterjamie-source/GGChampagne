@@ -225,7 +225,9 @@ const TripMap = (() => {
       const towns = GEO.towns.filter(t => t.big).map(t => ({ id: 'town-' + t.n, town: t.n, name: `the centre of ${t.n}`, lat: t.lat, lng: t.lng }));
       return towns.sort((a, b) => km(a, forPin) - km(b, forPin))[0];
     }
-    const day = forPin?.day || dayOf(asOf);   // (the preview date, else today)
+    // the pin's own trip day (its itemId starts d1… = Fri 18 June), else the preview date / today
+    const dn = /^d(\d)-/.exec(forPin?.itemId || '')?.[1];
+    const day = forPin?.day || (dn ? `2027-06-${17 + +dn}` : dayOf(asOf));
     return hotels.filter(h => !h.from || h.from <= day).pop() || hotels[0];
   }
 
