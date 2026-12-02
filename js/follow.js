@@ -57,7 +57,7 @@ const Follow = (() => {
   /* ---------- sign up ---------- */
   function signUp() {
     const b = show('Suivez-nous · <i>follow along by email</i>');
-    const f = el('form', 'follow-form', `<p class="follow-lead">Follow Steph's Champagne adventure: a short email when something new arrives. Pick what you'd like, and change or stop it any time from the link in every email.</p>
+    const f = el('form', 'follow-form', `<p class="follow-lead">Steph is already subscribed, but you too can follow Steph's Champagne adventure: a short email when something new arrives. Pick what you'd like, and change or stop it any time from the link in every email.</p>
       <label>Your name <input name="name" required maxlength="60" autocomplete="name"></label>
       <label>Your email <input name="email" type="email" required maxlength="190" autocomplete="email"></label>
       <fieldset><legend>What would you like?</legend>${checks()}</fieldset>
