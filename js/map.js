@@ -1,14 +1,14 @@
-/* « La carte » : the trip map (v1.32). Plan: reveal_app/MENU_IDEAS.md §3 and STATUS.md (trip map, 30 Nov + 1 Dec).
+﻿/* Â« La carte Â» : the trip map (v1.32). Plan: reveal_app/MENU_IDEAS.md Â§3 and STATUS.md (trip map, 30 Nov + 1 Dec).
    Decisions:
    - a painted base map true to the real geography (an OpenStreetMap trace repainted by Gemini; until then the base
      below is drawn in code from real coordinates, same projection, so pins don't move when the painting arrives)
-   - pins open a card: a few lines, getting there (distance + time from our hotel, ALWAYS shown; ≤ ~2 km = we walk,
-     drawn as S & J walking; more = the little blue 2CV with its driver), « Ouvrir dans Google Maps »,
-     and our 🍾 average from « Notez-le ! »
+   - pins open a card: a few lines, getting there (distance + time from our hotel, ALWAYS shown; â‰¤ ~2 km = we walk,
+     drawn as S & J walking; more = the little blue 2CV with its driver), Â« Ouvrir dans Google Maps Â»,
+     and our ðŸ¾ average from Â« Notez-le ! Â»
    - SECRECY: pins live in Firestore (champagneTrip_pins) with an `unlock` date, and a Firestore rule refuses to send a
      pin before its date; a separate open list of teasers (champagneTrip_teasers: a rounded position + date, no name)
-     draws gold « ? » pins where something is still to come
-   - a second view « De Paris à Reims »: Paris-CDG → Reims by car with a driver (the user, 1 Dec)
+     draws gold Â« ? Â» pins where something is still to come
+   - a second view Â« De Paris Ã  Reims Â»: Paris-CDG â†’ Reims by car with a driver (the user, 1 Dec)
    - town plans, the fly-overs (Earth Studio, played on the weekly reveal) and the painted base come later */
 'use strict';
 
@@ -27,13 +27,13 @@ const TripMap = (() => {
   /* ---------- the two views: bounds in lat/lng, drawn into a viewBox with true proportions ---------- */
   const COS = Math.cos(49.1 * Math.PI / 180);
   const VIEWS = {
-    region: { s: 48.915, n: 49.305, w: 3.70, e: 4.30, W: 1000 },     // Reims → Épernay → the Côte des Blancs
-    paris: { s: 48.72, n: 49.40, w: 2.20, e: 4.45, W: 1000 },        // Paris-CDG → Reims (room east of Reims for its label)
+    region: { s: 48.915, n: 49.305, w: 3.70, e: 4.30, W: 1000 },     // Reims â†’ Ã‰pernay â†’ the CÃ´te des Blancs
+    paris: { s: 48.72, n: 49.40, w: 2.20, e: 4.45, W: 1000 },        // Paris-CDG â†’ Reims (room east of Reims for its label)
   };
   for (const v of Object.values(VIEWS)) v.H = Math.round(v.W * (v.n - v.s) / ((v.e - v.w) * COS));
   const P = (v, lat, lng) => [(lng - v.w) / (v.e - v.w) * v.W, (v.n - lat) / (v.n - v.s) * v.H];
   const path = (v, pts) => pts.map(([la, ln], i) => { const [x, y] = P(v, la, ln); return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`; }).join('');
-  const smooth = (v, pts) => {   // a soft curve through the points (Catmull-Rom → Bézier)
+  const smooth = (v, pts) => {   // a soft curve through the points (Catmull-Rom â†’ BÃ©zier)
     const p = pts.map(([la, ln]) => P(v, la, ln));
     let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
     for (let i = 0; i < p.length - 1; i++) {
@@ -45,19 +45,25 @@ const TripMap = (() => {
   };
 
   /* ---------- base images, in EXACTLY the VIEWS projection (reveal_app/tools/map_trace.js draws the trace from
-     OpenStreetMap; v1.39: Gemini repainted it as a vintage watercolour map, ART_PROMPTS EE). Map data © OpenStreetMap contributors (ODbL). ---------- */
+     OpenStreetMap; v1.39: Gemini repainted it as a vintage watercolour map, ART_PROMPTS EE). Map data Â© OpenStreetMap contributors (ODbL). ---------- */
   const BASE = { region: 'map/region_painted.jpg' };
   // v1.44 (the user chose "hybrid"): a Gemini watercolour wash under each town plan (roofs, parks, water, trees, vines;
   // ART_PROMPTS GG, traced by reveal_app/tools/town_trace.js in exactly the town box); the app inks the real streets on top
   const TOWN_PAINT = { reims: 'map/town_reims_painted.jpg' };
   // v1.45 (the user: "3D painterly would give much more sense of the place, the height, the greenery, the streetscape"):
   // zooming into a town (or showing a route inside it) cross-fades into a painted 3D view from the south. Earth Studio
-  // rendered it from a known camera (reveal_app/tools/town_view_esp.js → js/town_views.json), Gemini painted it
+  // rendered it from a known camera (reveal_app/tools/town_view_esp.js â†’ js/town_views.json), Gemini painted it
   // (ART_PROMPTS GG2), and pins and routes are projected onto it with that same camera.
   const TOWN3D = { reims: 'map/reims_view_painted.jpg' };
   let views3d = null, in3d = null;   // in3d: the town whose 3D view is showing
+  // v1.46: Â« Vol en 3D Â», Earth Studio fly-overs between two pins (reveal_app/tools/flyover_esp.js â†’ cloud render â†’
+  // reveal_app/video, copied by sync_assets.ps1 from the 'video/â€¦' paths here; loaded only when played). Keyed by the two
+  // pin ids, so the button shows only once Firestore has unlocked BOTH ends (a hotel stays hidden until its reveal).
+  const FLIGHTS = [
+    { from: 'p11', to: 'p01', video: 'video/fly_01.mp4' },   // the chÃ¢teau in its park â†’ orbit round â†’ the cathedral's west front
+  ];
   const rad = d => d * Math.PI / 180;
-  function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
+  function project3d(c, lat, lng, alt) {   // â†’ [x, y, depth in m] in the c.W Ã— c.H picture (same maths as the tool)
     const M = 111200, mLon = M * Math.cos(rad(c.cam.lat));
     const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? c.target.alt) - c.cam.alt];
     const t = [(c.target.lon - c.cam.lon) * mLon, (c.target.lat - c.cam.lat) * M, c.target.alt - c.cam.alt];
@@ -82,17 +88,17 @@ const TripMap = (() => {
     road: [[49.245, 4.030], [49.215, 4.010], [49.180, 3.995], [49.140, 3.985], [49.105, 3.980], [49.080, 3.978], [49.060, 3.965], [49.046, 3.958]],
     roadBlancs: [[49.040, 3.955], [49.010, 3.985], [48.985, 4.000], [48.970, 4.012], [48.945, 4.025]],
     towns: [
-      { n: 'Reims', lat: 49.2583, lng: 4.0317, big: true }, { n: 'Épernay', lat: 49.0400, lng: 3.9590, big: true },
-      { n: 'Hautvillers', lat: 49.0800, lng: 3.9440 }, { n: 'Aÿ', lat: 49.0550, lng: 4.0040 }, { n: 'Champillon', lat: 49.0850, lng: 3.9800 },
+      { n: 'Reims', lat: 49.2583, lng: 4.0317, big: true }, { n: 'Ã‰pernay', lat: 49.0400, lng: 3.9590, big: true },
+      { n: 'Hautvillers', lat: 49.0800, lng: 3.9440 }, { n: 'AÃ¿', lat: 49.0550, lng: 4.0040 }, { n: 'Champillon', lat: 49.0850, lng: 3.9800 },
       { n: 'Verzenay', lat: 49.1580, lng: 4.1470 }, { n: 'Bouzy', lat: 49.0780, lng: 4.1450 }, { n: 'Cramant', lat: 48.9860, lng: 3.9990 },
       { n: 'Avize', lat: 48.9730, lng: 4.0110 }, { n: 'Le Mesnil-sur-Oger', lat: 48.9460, lng: 4.0220 }, { n: 'Rilly-la-Montagne', lat: 49.1660, lng: 4.0450 },
     ],
-    paris: [{ n: 'Paris', lat: 48.8566, lng: 2.3522, big: true }, { n: 'Reims', lat: 49.2583, lng: 4.0317, big: true }, { n: 'Château-Thierry', lat: 49.0460, lng: 3.4030 }, { n: 'Épernay', lat: 49.0400, lng: 3.9590 }],
+    paris: [{ n: 'Paris', lat: 48.8566, lng: 2.3522, big: true }, { n: 'Reims', lat: 49.2583, lng: 4.0317, big: true }, { n: 'ChÃ¢teau-Thierry', lat: 49.0460, lng: 3.4030 }, { n: 'Ã‰pernay', lat: 49.0400, lng: 3.9590 }],
     marneParis: [[48.82, 2.42], [48.86, 2.60], [48.95, 2.85], [48.96, 3.05], [49.02, 3.25], [49.045, 3.40], [49.07, 3.60], [49.075, 3.80], [49.046, 3.962], [49.03, 4.10], [48.98, 4.25]],
     a4: [[49.0097, 2.5479], [48.97, 2.68], [48.94, 2.85], [48.98, 3.10], [49.03, 3.35], [49.06, 3.55], [49.13, 3.75], [49.20, 3.92], [49.235, 4.00], [49.241, 4.047]],
   };
 
-  /* ---------- distances: straight line × a road factor (≈), walking under ~2 km (the user's rule) ---------- */
+  /* ---------- distances: straight line Ã— a road factor (â‰ˆ), walking under ~2 km (the user's rule) ---------- */
   const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLn = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
   function leg(from, to) {
     const road = km(from, to) * 1.3;
@@ -137,6 +143,7 @@ const TripMap = (() => {
   }
   function close() {
     cancelAnimationFrame(anim);
+    document.querySelector('.map-fly .map-fly-x')?.click();   // leaving the map also closes a fly-over
     if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
     page.classList.remove('shown'); setTimeout(() => page.classList.remove('active'), 400);
     document.dispatchEvent(new Event('lessonclosed'));
@@ -158,9 +165,9 @@ const TripMap = (() => {
     cancelAnimationFrame(anim);
     const v = VIEWS[view];
     page.innerHTML = '';
-    const h = el('header', 'lesson-head', `<button class="round home" aria-label="Menu" title="Menu · back">⌂</button>
-      <span class="lesson-title">La carte · <i>${view === 'region' ? 'la Champagne' : 'de Paris à Reims'}</i></span>
-      <nav class="lesson-tabs map-tabs"><button data-v="region" class="${view === 'region' ? 'on' : ''}">La région</button><button data-v="paris" class="${view === 'paris' ? 'on' : ''}">✈️ Paris → Reims</button></nav>`);
+    const h = el('header', 'lesson-head', `<button class="round home" aria-label="Menu" title="Menu Â· back">âŒ‚</button>
+      <span class="lesson-title">La carte Â· <i>${view === 'region' ? 'la Champagne' : 'de Paris Ã  Reims'}</i></span>
+      <nav class="lesson-tabs map-tabs"><button data-v="region" class="${view === 'region' ? 'on' : ''}">La rÃ©gion</button><button data-v="paris" class="${view === 'paris' ? 'on' : ''}">âœˆï¸ Paris â†’ Reims</button></nav>`);
     h.querySelector('.home').onclick = close;
     h.querySelector('.map-tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; sel = null; box = null; in3d = null; draw(); } };
     page.append(h);
@@ -180,16 +187,16 @@ const TripMap = (() => {
       svg3.setAttribute('class', 'map-svg map-3d'); svg3.setAttribute('viewBox', `0 0 ${c.W} ${c.H}`);
       svg3.style.setProperty('--k', (1000 / c.W).toFixed(4));   // pins the same size on screen as on the flat map
       svg3.innerHTML = `<image href="${assetUrl('images/' + TOWN3D[in3d])}" width="${c.W}" height="${c.H}" preserveAspectRatio="none"/>
-        <text x="${c.W - 14}" y="${c.H - 14}" class="map-credit">Painted from Google Earth · © Google</text>` + overlays(v, c);
+        <text x="${c.W - 14}" y="${c.H - 14}" class="map-credit">Painted from Google Earth Â· Â© Google</text>` + overlays(v, c);
       frame.append(svg3);
-      const z = el('div', 'map-zoom zoomed', `<button data-z="all" class="all" aria-label="Toute la carte · whole map" title="Toute la carte · whole map">⤢</button>`);
+      const z = el('div', 'map-zoom zoomed', `<button data-z="all" class="all" aria-label="Toute la carte Â· whole map" title="Toute la carte Â· whole map">â¤¢</button>`);
       z.onclick = () => leave3d();
       frame.append(z);
       svg3.addEventListener('click', e => { const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
     } else frame.append(svg);
     wrap.append(frame);
-    if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
-    else if (err) wrap.append(el('p', 'map-note', '📶 Offline: showing the map without pins.'));
+    if (err === 'rules') wrap.append(el('p', 'map-note', 'âš™ï¸ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
+    else if (err) wrap.append(el('p', 'map-note', 'ðŸ“¶ Offline: showing the map without pins.'));
     body.append(wrap);
     const side = el('div', 'map-side');
     body.append(side);
@@ -230,7 +237,7 @@ const TripMap = (() => {
     };
     anim = requestAnimationFrame(step);
   }
-  /* ---------- zoom by hand (v1.36, the user: "add zoom out once zoomed in"): ＋ － ⤢ on the map, drag to pan,
+  /* ---------- zoom by hand (v1.36, the user: "add zoom out once zoomed in"): ï¼‹ ï¼ â¤¢ on the map, drag to pan,
      pinch on the phone, the wheel on the computer ---------- */
   let dragged = false;
   const MIN_KM = 0.8;   // the closest we go: about 800 m across
@@ -256,9 +263,9 @@ const TripMap = (() => {
     svg.style.touchAction = box ? 'none' : 'pan-y';   // zoomed: our fingers pan the map; whole map: the page scrolls
   }
   function controls(wrap, svg, v) {
-    const c = el('div', 'map-zoom', `<button data-z="in" aria-label="Zoom avant · zoom in" title="Zoom avant · zoom in">＋</button>
-      <button data-z="out" aria-label="Zoom arrière · zoom out" title="Zoom arrière · zoom out">－</button>
-      <button data-z="all" class="all" aria-label="Toute la carte · whole map" title="Toute la carte · whole map">⤢</button>`);
+    const c = el('div', 'map-zoom', `<button data-z="in" aria-label="Zoom avant Â· zoom in" title="Zoom avant Â· zoom in">ï¼‹</button>
+      <button data-z="out" aria-label="Zoom arriÃ¨re Â· zoom out" title="Zoom arriÃ¨re Â· zoom out">ï¼</button>
+      <button data-z="all" class="all" aria-label="Toute la carte Â· whole map" title="Toute la carte Â· whole map">â¤¢</button>`);
     c.onclick = e => {
       const z = e.target.closest('[data-z]')?.dataset.z; if (!z) return;
       const b = box || full(v), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
@@ -298,7 +305,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.45')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.46')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
@@ -330,7 +337,7 @@ const TripMap = (() => {
     const paint = TOWN_PAINT[name];
     let s = `<g class="map-townplan${paint ? ' painted' : ''}" data-town="${name}"><rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
     if (paint) s += `<image href="${assetUrl('images/' + paint)}" x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" preserveAspectRatio="none"/>`;
-    // one combined path per kind (≈14 per town instead of thousands): far lighter to redraw while gliding.
+    // one combined path per kind (â‰ˆ14 per town instead of thousands): far lighter to redraw while gliding.
     // Painted towns: the wash already has the land and water, so only the streets are drawn, each with a brown ink edge
     const PAINTED = new Set(['built', 'park', 'wood', 'vine', 'water', 'canal', 'river', 'rail']);
     const kinds = ORDER.filter(([k]) => !(paint && PAINTED.has(k)));
@@ -358,10 +365,10 @@ const TripMap = (() => {
       <rect width="${v.W}" height="${v.H}" fill="url(#paper)"/>
       ${r ? `<image href="${assetUrl('images/' + BASE.region)}" width="${v.W}" height="${v.H}" preserveAspectRatio="none"/>
         ${box ? townLayer(v, townAt(v, box)) : ''}
-        <text x="${v.W - 8}" y="${v.H - 8}" class="map-credit">© OpenStreetMap contributors</text>
-        <text ${xy(v, 49.062, 3.80)} class="map-rlabel">la Marne</text><text ${xy(v, 49.140, 3.96)} class="map-flabel">Montagne de Reims</text><text ${xy(v, 48.955, 3.955)} class="map-flabel" transform="rotate(-62 ${P(v, 48.955, 3.955).join(' ')})">Côte des Blancs</text>`
+        <text x="${v.W - 8}" y="${v.H - 8}" class="map-credit">Â© OpenStreetMap contributors</text>
+        <text ${xy(v, 49.062, 3.80)} class="map-rlabel">la Marne</text><text ${xy(v, 49.140, 3.96)} class="map-flabel">Montagne de Reims</text><text ${xy(v, 48.955, 3.955)} class="map-flabel" transform="rotate(-62 ${P(v, 48.955, 3.955).join(' ')})">CÃ´te des Blancs</text>`
         : `<path d="${smooth(v, GEO.marneParis)}" class="map-river"/><path d="${smooth(v, GEO.a4)}" class="map-road wide"/>
-        <text ${xy(v, 48.93, 3.02)} class="map-rlabel">la Marne</text><text ${xy(v, 49.12, 3.38)} class="map-flabel">A4 · l'autoroute de l'Est</text>`}
+        <text ${xy(v, 48.93, 3.02)} class="map-rlabel">la Marne</text><text ${xy(v, 49.12, 3.38)} class="map-flabel">A4 Â· l'autoroute de l'Est</text>`}
       ${towns.map(t => { const [x, y] = P(v, t.lat, t.lng); return `<g class="map-town${t.big ? ' big' : ''}"><circle cx="${x}" cy="${y}" r="${t.big ? 12 : 7}"/><text x="${x + (t.big ? 18 : 12)}" y="${y + (t.big ? 15 : 9)}">${t.n}</text></g>`; }).join('')}
       <g class="map-rose" transform="translate(${v.W - 80} ${v.H - 100}) scale(1.6)"><circle r="26"/><path d="M0,-24 L6,0 L0,24 L-6,0Z"/><text y="-30">N</text></g>
       ${scaleBar(v)}`;
@@ -382,7 +389,7 @@ const TripMap = (() => {
       const cdg = pins.find(p => p.id === 'cdg');
       if (cdg) s += `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>`;
     }
-    const spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
+    const spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one Â« ? Â» each
     for (const t of teasers) {
       if (have.has(t.id) || !inView({ ...t, view: t.view })) continue;
       const [x, y] = at(t), key = `${Math.round(x)},${Math.round(y)}`;
@@ -392,44 +399,46 @@ const TripMap = (() => {
     // far pins first, so nearer ones (lower in the 3D picture) sit on top
     for (const p of pins.filter(inView).sort((a, b) => c ? b.lat - a.lat : 0)) {
       const [x, y] = at(p), avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
-      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="28" cy="-22" class="hit"/></g>`;
+      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-20">${ICON[p.kind] || 'â€¢'}</text>${avg ? `<text class="avg" y="-42">ðŸ¾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="28" cy="-22" class="hit"/></g>`;
     }
     return s;
   }
-  const ICON = { hotel: '🏰', house: '🍾', restaurant: '🍽', sight: '⛪', airport: '✈', village: '🍇', activity: '✨' };
+  const ICON = { hotel: 'ðŸ°', house: 'ðŸ¾', restaurant: 'ðŸ½', sight: 'â›ª', airport: 'âœˆ', village: 'ðŸ‡', activity: 'âœ¨' };
 
   function card(side, v, svg) {
     const p = pins.find(x => x.id === sel);
     if (!p) {
       side.append(el('div', 'map-intro', view === 'region'
-        ? `<h2>La Champagne</h2><p>Tap a pin to see what it is and how we get there. Gold <b>?</b> pins are places still to be revealed…</p>`
-        : `<h2>De Paris à Reims</h2><p>${pins.find(x => x.id === 'cdg') ? 'Tap the ✈ to see the drive from the airport.' : 'How we get from the airport to Champagne is still a secret… 🤫'}</p>`));
+        ? `<h2>La Champagne</h2><p>Tap a pin to see what it is and how we get there. Gold <b>?</b> pins are places still to be revealedâ€¦</p>`
+        : `<h2>De Paris Ã  Reims</h2><p>${pins.find(x => x.id === 'cdg') ? 'Tap the âœˆ to see the drive from the airport.' : 'How we get from the airport to Champagne is still a secretâ€¦ ðŸ¤«'}</p>`));
       side.append(finePrint());
       return;
     }
     const c = el('div', 'map-card');
     c.append(el('h2', '', `${ICON[p.kind] || ''} ${esc(p.name)}`));
     if (p.blurb) c.append(el('p', 'map-blurb', esc(p.blurb)));
-    if (p.fr) c.append(el('p', 'map-fr', `« ${esc(p.fr)} »`));
+    if (p.fr) c.append(el('p', 'map-fr', `Â« ${esc(p.fr)} Â»`));
     let lg = null, from = null;
     if (p.id === 'cdg') {
       lg = { mode: 'driver', km: p.km || 145, min: p.min || 90 };
-      c.append(el('div', 'map-leg', `🚘 <b>Paris-CDG → Reims</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} by car, with our driver`));
+      c.append(el('div', 'map-leg', `ðŸš˜ <b>Paris-CDG â†’ Reims</b><br>â‰ˆ ${fmtKm(lg.km)} Â· â‰ˆ ${fmtMin(lg.min)} by car, with our driver`));
     } else if ((from = hub(p)) && from.id !== p.id) {
       lg = leg(from, p);
-      c.append(el('div', 'map-leg', `${lg.mode === 'walk' ? '🚶‍♀️🚶' : '🚙'} <b>From ${esc(from.name)}</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} ${lg.mode === 'walk' ? 'on foot' : 'by car (our 2CV and its driver)'}`));
+      c.append(el('div', 'map-leg', `${lg.mode === 'walk' ? 'ðŸš¶â€â™€ï¸ðŸš¶' : 'ðŸš™'} <b>From ${esc(from.name)}</b><br>â‰ˆ ${fmtKm(lg.km)} Â· â‰ˆ ${fmtMin(lg.min)} ${lg.mode === 'walk' ? 'on foot' : 'by car (our 2CV and its driver)'}`));
     }
     const avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
-    if (avg) c.append(el('p', 'map-avg', `Our rating: 🍾 ${(Math.round(avg * 2) / 2).toString().replace('.', ',')} / 5`));
+    if (avg) c.append(el('p', 'map-avg', `Our rating: ðŸ¾ ${(Math.round(avg * 2) / 2).toString().replace('.', ',')} / 5`));
     const btns = el('div', 'map-btns');
-    if (lg) { const b = el('button', 'btn', '▶ Montrer le chemin · show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
-    const gm = el('a', 'btn ghost', '📍 Ouvrir dans Google Maps');
+    if (lg) { const b = el('button', 'btn', 'â–¶ Montrer le chemin Â· show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
+    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
+    if (fl) { const b = el('button', 'btn fly', 'ðŸŽ¥ Vol en 3D Â· fly there'); b.onclick = () => fly(fl); btns.append(b); }
+    const gm = el('a', 'btn ghost', 'ðŸ“ Ouvrir dans Google Maps');
     gm.href = from && p.id !== 'cdg'
       ? `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${p.lat},${p.lng}&travelmode=${lg?.mode === 'walk' ? 'walking' : 'driving'}`
       : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
     gm.target = '_blank'; gm.rel = 'noopener';
     btns.append(gm);
-    const back = el('button', 'link-btn', '← Toute la carte · whole map');
+    const back = el('button', 'link-btn', 'â† Toute la carte Â· whole map');
     back.onclick = () => { svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => x.remove()); sel = null; if (in3d) leave3d(); else glide(svg, v, full(v), draw); };
     c.append(btns, back);
     side.append(c, finePrint());
@@ -442,6 +451,28 @@ const TripMap = (() => {
     if (view === 'region' && lg.km < 15) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => showRoute(svg, v, p, from, lg)); }
     else if (box && view === 'region') glide(svg, v, full(v), () => showRoute(svg, v, p, from, lg));
     else showRoute(svg, v, p, from, lg);
+  }
+  // the fly-over plays over the map: tap to pause, âœ• / Esc to close, â†» at the end (silent; Earth Studio's credit is in the picture)
+  function fly(fl) {
+    const a = pins.find(x => x.id === fl.from), b = pins.find(x => x.id === fl.to);
+    document.querySelector('.map-fly')?.remove();   // on <body>, so a redraw of the map can't wipe it
+    const o = el('div', 'map-fly', `<div class="map-fly-box"><video playsinline muted preload="auto"></video>
+      <button class="round map-fly-x" aria-label="Fermer Â· close" title="Fermer Â· close">âœ•</button>
+      <button class="btn map-fly-again" hidden>â†» Revoir Â· replay</button></div>
+      <p class="map-fly-cap">ðŸŽ¥ ${esc(a?.name || 'â€¦')} â†’ ${esc(b?.name || 'â€¦')}</p>`);
+    document.body.append(o); requestAnimationFrame(() => o.classList.add('shown'));
+    const vid = o.querySelector('video'), again = o.querySelector('.map-fly-again');
+    vid.muted = true; vid.setAttribute('playsinline', ''); vid.src = assetUrl(fl.video);
+    const go = () => { again.hidden = true; vid.currentTime = 0; vid.play().catch(() => {}); };
+    vid.addEventListener('canplay', () => vid.play().catch(() => {}), { once: true });
+    vid.onended = () => { again.hidden = false; };
+    vid.onclick = () => vid.paused ? vid.play().catch(() => {}) : vid.pause();
+    again.onclick = go;
+    const shut = () => { vid.pause(); document.removeEventListener('keydown', esc_); o.classList.remove('shown'); setTimeout(() => o.remove(), 300); };
+    const esc_ = e => { if (e.key === 'Escape') shut(); };
+    o.querySelector('.map-fly-x').onclick = shut;
+    o.onclick = e => { if (e.target === o) shut(); };
+    document.addEventListener('keydown', esc_);
   }
   const finePrint = () => el('p', 'fine-print', '* Not all items here are in the final itinerary, please consult your trip coordinator for details.');
 
@@ -476,7 +507,7 @@ const TripMap = (() => {
     const L = line.getTotalLength();
     line.style.strokeDasharray = `${L}`; line.style.strokeDashoffset = `${L}`;
     const mover = document.createElementNS(NS, 'g'); mover.setAttribute('class', 'map-mover');
-    mover.innerHTML = lg.mode === 'walk' ? '<text>🚶‍♀️🚶</text>'
+    mover.innerHTML = lg.mode === 'walk' ? '<text>ðŸš¶â€â™€ï¸ðŸš¶</text>'
       : lg.mode === 'driver' ? '<g class="limo"><rect x="-16" y="-9" width="32" height="10" rx="4"/><rect x="-9" y="-15" width="17" height="8" rx="3"/><circle cx="-9" cy="2" r="3.2"/><circle cx="9" cy="2" r="3.2"/></g>'
       : '<g class="deuche"><path d="M-15,1 C-15,-9 -9,-15 0,-15 C9,-15 14,-8 15,-2 L15,1Z"/><rect x="-9" y="-12" width="15" height="5" rx="2" class="roof"/><circle cx="-8" cy="2" r="3.4"/><circle cx="9" cy="2" r="3.4"/></g>';
     svg.append(mover);
@@ -500,5 +531,6 @@ const TripMap = (() => {
     open, openFromMenu: () => { open(); return true; },
     menuLabel: () => 'Map & directions',
     _geo: GEO, _views: VIEWS, _P: P,   // for the base-map trace tool
+    _fly: i => fly(FLIGHTS[i]),        // dev: play a fly-over before its pins unlock (testing only)
   };
 })();
