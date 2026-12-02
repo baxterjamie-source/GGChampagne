@@ -148,14 +148,17 @@ const TripMap = (() => {
     svg.setAttribute('class', 'map-svg');
     setBox(svg, v, box || full(v));
     svg.innerHTML = base(v) + overlays(v);
-    wrap.append(svg);
+    const frame = el('div', 'map-frame');   // hugs the map (its exact proportions), so the zoom buttons sit on it
+    frame.style.setProperty('--ar', (v.W / v.H).toFixed(4));
+    frame.append(svg); wrap.append(frame);
     if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
     else if (err) wrap.append(el('p', 'map-note', '📶 Offline: showing the map without pins.'));
     body.append(wrap);
     const side = el('div', 'map-side');
     body.append(side);
     page.append(body);
-    svg.addEventListener('click', e => { const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
+    svg.addEventListener('click', e => { if (dragged) { dragged = false; return; } const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
+    if (view === 'region') controls(frame, svg, v);
     card(side, v, svg);
   }
   /* ---------- zoom (v1.34, the user: "when I click Saint-Remi the map should zoom into a map of Reims and show the
@@ -186,10 +189,74 @@ const TripMap = (() => {
       const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
       const b = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
       setBox(svg, v, b);
-      if (k < 1) anim = requestAnimationFrame(step); else { box = to.w >= v.W - 1 ? null : to; then && then(); }
+      if (k < 1) anim = requestAnimationFrame(step); else { box = to.w >= v.W - 1 ? null : to; syncControls(svg, v); then && then(); }
     };
     anim = requestAnimationFrame(step);
   }
+  /* ---------- zoom by hand (v1.36, the user: "add zoom out once zoomed in"): ＋ － ⤢ on the map, drag to pan,
+     pinch on the phone, the wheel on the computer ---------- */
+  let dragged = false;
+  const MIN_KM = 0.8;   // the closest we go: about 800 m across
+  function clampBox(v, b) {
+    const unitsPerKm = v.W / ((v.e - v.w) * 111.32 * COS);
+    const w = Math.min(v.W, Math.max(b.w, unitsPerKm * MIN_KM)), h = w * v.H / v.W;
+    return { x: Math.min(v.W - w, Math.max(0, b.x + (b.w - w) / 2)), y: Math.min(v.H - h, Math.max(0, b.y + (b.h - h) / 2)), w, h };
+  }
+  // zoom by factor f around a point (in map units); f > 1 zooms in
+  function zoomAt(svg, v, f, px, py, smooth) {
+    const b = box || full(v), w = b.w / f, h = b.h / f;
+    let to = clampBox(v, { x: px - (px - b.x) / f, y: py - (py - b.y) / f, w, h });
+    if (to.w >= v.W - 1) to = full(v);
+    ensureTown(svg, v, to.w >= v.W - 1 ? null : to);
+    if (smooth) glide(svg, v, to, () => syncControls(svg, v));
+    else { setBox(svg, v, to); box = to.w >= v.W - 1 ? null : to; syncControls(svg, v); }
+  }
+  function syncControls(svg, v) {
+    const c = svg.parentNode?.querySelector('.map-zoom');
+    if (c) c.classList.toggle('zoomed', !!box);
+    svg.style.touchAction = box ? 'none' : 'pan-y';   // zoomed: our fingers pan the map; whole map: the page scrolls
+  }
+  function controls(wrap, svg, v) {
+    const c = el('div', 'map-zoom', `<button data-z="in" aria-label="Zoom avant · zoom in" title="Zoom avant · zoom in">＋</button>
+      <button data-z="out" aria-label="Zoom arrière · zoom out" title="Zoom arrière · zoom out">－</button>
+      <button data-z="all" class="all" aria-label="Toute la carte · whole map" title="Toute la carte · whole map">⤢</button>`);
+    c.onclick = e => {
+      const z = e.target.closest('[data-z]')?.dataset.z; if (!z) return;
+      const b = box || full(v), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      svg.querySelectorAll('.map-leg-path, .map-mover').forEach(x => z === 'all' && x.remove());
+      if (z === 'in') zoomAt(svg, v, 2, cx, cy, true);
+      else if (z === 'out') zoomAt(svg, v, 0.5, cx, cy, true);
+      else { ensureTown(svg, v, null); glide(svg, v, full(v), () => syncControls(svg, v)); }
+    };
+    wrap.append(c);
+    syncControls(svg, v);
+    // map units under a screen point
+    const at = (cx, cy) => { const r = svg.getBoundingClientRect(), b = box || full(v); return [b.x + (cx - r.left) / r.width * b.w, b.y + (cy - r.top) / r.height * b.h]; };
+    svg.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e.clientX, e.clientY); zoomAt(svg, v, e.deltaY < 0 ? 1.25 : 0.8, x, y, false); }, { passive: false });
+    const pts = new Map(); let start = null;
+    svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); start = null; dragged = false; });
+    svg.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const r = svg.getBoundingClientRect();
+      if (pts.size === 2) {   // pinch
+        const [a, b2] = [...pts.values()], d = Math.hypot(a[0] - b2[0], a[1] - b2[1]);
+        if (start) { const [x, y] = at((a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2); zoomAt(svg, v, d / start, x, y, false); dragged = true; }
+        start = d;
+      } else if (pts.size === 1 && box) {   // pan while zoomed
+        const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+        if (Math.abs(dx) + Math.abs(dy) > 0) {
+          if (Math.abs(dx) + Math.abs(dy) > 2) dragged = true;
+          const b = box, k = b.w / r.width;
+          box = clampBox(v, { x: b.x - dx * k, y: b.y - dy * k, w: b.w, h: b.h });
+          setBox(svg, v, box); ensureTown(svg, v, box);
+        }
+      }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) start = null; };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
+  }
+
   let towns = null;
   async function loadTowns() {
     if (towns) return;
@@ -334,9 +401,10 @@ const TripMap = (() => {
       : lg.mode === 'driver' ? '<g class="limo"><rect x="-16" y="-9" width="32" height="10" rx="4"/><rect x="-9" y="-15" width="17" height="8" rx="3"/><circle cx="-9" cy="2" r="3.2"/><circle cx="9" cy="2" r="3.2"/></g>'
       : '<g class="deuche"><path d="M-15,1 C-15,-9 -9,-15 0,-15 C9,-15 14,-8 15,-2 L15,1Z"/><rect x="-9" y="-12" width="15" height="5" rx="2" class="roof"/><circle cx="-8" cy="2" r="3.4"/><circle cx="9" cy="2" r="3.4"/></g>';
     svg.append(mover);
-    const zk = v.W / (box || full(v)).w;   // zoom factor: the walkers / car keep their size on screen
-    const dur = Math.min(6500, 2200 + L * zk * 8), t0 = performance.now();
+    const zk0 = v.W / (box || full(v)).w;
+    const dur = Math.min(6500, 2200 + L * zk0 * 8), t0 = performance.now();
     const step = t => {
+      const zk = v.W / (svg.viewBox.baseVal.width || v.W);   // zoom factor now (she may zoom while it drives): keep its size
       const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       line.style.strokeDashoffset = `${L * (1 - e)}`;
       const pt = line.getPointAtLength(L * e), pt2 = line.getPointAtLength(Math.min(L, L * e + 0.2));
