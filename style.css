@@ -415,8 +415,8 @@ html, body {
 /* v1.34: zooming. --k is the zoom factor: pins, labels, dots and lines keep their size on screen; the vector town
    plan (--town) fades in over the region picture as we zoom into Reims or Épernay */
 .map-svg { --k: 1; --town: 0; }
-.map-pin > * { transform: scale(calc(2.2 / var(--k))); }
-.map-pin.on > * { transform: scale(calc(2.7 / var(--k))); }
+.map-pin > * { transform: scale(calc(2.2 * var(--pz, 1) / var(--k))); }
+.map-pin.on > * { transform: scale(calc(2.7 * var(--pz, 1) / var(--k))); }
 .map-town circle { r: calc(7px / var(--k)); stroke-width: calc(2px / var(--k)); }
 .map-town.big circle { r: calc(12px / var(--k)); }
 .map-town text { font-size: calc(28px / var(--k)); stroke-width: calc(7px / var(--k)); }
@@ -783,6 +783,9 @@ html, body {
 .map-3d { animation: map3d-in .9s ease-out both; background: #cfe0ef; }
 .map-3d image { image-rendering: auto; }
 @keyframes map3d-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+/* v1.46: pins that would overlap fan out, with a thin line and a dot back to their true place */
+.map-pin .lead { stroke: #4a3320; stroke-width: 1.2; stroke-dasharray: 2 2; opacity: .8; }
+.map-pin .spot { fill: #4a3320; stroke: #f7efdc; stroke-width: 1; }
 /* v1.46: « Vol en 3D »: the fly-over plays over the map */
 .map-fly { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(10,8,6,.88); opacity: 0; transition: opacity .3s; padding: 12px; }
 .map-fly.shown { opacity: 1; }

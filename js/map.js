@@ -186,6 +186,7 @@ const TripMap = (() => {
       svg3 = document.createElementNS(NS, 'svg');
       svg3.setAttribute('class', 'map-svg map-3d'); svg3.setAttribute('viewBox', `0 0 ${c.W} ${c.H}`);
       svg3.style.setProperty('--k', (1000 / c.W).toFixed(4));   // pins the same size on screen as on the flat map
+      svg3.style.setProperty('--pz', pz.toFixed(2));
       svg3.innerHTML = `<image href="${assetUrl('images/' + TOWN3D[in3d])}" width="${c.W}" height="${c.H}" preserveAspectRatio="none"/>
         <text x="${c.W - 14}" y="${c.H - 14}" class="map-credit">Painted from Google Earth · © Google</text>` + overlays(v, c);
       frame.append(svg3);
@@ -257,7 +258,19 @@ const TripMap = (() => {
     if (smooth) glide(svg, v, to, () => syncControls(svg, v));
     else { setBox(svg, v, to); box = to.w >= v.W - 1 ? null : to; syncControls(svg, v); }
   }
+  // re-fan the pins for the new zoom (v1.46): they spread out when zoomed out and settle back on their spots when zoomed in
+  let pz = window.innerWidth < 900 ? 1.5 : 1;   // pin size factor: bigger pins on a small map, so a finger can hit them
+  function refreshPins(svg, v) {
+    if (in3d || view !== 'region' || !svg.isConnected) return;
+    const fw = svg.getBoundingClientRect().width;
+    if (fw) { pz = Math.max(1, Math.min(1.8, 480 / fw)); svg.style.setProperty('--pz', pz.toFixed(2)); }
+    svg.querySelectorAll('.map-pin').forEach(x => x.remove());
+    const t = document.createElementNS(NS, 'g'); t.innerHTML = overlays(v);
+    const before = svg.querySelector('.map-mover');
+    for (const n of [...t.childNodes]) svg.insertBefore(n, before);
+  }
   function syncControls(svg, v) {
+    refreshPins(svg, v);
     const c = svg.parentNode?.querySelector('.map-zoom');
     if (c) c.classList.toggle('zoomed', !!box);
     svg.style.touchAction = box ? 'none' : 'pan-y';   // zoomed: our fingers pan the map; whole map: the page scrolls
@@ -389,17 +402,38 @@ const TripMap = (() => {
       const cdg = pins.find(p => p.id === 'cdg');
       if (cdg) s += `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>`;
     }
-    const spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
+    const items = [], spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
     for (const t of teasers) {
       if (have.has(t.id) || !inView({ ...t, view: t.view })) continue;
       const [x, y] = at(t), key = `${Math.round(x)},${Math.round(y)}`;
       if (spots.has(key)) continue; spots.add(key);
-      s += `<g class="map-pin tease" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-21">?</text></g>`;
+      items.push({ x, y, tease: true });
     }
-    // far pins first, so nearer ones (lower in the 3D picture) sit on top
-    for (const p of pins.filter(inView).sort((a, b) => c ? b.lat - a.lat : 0)) {
-      const [x, y] = at(p), avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
-      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${x} ${y})"><path d="M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="28" cy="-22" class="hit"/></g>`;
+    for (const p of pins.filter(inView)) { const [x, y] = at(p); items.push({ x, y, p }); }
+    // v1.46 (the user: "separate the pins a bit more so each is clickable on its own"): pins that would overlap at this
+    // zoom fan out to free spots nearby, with a thin line and a dot back to their true place. Offsets are in the pin's
+    // own units (scaled with it), so the fan keeps its size on screen; it's worked out again at every redraw.
+    const kk = c ? 1000 / c.W : v.W / (box || full(v)).w, unit = 2.2 * pz / kk;   // map units per pin unit
+    const FAN = [[0, 0], [28, -4], [-28, -4], [28, 30], [-28, 30], [0, 40], [14, -38], [-14, -38], [52, 14], [-52, 14], [50, -24], [-50, -24], [0, -54], [56, 44], [-56, 44]];
+    const placed = [], fb = c ? { x: 0, y: 0, w: c.W, h: c.H } : (box || full(v));
+    const inside = (x, y) => x - 12 >= fb.x / unit && x + 12 <= (fb.x + fb.w) / unit && y - 38 >= fb.y / unit && y + 2 <= (fb.y + fb.h) / unit;
+    items.sort((a, b) => (a.tease - b.tease) || (a.p?.id === sel ? -1 : b.p?.id === sel ? 1 : 0) || (c ? a.y - b.y : 0));
+    for (const it of items) {
+      const lx = it.x / unit, ly = it.y / unit;   // in pin units
+      const free = ([dx, dy]) => placed.every(([qx, qy]) => Math.hypot(lx + dx - qx, ly + dy - qy) >= 26);
+      it.off = FAN.find(o => free(o) && inside(lx + o[0], ly + o[1])) || FAN.find(free) || FAN[0];
+      placed.push([lx + it.off[0], ly + it.off[1]]);
+    }
+    const PIN = 'M0,0 C-9,-14 -11,-20 -11,-25 A11,11 0 1 1 11,-25 C11,-20 9,-14 0,0Z';
+    // far pins first in 3D (nearer ones, lower in the picture, sit on top); the chosen pin always on top
+    items.sort((a, b) => (c ? a.y - b.y : 0) || ((a.p?.id === sel) - (b.p?.id === sel)));
+    for (const it of items) {
+      const [dx, dy] = it.off, moved = dx || dy;
+      const lead = moved ? `<line x2="${dx}" y2="${dy}" class="lead"/><circle r="2.2" class="spot"/>` : '';
+      const inner = (body) => `<g>${lead}<g transform="translate(${dx} ${dy})">${body}</g></g>`;
+      if (it.tease) { s += `<g class="map-pin tease" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-21">?</text>`)}</g>`; continue; }
+      const p = it.p, avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
+      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="14" cy="-20" class="hit"/>`)}</g>`;
     }
     return s;
   }
