@@ -45,8 +45,8 @@ const TripMap = (() => {
   };
 
   /* ---------- base images, in EXACTLY the VIEWS projection (reveal_app/tools/map_trace.js draws the trace from
-     OpenStreetMap; the painted version replaces it later). Map data © OpenStreetMap contributors (ODbL). ---------- */
-  const BASE = { region: 'map/region_trace.jpg' };
+     OpenStreetMap; v1.39: Gemini repainted it as a vintage watercolour map, ART_PROMPTS EE). Map data © OpenStreetMap contributors (ODbL). ---------- */
+  const BASE = { region: 'map/region_painted.jpg' };
 
   /* ---------- geography (approximate real coordinates; public knowledge, nothing secret) ---------- */
   const GEO = {
