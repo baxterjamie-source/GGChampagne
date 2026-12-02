@@ -54,7 +54,8 @@ const TripMap = (() => {
   // zooming into a town (or showing a route inside it) cross-fades into a painted 3D view from the south. Earth Studio
   // rendered it from a known camera (reveal_app/tools/town_view_esp.js → js/town_views.json), Gemini painted it
   // (ART_PROMPTS GG2), and pins and routes are projected onto it with that same camera.
-  const TOWN3D = { reims: 'map/reims_view_painted.jpg' };
+  // v1.49: v2, tighter (the town fills the frame, no sky); its camera is in js/town_views.json. v1 was reims_view_painted.jpg
+  const TOWN3D = { reims: 'map/reims_view2_painted.jpg' };
   let views3d = null, in3d = null;   // in3d: the town whose 3D view is showing
   // v1.46: « Vol en 3D », Earth Studio fly-overs between two pins (reveal_app/tools/flyover_esp.js → cloud render →
   // reveal_app/video, copied by sync_assets.ps1 from the 'video/…' paths here; loaded only when played). Keyed by the two
@@ -319,7 +320,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.46')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.49')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
@@ -545,9 +546,19 @@ const TripMap = (() => {
     if (!line) return;
     const L = line.getTotalLength(), edge = svg.querySelector('.map-leg-edge');
     for (const l of [line, edge]) if (l) { l.style.strokeDasharray = `${L}`; l.style.strokeDashoffset = `${L}`; }
-    if (c3) {   // 3D: the line draws itself from the start to the end, then stays
-      const t0 = performance.now(), dur = 1800;
-      const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3;
+    if (c3) {   // 3D: glide gently in on the route (v1.49, ≤ 1.8×: the painting is only ~1344 px wide), then draw the line
+      const xs = depth.pts.map(q => q[0]), ys = depth.pts.map(q => q[1]), ar = c3.W / c3.H;
+      let w = Math.max((Math.max(...xs) - Math.min(...xs)) * 1.6, (Math.max(...ys) - Math.min(...ys) + 160) * 1.6 * ar, c3.W / 1.8);
+      w = Math.min(c3.W, w); const h = w / ar;
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2 - 40;   // a little room above for the pins
+      const to = { x: Math.max(0, Math.min(c3.W - w, cx - w / 2)), y: Math.max(0, Math.min(c3.H - h, cy - h / 2)), w, h };
+      const vb = svg.viewBox.baseVal, from = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+      const set = b => { svg.setAttribute('viewBox', `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`); svg.style.setProperty('--k', (1000 / b.w).toFixed(4)); };
+      const t0 = performance.now(), zoomD = 1000, dur = 1800;
+      const step = t => {
+        const kz = Math.min(1, (t - t0) / zoomD), ez = kz < .5 ? 4 * kz ** 3 : 1 - (-2 * kz + 2) ** 3 / 2;
+        set({ x: from.x + (to.x - from.x) * ez, y: from.y + (to.y - from.y) * ez, w: from.w + (to.w - from.w) * ez, h: from.h + (to.h - from.h) * ez });
+        const k = Math.max(0, Math.min(1, (t - t0 - zoomD * 0.6) / dur)), e = 1 - (1 - k) ** 3;
         for (const l of [line, edge]) if (l) l.style.strokeDashoffset = `${L * (1 - e)}`;
         if (k < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
