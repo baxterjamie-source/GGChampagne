@@ -193,19 +193,36 @@ const TripMap = (() => {
   let towns = null;
   async function loadTowns() {
     if (towns) return;
-    try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active')) draw(); } catch { towns = {}; }
+    try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
-  function townLayer(v) {
-    if (!towns) return '';
+  // only the town we're zooming into is drawn, and only while zoomed (thousands of streets: kept off the whole-map view
+  // so phones stay smooth)
+  function townAt(v, b) {
+    if (!towns || !b) return null;
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return Object.keys(towns).find(n => { const t = towns[n].box, [x1, y1] = P(v, t.n, t.w), [x2, y2] = P(v, t.s, t.e); return cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2; }) || null;
+  }
+  function townLayer(v, name) {
+    const t = name && towns?.[name];
+    if (!t) return '';
     const d = pts => pts.map(([la, ln], i) => { const [x, y] = P(v, la, ln); return `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`; }).join('');
-    const ORDER = [['built', 'fill'], ['wood', 'fill'], ['vine', 'fill'], ['water', 'fill'], ['canal', 'line'], ['river', 'line'], ['rail', 'line'], ['secondary', 'line'], ['primary', 'line'], ['motorway', 'line']];
-    let s = '<g class="map-townplan">';
-    for (const t of Object.values(towns)) {
-      const [bx1, by1] = P(v, t.box.n, t.box.w), [bx2, by2] = P(v, t.box.s, t.box.e);
-      s += `<rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
-      for (const [k, how] of ORDER) for (const g of t.layers[k] || []) s += `<path d="${d(g)}${how === 'fill' ? 'Z' : ''}" class="tp-${k}"/>`;
+    const ORDER = [['built', 'fill'], ['park', 'fill'], ['wood', 'fill'], ['vine', 'fill'], ['water', 'fill'], ['canal', 'line'], ['river', 'line'], ['rail', 'line'],
+      ['street', 'line'], ['pedestrian', 'line'], ['tertiary', 'line'], ['secondary', 'line'], ['primary', 'line'], ['motorway', 'line']];
+    const [bx1, by1] = P(v, t.box.n, t.box.w), [bx2, by2] = P(v, t.box.s, t.box.e);
+    let s = `<g class="map-townplan" data-town="${name}"><rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" class="tp-paper"/>`;
+    // one combined path per kind (≈14 per town instead of thousands): far lighter to redraw while gliding
+    for (const [k, how] of ORDER) {
+      const all = (t.layers[k] || []).map(g => d(g) + (how === 'fill' ? 'Z' : '')).join('');
+      if (all) s += `<path d="${all}" class="tp-${k}"/>`;
     }
     return s + '</g>';
+  }
+  function ensureTown(svg, v, b) {   // before gliding in: put that town's plan just above the region picture
+    const name = townAt(v, b);
+    svg.querySelectorAll('.map-townplan').forEach(g => { if (g.dataset.town !== name) g.remove(); });
+    if (!name || svg.querySelector(`.map-townplan[data-town="${name}"]`)) return;
+    const img = svg.querySelector('image');
+    if (img) img.insertAdjacentHTML('afterend', townLayer(v, name));
   }
 
   function base(v) {
@@ -218,7 +235,7 @@ const TripMap = (() => {
       </defs>
       <rect width="${v.W}" height="${v.H}" fill="url(#paper)"/>
       ${r ? `<image href="${assetUrl('images/' + BASE.region)}" width="${v.W}" height="${v.H}" preserveAspectRatio="none"/>
-        ${townLayer(v)}
+        ${box ? townLayer(v, townAt(v, box)) : ''}
         <text x="${v.W - 8}" y="${v.H - 8}" class="map-credit">© OpenStreetMap contributors</text>
         <text ${xy(v, 49.062, 3.80)} class="map-rlabel">la Marne</text><text ${xy(v, 49.140, 3.96)} class="map-flabel">Montagne de Reims</text><text ${xy(v, 48.955, 3.955)} class="map-flabel" transform="rotate(-62 ${P(v, 48.955, 3.955).join(' ')})">Côte des Blancs</text>`
         : `<path d="${smooth(v, GEO.marneParis)}" class="map-river"/><path d="${smooth(v, GEO.a4)}" class="map-road wide"/>
@@ -290,7 +307,7 @@ const TripMap = (() => {
     side.append(c, finePrint());
     if (!lg) return;
     // zoom in on short trips (anything within a town or two), then draw the route at that scale
-    if (view === 'region' && lg.km < 15) glide(svg, v, boxFor(v, from, p), () => showRoute(svg, v, p, from, lg));
+    if (view === 'region' && lg.km < 15) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => showRoute(svg, v, p, from, lg)); }
     else if (box && view === 'region') glide(svg, v, full(v), () => showRoute(svg, v, p, from, lg));
     else showRoute(svg, v, p, from, lg);
   }
