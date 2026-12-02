@@ -783,6 +783,11 @@ html, body {
 .map-3d { animation: map3d-in .9s ease-out both; background: #cfe0ef; }
 .map-3d image { image-rendering: auto; }
 @keyframes map3d-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+/* v1.53: a pin's name shows on hover (and on the chosen pin) */
+.map-pin text.pin-label { font: 700 9px var(--sans); fill: #2b1c10; paint-order: stroke; stroke: #fbf3df; stroke-width: 3px; stroke-linejoin: round;
+  text-anchor: middle; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.map-pin:hover text.pin-label, .map-pin.on text.pin-label { opacity: 1; }
+.map-pin:hover { position: relative; z-index: 3; }
 /* v1.51: the preview date picker (only with ?preview) */
 .map-asof { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 12px 8px; padding: 6px 12px; border-radius: 12px;
   background: rgba(232,200,114,.14); border: 1px dashed rgba(232,200,114,.6); color: #e8c872; font: 600 .85rem var(--sans); }

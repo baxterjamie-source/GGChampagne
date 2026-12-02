@@ -55,7 +55,7 @@ const TripMap = (() => {
   // rendered it from a known camera (reveal_app/tools/town_view_esp.js → js/town_views.json), Gemini painted it
   // (ART_PROMPTS GG2), and pins and routes are projected onto it with that same camera.
   // v1.49: v2, tighter (the town fills the frame, no sky); its camera is in js/town_views.json. v1 was reims_view_painted.jpg
-  const TOWN3D = { reims: 'map/reims_view2_painted.jpg' };
+  const TOWN3D = { reims: 'map/reims_view3_painted.jpg' };   // v1.53: v3, framed on every Reims route (v2: reims_view2_painted.jpg)
   let views3d = null, in3d = null;   // in3d: the town whose 3D view is showing
   // v1.46: « Vol en 3D », Earth Studio fly-overs between two pins (reveal_app/tools/flyover_esp.js → cloud render →
   // reveal_app/video, copied by sync_assets.ps1 from the 'video/…' paths here; loaded only when played). Keyed by the two
@@ -390,7 +390,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.49')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.53')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
@@ -503,9 +503,11 @@ const TripMap = (() => {
       const [dx, dy] = it.off, moved = dx || dy;
       const lead = moved ? `<line x2="${dx}" y2="${dy}" class="lead"/><circle r="2.2" class="spot"/>` : '';
       const inner = (body) => `<g>${lead}<g transform="translate(${dx} ${dy})">${body}</g></g>`;
-      if (it.tease) { s += `<g class="map-pin tease" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-21">?</text>`)}</g>`; continue; }
+      // v1.53 (the user: "each pin should indicate the item on hover"): a name label shows on hover (+ a <title> tooltip)
+      const label = t => `<title>${esc(t)}</title><text class="pin-label" y="-46">${esc(t)}</text>`;
+      if (it.tease) { s += `<g class="map-pin tease" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-21">?</text>${label('Encore une surprise… · still a surprise')}`)}</g>`; continue; }
       const p = it.p, avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
-      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}<circle r="14" cy="-20" class="hit"/>`)}</g>`;
+      s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}${label(p.name)}<circle r="14" cy="-20" class="hit"/>`)}</g>`;
     }
     return s;
   }
@@ -553,9 +555,12 @@ const TripMap = (() => {
     c.append(btns, back);
     side.append(c, finePrint());
     if (!lg) return;
-    if (in3d) { if (views3d[in3d] && on3d(views3d[in3d], p.lat, p.lng) && on3d(views3d[in3d], from.lat, from.lng)) showRoute(svg, v, p, from, lg); return; }
+    // v1.53: a route goes on the 3D view only if ALL of it stays inside the picture (else it would be cut off: the user)
+    const inPic = (c, la, ln) => { const [x, y, z] = project3d(c, la, ln); return z > 0 && x > 12 && x < c.W - 12 && y > 12 && y < c.H - 12; };
+    const fits = c => on3d(c, p.lat, p.lng) && on3d(c, from.lat, from.lng) && (!lg.path || lg.path.every(([la, ln]) => inPic(c, la, ln)));
+    if (in3d) { if (views3d[in3d] && fits(views3d[in3d])) showRoute(svg, v, p, from, lg); else { in3d = null; draw(); } return; }
     // v1.45: a trip inside a town with a 3D view (both ends in its picture): cross-fade into it and drive it there
-    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && on3d(views3d[n], p.lat, p.lng) && on3d(views3d[n], from.lat, from.lng));
+    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && fits(views3d[n]));
     if (t3) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => enter3d(t3)); return; }
     // zoom in on short trips (anything within a town or two), then draw the route at that scale
     if (view === 'region' && lg.km < 15) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => showRoute(svg, v, p, from, lg)); }
