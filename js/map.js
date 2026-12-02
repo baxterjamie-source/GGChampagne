@@ -102,7 +102,27 @@ const TripMap = (() => {
 
   /* ---------- distances: straight line × a road factor (≈), walking under ~2 km (the user's rule) ---------- */
   const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLn = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  // v1.50: real street routes (OpenStreetMap routing, seeded by reveal_app/tools/seed_map_pins.js into the pins, each in
+  // whichever of its two pins unlocks later): pin.routeC from the town centre, pin.routes[otherId] between a hotel and a pin.
+  // { mode, km, min, path } with path an encoded polyline → [[lat, lng], …]
+  function decodePath(s) {
+    const pts = []; let i = 0, lat = 0, lng = 0;
+    while (i < s.length) {
+      for (const k of [0, 1]) { let b, sh = 0, r = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+        const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lng += d; else lat += d; }
+      pts.push([lat / 1e5, lng / 1e5]);
+    }
+    return pts;
+  }
+  function routeOf(from, p) {
+    const r = from.id?.startsWith('town-') ? p.routeC : (p.routes?.[from.id] || pins.find(x => x.id === from.id)?.routes?.[p.id]);
+    return r?.path ? { mode: r.mode, km: r.km, min: r.min, path: decodePath(r.path), from: r.from } : null;
+  }
+  // the nearest town on the map, for readable Google Maps names ("Le Parc, Reims")
+  const townOf = p => GEO.towns.slice().sort((a, b) => km(a, p) - km(b, p))[0]?.n || '';
+  const gmPlace = x => x.id?.startsWith('town-') ? `${x.town}, France` : x.name === townOf(x) ? `${x.name}, France` : `${x.name}, ${townOf(x)}, France`;
   function leg(from, to) {
+    const r = routeOf(from, to); if (r) return r;
     const road = km(from, to) * 1.3;
     if (road <= 2.2) return { mode: 'walk', km: road, min: Math.max(3, Math.round(road / 4.5 * 60)) };
     return { mode: 'car', km: road, min: Math.max(5, Math.round(road / 45 * 60 + 3)) };
@@ -155,7 +175,7 @@ const TripMap = (() => {
     const hotels = pins.filter(p => p.kind === 'hotel').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
     if (!hotels.length) {   // before the hotels are revealed: the nearer town centre, so a distance always shows
       if (!forPin) return null;
-      const towns = GEO.towns.filter(t => t.big).map(t => ({ id: 'town-' + t.n, name: `the centre of ${t.n}`, lat: t.lat, lng: t.lng }));
+      const towns = GEO.towns.filter(t => t.big).map(t => ({ id: 'town-' + t.n, town: t.n, name: `the centre of ${t.n}`, lat: t.lat, lng: t.lng }));
       return towns.sort((a, b) => km(a, forPin) - km(b, forPin))[0];
     }
     const day = forPin?.day || new Date().toISOString().slice(0, 10);
@@ -471,8 +491,10 @@ const TripMap = (() => {
     if (fl) { const b = el('button', 'btn fly', '🎥 Vol en 3D · fly there'); b.onclick = () => fly(fl); btns.append(b); }
     const gm = el('a', 'btn ghost', '📍 Ouvrir dans Google Maps');
     gm.href = from && p.id !== 'cdg'
-      ? `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${p.lat},${p.lng}&travelmode=${lg?.mode === 'walk' ? 'walking' : 'driving'}`
-      : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+      // v1.50: names, not bare coordinates, so Google shows "Domaine Les Crayères → Reims Cathedral" (the coordinate
+      // origin read as "rue Robespierre"); from the hotel of that day once it's unlocked, else the town centre
+      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(gmPlace(from))}&destination=${encodeURIComponent(gmPlace(p))}&travelmode=${lg?.mode === 'walk' ? 'walking' : 'driving'}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gmPlace(p))}`;
     gm.target = '_blank'; gm.rel = 'noopener';
     btns.append(gm);
     const back = el('button', 'link-btn', '← Toute la carte · whole map');
@@ -524,8 +546,9 @@ const TripMap = (() => {
       const mLon = 111200 * Math.cos(rad(from.lat)), M = 111200;
       const a = [from.lng * mLon, from.lat * M], b = [p.lng * mLon, p.lat * M];
       const m = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.15, (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.15];
-      const pts = [];
-      for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t;
+      let pts = [];
+      if (lg.path) pts = lg.path.map(([la, ln]) => project3d(c3, la, ln));   // v1.50: the real streets
+      else for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t;
         const e = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], n = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1];
         pts.push(project3d(c3, n / M, e / mLon)); }
       depth = { pts, ref: (pts[0][2] + pts[pts.length - 1][2]) / 2 };   // the car shrinks a little as it drives away
@@ -540,7 +563,7 @@ const TripMap = (() => {
       const [x1, y1] = P(v, from.lat, from.lng), [x2, y2] = P(v, p.lat, p.lng);
       const mx = (x1 + x2) / 2 + (y2 - y1) * 0.15, my = (y1 + y2) / 2 - (x2 - x1) * 0.15;   // a gentle bend, like a road
       line = document.createElementNS(NS, 'path');
-      line.setAttribute('d', `M${x1},${y1} Q${mx},${my} ${x2},${y2}`); line.setAttribute('class', 'map-leg-path');
+      line.setAttribute('d', lg.path ? path(v, lg.path) : `M${x1},${y1} Q${mx},${my} ${x2},${y2}`); line.setAttribute('class', 'map-leg-path');
       svg.insertBefore(line, svg.querySelector('.map-pin'));
     }
     if (!line) return;
