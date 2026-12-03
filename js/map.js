@@ -85,13 +85,15 @@ const TripMap = (() => {
     // window slides UP it (a camera rising) and cross-fades into the video's first frame; the video's last frame
     // cross-fades into the TOP of a second painting and the window drifts DOWN to rest (`rest`: 'middle'). Never the
     // whole painting. reveal_app/tools/flyover_paint.js (cameras), ART_PROMPTS_v2.md § II (paintings). 15.5 s video.
-    { from: 'p13', to: 'p04', video: 'video/fly_07b.mp4',
+    // v1.66 fly_07c (tools/flyover_paint.js v4): a steady rise from frame 0, turning 45° left out over the Marne vista,
+    // then across to Hautvillers and back round onto the same end frame; xfade = the cross-fade during the rise (ms)
+    { from: 'p13', to: 'p04', video: 'video/fly_07c.mp4',
       // v1.64 (the user: "slide up that image, then transition to google earth view"): the start is their eye-level
       // photo of the hotel above the trees, painted (ART_PROMPTS_v2.md II3; 1024×576). The window opens on the
       // treetops with the hotel's lower edge at the top (their royalchampagneonhillside_start.jpg) and rises to the
       // hotel, forest and sky (their …_riseupthis.jpg) at the SAME zoom, a straight pan up, then cross-fades into the video.
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],   // the user: "not zoom out, pan up!"
-        end: 'map/fly_07b_end_painted.jpg', rest: 'middle' } },
+        end: 'map/fly_07b_end_painted.jpg', rest: 'middle', xfade: 1400 } },
     { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
     { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
@@ -715,10 +717,22 @@ const TripMap = (() => {
         p0.style.opacity = 1; at(p1, Y.top); p1.style.opacity = 0;
         await Promise.all([p0.decode().catch(() => {}), p1.decode().catch(() => {})]); if (!live()) return;
         await wait(900); if (!live()) return;
-        await anim(p0, S0 ? [{ transform: rect(S0) }, { transform: rect(S1) }] : [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }], 5200); if (!live()) return;
-        await ready; if (!live()) return;
-        vid.play().catch(() => {});
-        await anim(p0, [{ opacity: 1 }, { opacity: 0 }], 800, 'linear'); if (!live()) return;
+        const rise = S0 ? [{ transform: rect(S0) }, { transform: rect(S1) }] : [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }];
+        const XF = fl.ends.xfade;
+        if (XF) {
+          // v1.66 (the user: "a crossfade while the camera is still moving upwards, so the viewer gets the feeling of going
+          // up at all times"): the painting rises at full speed at its end (ease-in), and the video, which rises from its
+          // first frame (no hold), starts XF/2 before the painting stops and cross-fades in over XF while both still rise
+          anim(p0, rise, 5200, 'cubic-bezier(.42,0,1,1)');
+          await wait(5200 - XF / 2); await ready; if (!live()) return;
+          vid.play().catch(() => {});
+          await anim(p0, [{ opacity: 1 }, { opacity: 0 }], XF, 'linear'); if (!live()) return;
+        } else {
+          await anim(p0, rise, 5200); if (!live()) return;
+          await ready; if (!live()) return;
+          vid.play().catch(() => {});
+          await anim(p0, [{ opacity: 1 }, { opacity: 0 }], 800, 'linear'); if (!live()) return;
+        }
         // the landing: watch for the last 1.3 s of the video (its end hold)
         await new Promise(r => { const t = () => { if (!live() || vid.ended || vid.currentTime >= vid.duration - 1.3) { vid.removeEventListener('timeupdate', t); r(); } }; vid.addEventListener('timeupdate', t); t(); });
         if (!live()) return;
