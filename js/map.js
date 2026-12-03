@@ -301,6 +301,7 @@ const TripMap = (() => {
       z.onclick = () => leave3d();
       frame.append(z);
       svg3.addEventListener('click', e => { const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
+      svg3.addEventListener('pointerover', e => { const g = e.target.closest('.map-pin'); if (g) fitLabel(svg3, g); });
     } else frame.append(svg);
     wrap.append(frame);
     if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
@@ -311,6 +312,7 @@ const TripMap = (() => {
     body.append(side);
     page.append(body);
     svg.addEventListener('click', e => { if (dragged) { dragged = false; return; } const g = e.target.closest('[data-pin]'); if (g) { sel = g.dataset.pin; draw(); } });
+    svg.addEventListener('pointerover', e => { const g = e.target.closest('.map-pin'); if (g) fitLabel(svg, g); });
     if (view === 'region' && !svg3) controls(frame, svg, v);
     card(side, v, svg3 || svg);
   }
@@ -377,8 +379,22 @@ const TripMap = (() => {
     const before = svg.querySelector('.map-mover');
     for (const n of [...t.childNodes]) svg.insertBefore(n, before);
   }
+  // v1.61 (the user: "Hautvillers cut off when showing the route to Aÿ"): a pin's name is nudged so it stays well inside
+  // the map frame (sideways; under the pin instead of above it at the top edge). Measured on screen, so it works at any zoom.
+  function fitLabel(svg, pin) {
+    const t = pin.querySelector('text.pin-label'); if (!t) return;
+    t.setAttribute('x', 0); t.setAttribute('y', -46);
+    const box = (svg.closest('.map-frame') || svg).getBoundingClientRect(), pad = 10;
+    let r = t.getBoundingClientRect(); const bw = t.getBBox().width; if (!r.width || !bw) return;
+    const s = r.width / bw;   // screen px per label unit
+    if (r.top < box.top + pad) { t.setAttribute('y', 14); r = t.getBoundingClientRect(); }
+    const dx = r.left < box.left + pad ? box.left + pad - r.left : r.right > box.right - pad ? box.right - pad - r.right : 0;
+    if (dx) t.setAttribute('x', (dx / s).toFixed(1));
+  }
+  const fitLabels = svg => svg.querySelectorAll('.map-pin.on').forEach(g => fitLabel(svg, g));
   function syncControls(svg, v) {
     refreshPins(svg, v);
+    fitLabels(svg);
     const c = svg.parentNode?.querySelector('.map-zoom');
     if (c) c.classList.toggle('zoomed', !!box);
     svg.style.touchAction = box ? 'none' : 'pan-y';   // zoomed: our fingers pan the map; whole map: the page scrolls
@@ -699,11 +715,13 @@ const TripMap = (() => {
       const set = b => { svg.setAttribute('viewBox', `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`); svg.style.setProperty('--k', (1000 / b.w).toFixed(4)); };
       // v1.51: a third of the old speed; v1.60 (the user): a 2 s pause on the painting, then a third slower again
       const t0 = performance.now(), zoomD = 1000, wait = 2000, dur = 16200;
+      let fitted = false;
       const step = t => {
         const kz = Math.min(1, (t - t0) / zoomD), ez = kz < .5 ? 4 * kz ** 3 : 1 - (-2 * kz + 2) ** 3 / 2;
         set({ x: from.x + (to.x - from.x) * ez, y: from.y + (to.y - from.y) * ez, w: from.w + (to.w - from.w) * ez, h: from.h + (to.h - from.h) * ez });
         const k = Math.max(0, Math.min(1, (t - t0 - wait) / dur)), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;   // starts slowly
         for (const l of [line, edge]) if (l) l.style.strokeDashoffset = `${L * (1 - e)}`;
+        if (kz >= 1 && !fitted) { fitted = true; fitLabels(svg); }
         if (k < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
       return;
