@@ -123,7 +123,12 @@ const TripMap = (() => {
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
         end: 'map/fly_09b_end_painted.jpg', rest: 0.27, xfade: 1400, riseMs: 2600 } },
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
-    { from: 'p13', to: 'p18', video: 'video/fly_11.mp4' },   // 13.4 km, 20.9 s
+    // v1.71 Les Avisés (p18): fly_11a = the painted hotel opening, the apex turn (5.4 s), then forward ("even", the bend
+    // in the last 13 s) down to ~15 m over the garden SW of the house, looking NE over its roofs; it cross-fades into the
+    // TOP of the user's photo, painted (ART_PROMPTS_v2 II8), and the window pans straight down onto the house and lawn. 26.5 s.
+    { from: 'p13', to: 'p18', video: 'video/fly_11a.mp4',
+      ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
+        end: 'map/fly_11a_end_painted.jpg', endFrom: [0.25, 0, 0.6, 0.6], endTo: [0.25, 0.4, 0.6, 0.6], endXfade: 1300, xfade: 1400, riseMs: 2600 } },
   ];
   const rad = d => d * Math.PI / 180;
   function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
