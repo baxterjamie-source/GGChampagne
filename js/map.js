@@ -55,7 +55,19 @@ const TripMap = (() => {
   // rendered it from a known camera (reveal_app/tools/town_view_esp.js → js/town_views.json), Gemini painted it
   // (ART_PROMPTS GG2), and pins and routes are projected onto it with that same camera.
   // v1.49: v2, tighter (the town fills the frame, no sky); its camera is in js/town_views.json. v1 was reims_view_painted.jpg
-  const TOWN3D = { reims: 'map/reims_view3_painted.jpg' };   // v1.53: v3, framed on every Reims route (v2: reims_view2_painted.jpg)
+  // v1.53: Reims v3, framed on every Reims route (v2: reims_view2_painted.jpg).
+  // v1.57 (3 Dec): the Épernay side, three paintings (ART_PROMPTS HH). A route opens in the FIRST view it wholly fits, so
+  // the tight ones come first: epernay_town (the centre and the Avenue de Champagne), then epernay (Épernay, Aÿ,
+  // Hautvillers and the slope up to Royal Champagne), then cote_blancs (Cramant, Avize, Oger, Le Mesnil: no routes fit it,
+  // it's the zoom view). Their cameras AND ground-height grids are in js/town_views.json (tools/town_view_dem.js).
+  const TOWN3D = {
+    reims: 'map/reims_view3_painted.jpg',
+    epernay_town: 'map/epernay_town_view1_painted.jpg',
+    epernay: 'map/epernay_view1_painted.jpg',
+    cote_blancs: 'map/cote_blancs_view1_painted.jpg',
+  };
+  // zooming in by hand over this ground opens the view (Reims and Épernay use their town-plan boxes instead)
+  const ZOOM3D = { cote_blancs: { s: 48.935, n: 48.995, w: 3.975, e: 4.035 } };
   let views3d = null, in3d = null;   // in3d: the town whose 3D view is showing
   // v1.46: « Vol en 3D », Earth Studio fly-overs between two pins (reveal_app/tools/flyover_esp.js → cloud render →
   // reveal_app/video, copied by sync_assets.ps1 from the 'video/…' paths here; loaded only when played). Keyed by the two
@@ -79,7 +91,8 @@ const TripMap = (() => {
   function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
     const M = 111200, mLon = M * Math.cos(rad(c.cam.lat));
     // v1.54: points sit on the street level (c.ground, in Earth Studio's altitude units), not on the aim point's height
-    const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? c.ground ?? c.target.alt) - c.cam.alt];
+    // v1.57: on hilly views, the real ground height of that spot (c.dem grid, bilinear)
+    const d = [(lng - c.cam.lon) * mLon, (lat - c.cam.lat) * M, (alt ?? demAt(c.dem, lat, lng) ?? c.ground ?? c.target.alt) - c.cam.alt];
     const t = [(c.target.lon - c.cam.lon) * mLon, (c.target.lat - c.cam.lat) * M, c.target.alt - c.cam.alt];
     const tl = Math.hypot(...t), f = t.map(x => x / tl);
     let r = [f[1], -f[0], 0]; const rl = Math.hypot(...r); r = r.map(x => x / rl);
@@ -87,6 +100,15 @@ const TripMap = (() => {
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], z = dot(d, f);
     const fpx = (c.H / 2) / Math.tan(rad(c.fovV / 2));
     return [c.W / 2 + fpx * dot(d, r) / z, c.H / 2 - fpx * dot(d, up) / z, z];
+  }
+  // ground height (Earth Studio altitude) from a view's DEM grid: { s, w, dlat, dlng, nx, ny, h[] row by row from the SW }
+  function demAt(g, lat, lng) {
+    if (!g) return null;
+    const fx = (lng - g.w) / g.dlng, fy = (lat - g.s) / g.dlat;
+    if (fx < 0 || fy < 0 || fx > g.nx - 1 || fy > g.ny - 1) return null;
+    const i = Math.min(g.nx - 2, Math.floor(fx)), j = Math.min(g.ny - 2, Math.floor(fy)), u = fx - i, t = fy - j;
+    const h = (a, b) => g.h[b * g.nx + a];
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - t) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * t;
   }
   const on3d = (c, lat, lng) => { const [x, y, z] = project3d(c, lat, lng); return z > 0 && x > 20 && x < c.W - 20 && y > c.H * 0.12 && y < c.H - 10 ? [x, y, z] : null; };
 
@@ -403,7 +425,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.54')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.57')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
@@ -417,7 +439,15 @@ const TripMap = (() => {
   }
   // zooming in by hand far enough over a town with a 3D view switches to it
   // (the town under the frame's centre, or under the point she's zooming towards)
-  const want3d = (v, b, px, py) => { const n = b && b.w <= v.W / 2.4 && (townAt(v, b) || (px != null && townAt(v, { x: px, y: py, w: 0, h: 0 }))); return n && TOWN3D[n] && views3d?.[n] ? n : null; };
+  const want3d = (v, b, px, py) => {
+    if (!b || b.w > v.W / 2.4) return null;
+    const pt = px != null ? { x: px, y: py, w: 0, h: 0 } : null;
+    // v1.57: plain ground boxes too (the Côte des Blancs has no town plan); the point she zooms towards wins over the
+    // frame's centre (zooming onto Cramant left the centre still inside Épernay's box)
+    const inZ = q => q && Object.keys(ZOOM3D).find(k => { const z = ZOOM3D[k], [x1, y1] = P(v, z.n, z.w), [x2, y2] = P(v, z.s, z.e), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2; });
+    const n = (pt && (inZ(pt) || townAt(v, pt))) || inZ(b) || townAt(v, b);
+    return n && TOWN3D[n] && views3d?.[n] ? n : null;
+  };
   // only the town we're zooming into is drawn, and only while zoomed (thousands of streets: kept off the whole-map view
   // so phones stay smooth)
   function townAt(v, b) {
@@ -550,9 +580,7 @@ const TripMap = (() => {
     const avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
     if (avg) c.append(el('p', 'map-avg', `Our rating: 🍾 ${(Math.round(avg * 2) / 2).toString().replace('.', ',')} / 5`));
     const btns = el('div', 'map-btns');
-    if (lg) { const b = el('button', 'btn', '▶ Montrer le chemin · show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
-    // (with ?preview, e.g. ?map&preview&mute, the button shows before its far end unlocks, so Jamie can watch it now)
-    // shown once both ends are open (in preview: by the chosen date)
+    // v1.57: no « Montrer le chemin » button: the route draws itself when the card opens (the user: redundant clutter)
     // v1.55: the flight that matches this card's route (from the hotel of the day to this place)
     const fl = FLIGHTS.find(f => f.to === p.id && f.from === from?.id && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
     if (fl) { const b = el('button', 'btn fly', '🎥 Vol en 3D · fly there'); b.onclick = () => fly(fl); btns.append(b); }
