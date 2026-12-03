@@ -94,7 +94,12 @@ const TripMap = (() => {
       // hotel, forest and sky (their …_riseupthis.jpg) at the SAME zoom, a straight pan up, then cross-fades into the video.
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],   // the user: "not zoom out, pan up!"
         end: 'map/fly_07b_end_painted.jpg', rest: 'middle', xfade: 1400 } },
-    { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
+    // v1.67 fly_08n (flyover_paint.js '08n'): the same painted hotel opening and rise (same start camera as fly_07c,
+    // a quicker 3.2 s ascent), turning out over the vista, then on to Aÿ seen from the north-west vineyards, looking
+    // south-east over the town to the Marne (the user chose this over the SW view, 3 Dec). 15.7 s.
+    { from: 'p13', to: 'p05', video: 'video/fly_08n.mp4',
+      ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
+        end: 'map/fly_08n_end_painted.jpg', rest: 'middle', xfade: 1400 } },
     { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
     { from: 'p13', to: 'p18', video: 'video/fly_11.mp4' },   // 13.4 km, 20.9 s
