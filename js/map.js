@@ -122,7 +122,13 @@ const TripMap = (() => {
     { from: 'p13', to: 'p06', video: 'video/fly_09a.mp4',
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
         end: 'map/fly_09b_end_painted.jpg', rest: 0.27, xfade: 1400, riseMs: 2600 } },
-    { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
+    // v1.72 Le Mesnil (p07): fly_10a = the painted hotel opening, the apex turn, then forward down the west side of the
+    // côte and round in one long left hook (over the hills on the terrain floor) to ~20 m over Rue de l'Église, looking a
+    // little up at the sky above the church; it cross-fades into the TOP of the church photo (Wikimedia Commons, public
+    // domain), painted (ART_PROMPTS_v2 II9, 3:4), and the window pans down the tower to the portal and the wall. 28.8 s.
+    { from: 'p13', to: 'p07', video: 'video/fly_10a.mp4',
+      ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
+        end: 'map/fly_10a_end_painted.jpg', endFrom: [0, 0, 1, 0.42], endTo: [0, 0.36, 1, 0.42], endXfade: 1300, xfade: 1400, riseMs: 2600 } },
     // v1.71 Les Avisés (p18): fly_11a = the painted hotel opening, the apex turn (5.4 s), then forward ("even", the bend
     // in the last 13 s) down to ~15 m over the garden SW of the house, looking NE over its roofs; it cross-fades into the
     // TOP of the user's photo, painted (ART_PROMPTS_v2 II8), and the window pans straight down onto the house and lawn. 26.5 s.
