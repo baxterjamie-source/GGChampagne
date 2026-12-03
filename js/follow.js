@@ -1,10 +1,9 @@
 /* « Suivez-nous » : the weekly emails (v1.33). Plan: reveal_app/MENU_IDEAS.md "Weekly messages" + "Sign-up".
    Decisions (the user, 1 Dec 2026): email only (no SMS); sent by a GitHub Actions job from Jamie's Gmail
-   (mailer/send.mjs); anyone with the link may sign up; each person picks items separately:
-     history  Tuesdays  · La Champagne, the week's chapter
-     itinerary Tuesdays · what's new on the map (newly revealed places)
-     french   Thursdays · the week's French lesson
-     reveals  reveal days · "this week's secret is out" (family & friends; never the secret itself)
+   (mailer/send.mjs); anyone with the link may sign up; each person picks items separately.
+   v1.65 (the user, 3 Dec): ONE email every Friday ("…uncorked (Week N of 25)"), the items are its sections:
+     french · the week's lesson · history · La Champagne chapter (if any) · itinerary · new map pins (if any)
+     reveals · the week's reveal line (the same email for family, an hour after Steph's)
    Stephanie and Jamie get everything at 7 am; family & friends at 8 am (so Steph always sees it first).
    Privacy: subscriptions live in Firestore champagneTrip_subs/<random token>; the rule lets a doc be read only by its
    exact token (the link in every email), never listed, so nobody can harvest the addresses.
@@ -19,10 +18,11 @@ const Follow = (() => {
   };
   const SDK = 'https://www.gstatic.com/firebasejs/10.13.2/';
   const ITEMS = [
-    ['history', '🍇 La Champagne', 'Tuesdays: a little bite of the region and its history'],
-    ['itinerary', '🗺️ The itinerary', 'Tuesdays: new places on the map as they are revealed'],
-    ['french', '🇫🇷 French lessons', "Thursdays: the week's French lesson"],
-    ['reveals', '🍾 The weekly reveals', "When Steph uncorks each week's secret (we'll never spoil it in the email)"],
+    // v1.65: one email on Friday mornings, "Champagne Birthday details uncorked (Week N of 25)"; these pick what's in it
+    ['french', '🇫🇷 French lessons', "The week's French lesson"],
+    ['history', '🍇 La Champagne', 'A little bite of the region and its history, when there is one'],
+    ['itinerary', '🗺️ The itinerary', 'New places on the map as they are uncorked'],
+    ['reveals', '🍾 The weekly reveals', "The week's secret, an hour after Steph uncorks it"],
   ];
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

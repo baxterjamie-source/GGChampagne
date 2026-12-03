@@ -192,7 +192,7 @@ const Ratings = (() => {
   return {
     openFromMenu() { if (!isOpen()) return false; openPage(); return true; },
     open: openPage,
-    menuLabel: () => isOpen() ? 'Rate it out of 5 🍾' : 'Unlocks on 18 June',
+    menuLabel: () => isOpen() ? 'Rate it out of 5 🍾' : 'Uncorks on 18 June',
     isOpen,
     average: avg,   // for the itinerary / map later: Ratings.average(itemId)
   };

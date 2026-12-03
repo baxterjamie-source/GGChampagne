@@ -86,7 +86,12 @@ const TripMap = (() => {
     // cross-fades into the TOP of a second painting and the window drifts DOWN to rest (`rest`: 'middle'). Never the
     // whole painting. reveal_app/tools/flyover_paint.js (cameras), ART_PROMPTS_v2.md § II (paintings). 15.5 s video.
     { from: 'p13', to: 'p04', video: 'video/fly_07b.mp4',
-      ends: { start: 'map/fly_07b_start_painted.jpg', end: 'map/fly_07b_end_painted.jpg', rest: 'middle' } },
+      // v1.64 (the user: "slide up that image, then transition to google earth view"): the start is their eye-level
+      // photo of the hotel above the trees, painted (ART_PROMPTS_v2.md II3; 1024×576). The window opens on the
+      // treetops with the hotel's lower edge at the top (their royalchampagneonhillside_start.jpg) and rises to the
+      // hotel, forest and sky (their …_riseupthis.jpg) at the SAME zoom, a straight pan up, then cross-fades into the video.
+      ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],   // the user: "not zoom out, pan up!"
+        end: 'map/fly_07b_end_painted.jpg', rest: 'middle' } },
     { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
     { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
@@ -172,7 +177,7 @@ const TripMap = (() => {
 
   /* ---------- Firebase: pins (date-locked by the rule) + teasers (open, no names) ---------- */
   let fs = null, db = null, pins = [], teasers = [], err = '';
-  async function load() {
+  async function initDb() {   // v1.65: shared with « Cette semaine » (js/week.js)
     if (!db) {
       const [app, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]);
       fs = f;
@@ -180,6 +185,10 @@ const TripMap = (() => {
       try { db = f.initializeFirestore(fbApp, { localCache: f.persistentLocalCache({ tabManager: f.persistentMultipleTabManager() }) }); }
       catch { db = f.getFirestore(fbApp); }
     }
+    return { fs, db };
+  }
+  async function load() {
+    await initDb();
     const now = fs.Timestamp.fromMillis(Date.now() - 120000);   // a little behind the server clock, so the rule accepts the query
     const [ps, ts] = await Promise.allSettled([
       fs.getDocs(fs.query(fs.collection(db, 'champagneTrip_pins'), fs.where('unlock', '<=', now))),
@@ -690,6 +699,11 @@ const TripMap = (() => {
       const pic = src => { const i = el('img', 'map-fly-paint'); i.alt = ''; i.src = assetUrl('images/' + src); box.insertBefore(i, vid.nextSibling); return i; };
       const p0 = pic(fl.ends.start), p1 = pic(fl.ends.end);
       const at = (i, y) => { i.style.transform = `translateY(${y}%)`; };
+      // v1.64: a start given as two 16:9 rectangles [x, y, w, h] (fractions of the picture) pans and zooms from one to
+      // the other (the user's eye-level photo, painted: from the treetops up to the hotel); else the 3:4 slide above
+      const S0 = fl.ends.startFrom, S1 = fl.ends.startTo;
+      const rect = r => `scale(${(1 / r[2]).toFixed(4)}) translate(${(-r[0] * 100).toFixed(2)}%, ${(-r[1] * 100).toFixed(2)}%)`;
+      if (S0) p0.style.transformOrigin = '0 0';
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const anim = (i, kf, ms, ease = 'ease-in-out') => i.animate(kf, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {});
       const ready = new Promise(r => vid.readyState >= 3 ? r() : vid.addEventListener('canplay', r, { once: true }));
@@ -697,10 +711,11 @@ const TripMap = (() => {
         const me = ++run, live = () => !dead && me === run;
         again.hidden = true; vid.pause(); vid.currentTime = 0;
         p0.getAnimations().forEach(a => a.cancel()); p1.getAnimations().forEach(a => a.cancel());
-        at(p0, Y.bottom); p0.style.opacity = 1; at(p1, Y.top); p1.style.opacity = 0;
+        if (S0) p0.style.transform = rect(S0); else at(p0, Y.bottom);
+        p0.style.opacity = 1; at(p1, Y.top); p1.style.opacity = 0;
         await Promise.all([p0.decode().catch(() => {}), p1.decode().catch(() => {})]); if (!live()) return;
         await wait(900); if (!live()) return;
-        await anim(p0, [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }], 5200); if (!live()) return;
+        await anim(p0, S0 ? [{ transform: rect(S0) }, { transform: rect(S1) }] : [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }], 5200); if (!live()) return;
         await ready; if (!live()) return;
         vid.play().catch(() => {});
         await anim(p0, [{ opacity: 1 }, { opacity: 0 }], 800, 'linear'); if (!live()) return;
@@ -800,6 +815,13 @@ const TripMap = (() => {
 
   return {
     open, openFromMenu: () => { open(); return true; },
+    // v1.65: « Cette semaine » links straight to a pin (its card opens once Firestore has it)
+    async openPin(id) {
+      await open();
+      const p = pins.find(x => x.id === id);
+      if (p) { view = p.view || 'region'; sel = id; box = null; in3d = null; draw(); }
+    },
+    initDb, previewKey: () => pkey,
     menuLabel: () => 'Map & directions',
     _geo: GEO, _views: VIEWS, _P: P,   // for the base-map trace tool
     _fly: i => fly(FLIGHTS[i]),        // dev: play a fly-over before its pins unlock (testing only)

@@ -1,10 +1,10 @@
 # « Suivez-nous »: the weekly emails (mailer/send.mjs). The job works out Toronto time itself:
 # 7 am → Stephanie & Jamie, 8 am → family & friends. These UTC hours cover both EST (UTC-5) and EDT (UTC-4).
-# Tuesday = history + itinerary, Thursday = French lesson, Friday = "this week's secret is out" (family only).
+# v1.65: one email on Fridays, "Champagne Birthday details uncorked (Week N of 25)" (the Tue/Thu emails are retired).
 name: Weekly emails
 on:
   schedule:
-    - cron: '0 11,12,13 * * 2,4,5'
+    - cron: '0 11,12,13 * * 5'
   workflow_dispatch:
     inputs:
       test_to:

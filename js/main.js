@@ -301,12 +301,14 @@ function hideMenu() { const m = $('#menu'); m.classList.remove('active', 'shown'
 
 function daysUntil(d) { return Math.ceil((d - new Date()) / 86400000); }
 function updateNextReveal() {
-  const n = daysUntil(CONFIG.firstReveal);
-  $('#next-reveal').textContent = n > 0 ? `First reveal in ${n} day${n === 1 ? '' : 's'}` : "This week's reveal";
+  $('#next-reveal').textContent = Weekly.menuLabel();
   $('#french-sub').textContent = Lessons.menuLabel();
   $('#history-sub').textContent = History.menuLabel();
   $('#rate-sub').textContent = Ratings.menuLabel();
-  $('#rate-icon').textContent = Ratings.isOpen() ? '🍾' : '🔒';
+  // v1.65 (the user: "use uncork metaphor and imagery throughout"): locked = an upright corked bottle, open = tipped and bubbling
+  $('#rate-icon').innerHTML = Ratings.isOpen() ? Bottle.open() : Bottle.corked();
+  $('#reveal-icon').innerHTML = Weekly.current() >= 0 ? Bottle.open() : Bottle.corked();
+  $('#trip-icon').innerHTML = Bottle.corked();   // « Le voyage » uncorks in June (not built yet)
 }
 document.addEventListener('lessonclosed', () => {
   // a lesson opened straight from a link (?lesson=N) has no menu under it: bring up the menu scene
@@ -328,12 +330,12 @@ $('#menu').addEventListener('click', e => {
   if (b.dataset.action === 'replay') goFullscreen();
   const a = b.dataset.action;
   if (a === 'replay') { SFX.stopAll(); startIntro(0); }
-  else if (a === 'reveal') {
-    const n = daysUntil(CONFIG.firstReveal);
-    toast(n > 0 ? `🍾 Patience, Steph… the first secret is uncorked on <b>Friday 1 January</b>.` : `🍾 Your reveal is ready!`);
+  else if (a === 'reveal') {   // v1.65: « Cette semaine », the week-by-week table (js/week.js)
+    $('#menu-toast').hidden = true;
+    Weekly.open();
   } else if (a === 'french') {
     $('#menu-toast').hidden = true;
-    if (!Lessons.openFromMenu()) toast(`🇫🇷 Your first French lesson unlocks on <b>Christmas Day</b>.`);
+    if (!Lessons.openFromMenu()) toast(`🇫🇷 Your first French lesson is uncorked on <b>Christmas Day</b>.`);
   } else if (a === 'history') {
     $('#menu-toast').hidden = true;
     History.openList();
@@ -345,9 +347,9 @@ $('#menu').addEventListener('click', e => {
     TripMap.openFromMenu();
   } else if (a === 'rate') {
     $('#menu-toast').hidden = true;
-    if (!Ratings.openFromMenu()) toast(`🔒 <i>Notez-le !</i> opens on the trip: rate everything out of 5 🍾.`);
+    if (!Ratings.openFromMenu()) toast(`🍾 <i>Notez-le !</i> is still corked: it pops on the trip, to rate everything out of 5 bottles.`);
   } else if (a === 'trip') {
-    toast(`🔒 <i>Le voyage</i> unlocks just before we leave in June.`);
+    toast(`🍾 <i>Le voyage</i> is still corked: it pops just before we leave in June.`);
   }
 });
 
@@ -399,6 +401,10 @@ $('#menu').addEventListener('click', e => {
   }
   if (params.has('map')) {              // dev (v1.32): « La carte », e.g. ?map&mute or ?map=paris&mute
     show(null); SFX.init(); TripMap.open(params.get('map') === 'paris' ? 'paris' : 'region');
+    return;
+  }
+  if (params.has('semaine')) {          // dev (v1.65): « Cette semaine », e.g. ?semaine&mute (or &preview)
+    show(null); SFX.init(); Weekly.open();
     return;
   }
   if (params.has('ratings')) {          // dev (v1.31): « Notez-le ! » before it unlocks, e.g. ?ratings&preview&mute

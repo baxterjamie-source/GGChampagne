@@ -5,11 +5,10 @@
 //                                    private subscriptions (the public rules never let anyone list them)
 //   OWNERS                           JSON: [{"name":"Stephanie","email":"…"},{"name":"Jamie","email":"…"}]
 // Schedule (America/Toronto): Stephanie & Jamie at 7 am, family & friends at 8 am.
-//   Tuesday  → history (the week's « La Champagne » chapter) + itinerary (places newly revealed on the map)
-//   Thursday → french (the week's lesson)
-//   Friday   → reveals (family & friends only: "this week's secret is out", never the secret itself)
+//   v1.65 (the user, 3 Dec): ONE email, Friday mornings, "Champagne Birthday details uncorked (Week N of 25)":
+//   the week's reveal, lesson, La Champagne chapter and new map pins (the Tue/Thu emails are retired)
 // Usage:  node send.mjs                    (the scheduled run: works out the day and hour itself)
-//         node send.mjs --dry --date=2026-12-29 --hour=7   (no Firebase, no sending: writes previews to ./out)
+//         node send.mjs --dry --date=2027-01-22 --hour=7   (no Firebase, no sending: writes previews to ./out)
 //         node send.mjs --test=you@example.com             (sends this hour's emails to one address only)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,32 +46,43 @@ const { LESSONS } = load('lesson_data.js', ['LESSONS']);
 const day = s => new Date(s + 'T00:00:00Z').getTime(), DAY = 864e5;
 const today = day(now.date);
 
-/* ---------- what's in this week's emails ---------- */
+/* ---------- what's in this week's email (v1.65, the user 3 Dec: one email, Friday mornings) ----------
+   The week's row of « Cette semaine » (Firestore champagneTrip_weeks/wNN, filled from reveal_app/ROLLOUT_PLAN.md by
+   tools/seed_weeks.js): the lesson, the La Champagne chapter if any, new map pins if any, the reveal line if any.
+   Week 0 is Christmas Day (the gift itself): no email. Week 25 = Fri 18 June. */
+const WEEKS = 25, WEEK = Math.round((today - day('2026-12-25')) / (7 * DAY));
+const SEMAINE = `${APP}?semaine`;   // « Cette semaine »: every item of the week, linked
+async function weekRow(db) {
+  if (db) {   // the service account bypasses the rules: check the date here too, so a row is never sent early
+    const s = await db.collection('champagneTrip_weeks').doc('w' + String(WEEK).padStart(2, '0')).get();
+    if (!s.exists) return null;
+    const r = s.data();
+    return r.unlock.toDate() <= new Date() ? r : null;
+  }
+  // dry run: read the plan itself, if it's on this computer (it's not in the public repo)
+  const plan = path.join(HERE, '..', '..', '..', 'ROLLOUT_PLAN.md');
+  if (!fs.existsSync(plan)) return { week: WEEK, lesson: WEEK, reveal: '', history: '', pins: [] };
+  const md = fs.readFileSync(plan, 'utf8');
+  const lines = md.slice(md.indexOf('## The table')).split(/\r?\n/).filter(l => l.trim().startsWith('|'));
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(s => s.trim());
+  const row = lines.slice(2).map(cells).find(r => +r[0] === WEEK);
+  if (!row) return null;
+  const lesson = /^(\d+)/.exec(row[3])?.[1];
+  return { week: WEEK, reveal: row[2], lesson: lesson === undefined ? -1 : +lesson, history: row[4].split('·')[0].trim(),
+    pins: row[5] ? row[5].split(';').map(s => /^(p\d+)\s+(.+)$/.exec(s.trim())).filter(Boolean).map(m => ({ id: m[1], name: m[2] })) : [] };
+}
 async function sections(db) {
   const out = [];
-  if (now.weekday === 'Tue') {
-    const ch = HISTORY.filter(c => day(c.feature) <= today && day(c.feature) > today - 7 * DAY).pop();
-    if (ch) out.push({ item: 'history', icon: '🍇', title: `La Champagne · ${ch.en.title}`, fr: ch.fr.title, text: `${ch.en.sub}. This week's little bite of the region, in English with a FR switch on every page.`, link: `${APP}?history=${ch.id}`, cta: 'Lire · read it' });
-    const fresh = db ? await newPins(db) : (arg('pins') ? String(arg('pins')).split(',') : []);
-    if (fresh.length) out.push({ item: 'itinerary', icon: '🗺️', title: 'New on the map', fr: 'Nouveau sur la carte', text: `Just revealed: ${fresh.join(', ')}. Tap the pins to see how we'll get there.`, link: `${APP}?map`, cta: 'Voir la carte · see the map' });
-  }
-  if (now.weekday === 'Thu') {
-    const soon = today + 1.5 * DAY;   // lessons unlock on Fridays for now (placeholder): Thursday's email announces tomorrow's
-    const L = LESSONS.filter(l => new Date(l.unlock + 'Z').getTime() <= soon && new Date(l.unlock + 'Z').getTime() > today - 6 * DAY).pop();
-    if (L) {
-      const tomorrow = new Date(L.unlock + 'Z').getTime() > today + DAY;
-      out.push({ item: 'french', icon: '🇫🇷', title: `Leçon ${L.week} · ${L.titleFr}`, fr: L.titleEn, text: tomorrow ? 'Your next French lesson arrives tomorrow morning. À vos marques !' : "This week's French lesson is ready. Bon courage !", link: APP, cta: "Ouvrir l'app · open the app" });
-    }
-  }
-  if (now.weekday === 'Fri' && audience === 'family') {
-    const first = day('2027-01-01');   // CONFIG.firstReveal in js/main.js (the reveal day isn't fixed yet)
-    if (today >= first && today <= day('2027-06-18')) out.push({ item: 'reveals', icon: '🍾', title: "This week's secret is out!", fr: 'Le secret de la semaine', text: "Steph has just uncorked this week's surprise. Ask her what it is… we won't spoil it here! 🤫", link: APP, cta: "Ouvrir l'app · open the app" });
-  }
+  if (now.weekday !== 'Fri' || WEEK < 1 || WEEK > WEEKS) return out;
+  const r = await weekRow(db);
+  if (!r) return out;
+  if (r.reveal) out.push({ item: 'reveals', icon: '🍾', title: "This week's secret", fr: 'Le secret de la semaine', text: r.reveal, link: SEMAINE, cta: 'Cette semaine · this week' });
+  const L = r.lesson >= 0 ? LESSONS.find(l => l.week === r.lesson) : null;
+  if (L) out.push({ item: 'french', icon: '🇫🇷', title: `Leçon ${L.week} · ${L.titleFr}`, fr: L.titleEn, text: "This week's French lesson is ready. Bon courage !", link: SEMAINE, cta: 'Ouvrir la leçon · open the lesson' });
+  const ch = r.history ? HISTORY.find(c => c.id === r.history) : null;
+  if (ch) out.push({ item: 'history', icon: '🍇', title: `La Champagne · ${ch.en.title}`, fr: ch.fr.title, text: `${ch.en.sub}. A little bite of the region, in English with a FR switch on every page.`, link: `${APP}?history=${ch.id}`, cta: 'Lire · read it' });
+  if (r.pins?.length) out.push({ item: 'itinerary', icon: '🗺️', title: 'New on the map', fr: 'Nouveau sur la carte', text: `Just uncorked: ${r.pins.map(p => p.name).join(', ')}. Tap the pins to see how we'll get there.`, link: `${APP}?map`, cta: 'Voir la carte · see the map' });
   return out;
-}
-async function newPins(db) {   // map pins whose unlock date fell in the last 7 days (already revealed, so safe to name)
-  const s = await db.collection('champagneTrip_pins').where('unlock', '>', new Date(today - 7 * DAY)).where('unlock', '<=', new Date()).get();
-  return s.docs.map(d => d.data().name);
 }
 
 /* ---------- the email ---------- */
@@ -96,7 +106,7 @@ ${secs.map(s => `<tr><td style="padding:10px 22px">
 </td></tr></table></td></tr></table></body></html>`;
 }
 const text = (name, secs, token) => `Bonjour ${name},\n\n${secs.map(s => `${s.icon} ${s.title} (${s.fr})\n${s.text}\n${s.link}`).join('\n\n')}\n\nChange or stop these emails: ${APP}?abonnements=${token}\n`;
-const subject = secs => secs.length === 1 ? `${secs[0].icon} ${secs[0].title}` : `🥂 ${secs.map(s => s.title.split(' · ')[0]).join(' + ')}`;
+const subject = () => `Champagne Birthday details uncorked (Week ${WEEK} of ${WEEKS})`;   // the user, 3 Dec
 
 /* ---------- who gets what ---------- */
 const ownerToken = (email, salt) => 'own' + crypto.createHash('sha256').update(`${salt}:${email.toLowerCase()}`).digest('hex').slice(0, 25);
@@ -107,7 +117,7 @@ async function recipients(db) {
     const list = [];
     for (const o of owners.length ? owners : [{ name: 'Stephanie', email: 'stephanie@example.com' }]) {
       const t = ownerToken(o.email, salt);
-      let items = { history: true, itinerary: true, french: true, reveals: false };
+      let items = { history: true, itinerary: true, french: true, reveals: true };
       if (db) {
         const ref = db.collection('champagneTrip_subs').doc(t), s = await ref.get();
         if (!s.exists) await ref.set({ name: o.name, email: o.email.toLowerCase(), items, consent: true, owner: true, created: new Date() });
@@ -133,8 +143,8 @@ let secs = await sections(db);
 if (TEST && !secs.length) {   // a test on a quiet day: show a sample of each kind, so the look can be checked
   const ch = HISTORY[0], L = LESSONS.find(l => new Date(l.unlock + 'Z') >= new Date()) || LESSONS[LESSONS.length - 1];
   secs = [
-    { item: 'history', icon: '🍇', title: `La Champagne · ${ch.en.title}`, fr: ch.fr.title, text: `${ch.en.sub}. (A test of the Tuesday email.)`, link: `${APP}?history=${ch.id}`, cta: 'Lire · read it' },
-    { item: 'french', icon: '🇫🇷', title: `Leçon ${L.week} · ${L.titleFr}`, fr: L.titleEn, text: '(A test of the Thursday email.)', link: APP, cta: "Ouvrir l'app · open the app" },
+    { item: 'history', icon: '🍇', title: `La Champagne · ${ch.en.title}`, fr: ch.fr.title, text: `${ch.en.sub}. (A test of the Friday email.)`, link: `${APP}?history=${ch.id}`, cta: 'Lire · read it' },
+    { item: 'french', icon: '🇫🇷', title: `Leçon ${L.week} · ${L.titleFr}`, fr: L.titleEn, text: '(A test of the Friday email.)', link: APP, cta: "Ouvrir l'app · open the app" },
   ];
 }
 if (!secs.length) { console.log('nothing new this time'); process.exit(0); }

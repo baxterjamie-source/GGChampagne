@@ -9,7 +9,7 @@
 
 const LESSONS = [
   {
-    week: 0, unlock: '2026-12-25T08:00:00', scene: 'terrasse', music: 'accordion',
+    week: 0, unlock: '2026-12-25T07:00:00', scene: 'terrasse', music: 'accordion',
     titleFr: 'Bonsoir !', titleEn: 'Greetings and thank-yous',
     dialogueView: { x: 320, y: 170, w: 680, h: 425 },
 
@@ -105,7 +105,7 @@ const LESSONS = [
   },
 
   {
-    week: 1, unlock: '2027-01-01T08:00:00', scene: 'restaurant', music: 'accordion',
+    week: 1, unlock: '2027-01-01T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Au restaurant', titleEn: 'Menus, the bill and the bathroom',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
 
@@ -240,7 +240,7 @@ const LESSONS = [
   },
 
   {
-    week: 2, unlock: '2027-01-08T08:00:00', scene: 'marche', music: 'accordion',
+    week: 2, unlock: '2027-01-08T07:00:00', scene: 'marche', music: 'accordion',
     titleFr: 'Au marché', titleEn: 'Days, times and shopping',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
 
@@ -357,7 +357,7 @@ const LESSONS = [
      that we fly, while the draft schedule reveals "How we're getting there" in week 4: line the two up when the
      lessons and reveals are reordered. Nothing names the airport, the airline or the city. */
   {
-    week: 3, unlock: '2027-01-15T08:00:00', scene: 'aeroport', music: 'accordion',
+    week: 3, unlock: '2027-01-15T07:00:00', scene: 'aeroport', music: 'accordion',
     titleFr: "À l'aéroport", titleEn: 'Passport control, luggage and the way out',
     dialogueView: { x: 328, y: 195, w: 672, h: 420 },
 
@@ -471,7 +471,7 @@ const LESSONS = [
      train journey, which fits the week-4 "How we're getting there" reveal. SECRECY: no city of the trip is named. Their
      own train is « le train de neuf heures dix », and the departures board shows it as « Surprise ! ». */
   {
-    week: 4, unlock: '2027-01-22T08:00:00', scene: 'gare', music: 'accordion',
+    week: 4, unlock: '2027-01-22T07:00:00', scene: 'gare', music: 'accordion',
     titleFr: 'À la gare', titleEn: 'Tickets, platforms and times',
     dialogueView: { x: 285, y: 175, w: 700, h: 437.5 },
 
@@ -586,7 +586,7 @@ const LESSONS = [
      city or the journey's end; the name card says only « M. et Mme B-W ». (If the limo isn't booked after all, or the
      train isn't taken, revisit the order of Lessons 4 and 5.) */
   {
-    week: 5, unlock: '2027-01-29T08:00:00', scene: 'chauffeur', music: 'accordion',
+    week: 5, unlock: '2027-01-29T07:00:00', scene: 'chauffeur', music: 'accordion',
     titleFr: 'Le chauffeur', titleEn: 'Meeting the driver',
     dialogueView: { x: 300, y: 165, w: 700, h: 437.5 },
 
@@ -698,7 +698,7 @@ const LESSONS = [
      week-6 hotel-name reveal. SECRECY: the hall is a generic country-house hotel; nothing names it, and the dialogue
      states no real fact about the stay (no number of nights, no room type that could be checked). */
   {
-    week: 6, unlock: '2027-02-05T08:00:00', scene: 'hotel', music: 'accordion',
+    week: 6, unlock: '2027-02-05T07:00:00', scene: 'hotel', music: 'accordion',
     titleFr: 'À la réception', titleEn: 'Checking in at the hotel',
     dialogueView: { x: 320, y: 185, w: 680, h: 425 },
 
@@ -810,7 +810,7 @@ const LESSONS = [
   /* Lesson 7 « Dans la chambre »: the next morning, room service and asking for things. SECRECY: a generic room, no
      hotel name or real feature; nothing here is a real fact about the stay (the wake-up time is made up). */
   {
-    week: 7, unlock: '2027-02-12T08:00:00', scene: 'chambre', music: 'accordion',
+    week: 7, unlock: '2027-02-12T07:00:00', scene: 'chambre', music: 'accordion',
     titleFr: 'Dans la chambre', titleEn: 'In our room',
     dialogueView: { x: 140, y: 150, w: 760, h: 475 },
 
@@ -925,7 +925,7 @@ const LESSONS = [
      or logo; the figures (30 m, 12 °C, millions of bottles) are true of Champagne in general, not of one house.
      Check the unlock week against REVEAL_SCHEDULE's week-10 "champagne house visit" reveal. */
   {
-    week: 8, unlock: '2027-02-19T08:00:00', scene: 'cave', music: 'accordion',
+    week: 8, unlock: '2027-02-19T07:00:00', scene: 'cave', music: 'accordion',
     titleFr: 'À la cave', titleEn: 'In the champagne cellar',
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
@@ -1040,7 +1040,7 @@ const LESSONS = [
   /* Lesson 9 « À la fromagerie »: buying cheese, and small talk while it's wrapped. SECRECY: a generic village shop,
      no shop name or town. The week is a placeholder: the lessons get put in order later (the user, 29 Nov). */
   {
-    week: 9, unlock: '2027-02-26T08:00:00', scene: 'fromagerie', music: 'accordion',
+    week: 9, unlock: '2027-02-26T07:00:00', scene: 'fromagerie', music: 'accordion',
     titleFr: 'À la fromagerie', titleEn: 'At the cheese shop',
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
@@ -1155,7 +1155,7 @@ const LESSONS = [
     // v1.22 (the user, 30 Nov): back in Lesson 1's restaurant (same art) to order a whole meal, and to ask for a
     // quiet table because Jamie is hard of hearing: « Je n'entends pas très bien » and « Pourriez-vous répéter ? »
     // come back, just a little, in the later lessons too. Week 10 is a placeholder (the weeks get sorted later).
-    week: 10, unlock: '2027-03-05T08:00:00', scene: 'restaurant', music: 'accordion',
+    week: 10, unlock: '2027-03-05T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Une table au calme', titleEn: 'A quiet table, and ordering a meal',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
 
@@ -1274,7 +1274,7 @@ const LESSONS = [
     // v1.23: the first lesson of the new plan (reveal_app/CURRICULUM_CHECK.md): directions, the biggest gap the check
     // found. Lesson 2's market square again (same art); the notice board shows a little village map this time
     // (sceneOpts.board = 'plan'), and the dialogue's directions match it. First lesson with listening questions.
-    week: 11, unlock: '2027-03-12T08:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
+    week: 11, unlock: '2027-03-12T07:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
     titleFr: 'Dans le village', titleEn: 'Asking the way',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
 
@@ -1380,7 +1380,7 @@ const LESSONS = [
     // v1.24: numbers, prices, times and days (CURRICULUM_CHECK.md, Lesson 12), in a new scene: the village tourist
     // office (art section X). Everything the adviser says matches what the code writes on the board, the clock (a
     // quarter to four) and the door sign. The phone number is in a block France reserves for fiction.
-    week: 12, unlock: '2027-03-19T08:00:00', scene: 'tourisme', music: 'accordion',
+    week: 12, unlock: '2027-03-19T07:00:00', scene: 'tourisme', music: 'accordion',
     titleFr: "À l'office de tourisme", titleEn: 'Numbers, prices and times',
     dialogueView: { x: 150, y: 94, w: 850, h: 531 },
 
@@ -1490,7 +1490,7 @@ const LESSONS = [
     // v1.25 (the user's idea, 30 Nov): reuse the opening film. Its 2CV and the local woman in the straw hat, on a new
     // country-lane background with a signpost (art section Y). Lost in the vines, asking the way by car. Her last line
     // is the one she says in the film (CHAT_LINE in intro.js), so Steph finally understands it word for word.
-    week: 13, unlock: '2027-03-26T08:00:00', scene: 'campagne', music: 'accordion',
+    week: 13, unlock: '2027-03-26T07:00:00', scene: 'campagne', music: 'accordion',
     titleFr: 'Sur la route des vignes', titleEn: 'Lost in the vines: asking the way',
     dialogueView: { x: 60, y: 130, w: 880, h: 550 },
 
@@ -1600,7 +1600,7 @@ const LESSONS = [
   {
     // v1.26 (the user's request, 30 Nov): picking up the rented 2CV. New garage art (section Z) + the empty 2CV and three
     // S & J poses reused from Lessons 12–13. « Garage du Moulin » joins up with Lesson 13's signpost (« Le Moulin · 2 km »).
-    week: 14, unlock: '2027-04-02T08:00:00', scene: 'location', music: 'accordion',
+    week: 14, unlock: '2027-04-02T07:00:00', scene: 'location', music: 'accordion',
     titleFr: 'Louer la deux-chevaux', titleEn: 'Picking up the rented 2CV',
     dialogueView: { x: 120, y: 120, w: 880, h: 550 },
 
@@ -1711,7 +1711,7 @@ const LESSONS = [
     // v1.27: the morning bread run (CURRICULUM_CHECK.md), new art (section AA), S & J in a new summer outfit.
     // The baker is « Madame Roux » (the formal side of the naming lesson): the chalkboard says « Boulangerie Roux ».
     // The prices on the board add up to what she says: tradition 1,40 + 2 croissants 2,60 + 2 pains au chocolat 3,00 = 7 €.
-    week: 15, unlock: '2027-04-09T08:00:00', scene: 'boulangerie', music: 'accordion',
+    week: 15, unlock: '2027-04-09T07:00:00', scene: 'boulangerie', music: 'accordion',
     titleFr: 'À la boulangerie', titleEn: 'The morning bread run',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
@@ -1821,7 +1821,7 @@ const LESSONS = [
     // v1.29: at the chemist's (CURRICULUM_CHECK.md: health basics), new art (section BB). Same morning as the bakery,
     // same outfit. « Monsieur Haddad »: his badge says Dr, but customers say « Monsieur ». The poster lists France's
     // emergency numbers, including 114 (by text, chat or video) for deaf and hard-of-hearing people.
-    week: 16, unlock: '2027-04-16T08:00:00', scene: 'pharmacie', music: 'accordion',
+    week: 16, unlock: '2027-04-16T07:00:00', scene: 'pharmacie', music: 'accordion',
     titleFr: 'À la pharmacie', titleEn: 'At the chemist\'s',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
@@ -1930,7 +1930,7 @@ const LESSONS = [
     // v1.29: a champagne house's tasting room (section CC). FICTIONAL house: the visit is an unrevealed surprise
     // (REVEAL_SCHEDULE.md, week 10), so no name and no labels, and this lesson unlocks well after that reveal.
     // S & J in a dressier outfit. The sommelière « Camille » gives her first name, as hosts do.
-    week: 17, unlock: '2027-04-23T08:00:00', scene: 'maison', music: 'accordion',
+    week: 17, unlock: '2027-04-23T07:00:00', scene: 'maison', music: 'accordion',
     titleFr: 'La maison de champagne', titleEn: 'A champagne tasting',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 

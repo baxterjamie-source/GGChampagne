@@ -217,6 +217,68 @@ html, body {
 .wrow.open { border-color: var(--gold); }
 .wrow.open .tip { display: block; }
 
+/* ---------- « Cette semaine »: the week-by-week table (v1.65, week.js) ---------- */
+#weekly {
+  z-index: 9; justify-content: flex-start; align-items: stretch;
+  background: radial-gradient(ellipse at 50% 0%, rgba(242,169,0,.28) 0%, transparent 60%), var(--black);
+  opacity: 0; transition: opacity .4s ease;
+}
+#weekly.shown { opacity: 1; }
+#weekly .lesson-title { color: var(--gold-hi); }
+.wk-list { flex: 1; overflow-y: auto; padding: 4px 12px max(18px, env(safe-area-inset-bottom)); max-width: 980px; width: 100%; margin: 0 auto; }
+.wk-intro { margin: 2px 4px 10px; font-size: .9rem; opacity: .85; line-height: 1.4; }
+.wk-note { margin: 0 4px 10px; font-size: .8rem; color: var(--pink); }
+.wk-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: .88rem; }
+.wk-table th { text-align: left; font: 700 .72rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); padding: 0 10px 2px; }
+.wk-table td { padding: 8px 10px; vertical-align: middle; background: rgba(251,245,233,.05); border-top: 1px solid rgba(201,161,59,.25); border-bottom: 1px solid rgba(201,161,59,.25); }
+.wk-table td:first-child { border-left: 1px solid rgba(201,161,59,.25); border-radius: 12px 0 0 12px; }
+.wk-table td:last-child { border-right: 1px solid rgba(201,161,59,.25); border-radius: 0 12px 12px 0; }
+.wk-table tr.open td { background: linear-gradient(135deg, rgba(30,59,44,.55), rgba(242,169,0,.08)); border-color: rgba(232,200,114,.45); }
+.wk-table tr.now td { border-color: var(--orange); box-shadow: 0 0 18px rgba(242,169,0,.15); }
+.wk-n { white-space: nowrap; width: 7em; }
+.wk-n .bottle-ico.corked, .wk-n .bottle-ico.open { width: 2.6em; height: 3.6em; }   /* the same slot, so the numbers line up */
+.wk-n > span { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.1; margin-left: 6px; }
+.wk-n b { font: 700 1.25rem var(--serif); color: var(--gold-hi); }
+.wk-n small { font-size: .7rem; opacity: .7; }
+/* the uncork imagery (Bottle in week.js): upright + corked = locked, tipped + bubbling = uncorked */
+.bottle-ico { height: 3em; vertical-align: middle; overflow: visible; }
+.bottle-ico.corked { width: 1.08em; }
+.bottle-ico.open { width: 1.93em; }
+.bottle-ico .bub { fill: rgba(255,246,214,.3); stroke: #fff6d6; stroke-width: .7; opacity: 0; transform-box: fill-box; animation: bub-rise 2.2s ease-out infinite; }
+.bottle-ico .b2 { animation-delay: .45s; } .bottle-ico .b3 { animation-delay: .9s; } .bottle-ico .b4 { animation-delay: 1.35s; } .bottle-ico .b5 { animation-delay: 1.8s; }
+@keyframes bub-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  15% { opacity: 1; }
+  50% { transform: translate(1.8px, -11px) scale(1); }
+  100% { opacity: 0; transform: translate(-1.2px, -22px) scale(1.15); }
+}
+.bottle-ico.corked:hover, .card:hover .bottle-ico.corked { animation: cork-jiggle .5s ease-in-out; }   /* a tap nudges it, but it holds */
+@keyframes cork-jiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .bottle-ico .bub { animation: none; opacity: .8; } }
+.card-icon .bottle-ico { height: 1.6em; }
+.wk-soon { font-style: italic; color: var(--gold); opacity: .55; }
+.wk-none { opacity: .3; }
+.wk-reveal { font: italic 700 .98rem var(--serif); color: var(--gold-hi); }
+.wk-link { display: block; text-align: left; font: inherit; color: var(--cream); background: none; border: 0; padding: 2px 0; cursor: pointer; line-height: 1.3; }
+.wk-link i { color: var(--pink); }
+.wk-link:hover, .wk-link:focus-visible { color: var(--orange); text-decoration: underline; }
+/* phones: each week becomes a card, the column names shown beside each cell */
+@media (max-width: 700px) {
+  .wk-table thead { display: none; }
+  .wk-table, .wk-table tbody, .wk-table tr, .wk-table td { display: block; width: auto; }
+  .wk-table tr { margin-bottom: 10px; border: 1px solid rgba(201,161,59,.3); border-radius: 14px; overflow: hidden; background: rgba(251,245,233,.05); }
+  .wk-table tr.open { background: linear-gradient(135deg, rgba(30,59,44,.55), rgba(242,169,0,.08)); border-color: rgba(232,200,114,.5); }
+  .wk-table tr.now { border-color: var(--orange); }
+  .wk-table td, .wk-table tr.open td { border: 0; border-radius: 0 !important; background: none; padding: 4px 12px; }
+  .wk-table td.wk-n { padding-top: 10px; }
+  .wk-table td[data-h]::before { content: attr(data-h); display: block; font: 700 .62rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); opacity: .8; }
+  .wk-table tr.locked td[data-h] { display: inline-block; padding: 0 0 10px 12px; }
+  .wk-table tr.locked td[data-h]::before { display: none; }
+  .wk-table tr.locked td[data-h]:not(:nth-child(2)) { display: none; }
+  .wk-table tr.open td:has(.wk-none) { display: none; }   /* nothing that week: no empty label */
+  .wk-table tr.open { padding-bottom: 8px; }
+}
+
 /* ---------- La Champagne: region & history (v1.30, history.js) ---------- */
 #history {
   z-index: 9; justify-content: flex-start; align-items: stretch;
