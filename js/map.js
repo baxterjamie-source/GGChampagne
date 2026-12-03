@@ -102,14 +102,18 @@ const TripMap = (() => {
     // v1.69: re-shot as fly_08s with one slow left turn the whole way, the end frame unchanged (the user: "slow down the turn
     // please, it is a bit nauseating" … "the turn should be 1/4 the speed - it can still be moving horizontally while turning";
     // 84°/s at its fastest before, now under 19°/s)
-    { from: 'p13', to: 'p05', video: 'video/fly_08s.mp4',
+    // v1.70 (the user: "turning while going sideways is a definite recipe for nausea, so at the apex, a slow stationary turn
+    // - much more dramatic anyway then the travel across the landscape is forward"): fly_08a = rise, hover and turn left
+    // (20°/s at most, 10 s), then forward along a gentle curve onto the same end frame. 24.3 s.
+    { from: 'p13', to: 'p05', video: 'video/fly_08a.mp4',
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
         end: 'map/fly_08h_end_painted.jpg', rest: 0.3, xfade: 1400, riseMs: 2600 } },
     // v1.69 fly_09b (flyover_paint.js '09b'): the same painted hotel opening and fast rise, then down to Cramant from the
     // NW, low over the road into the village; the end painting (ART_PROMPTS_v2.md II6) adds the giant bottle monument,
     // which isn't in Google's mesh (the user: "land on the giant bottle"), and settles with the bottle framed. 17.1 s.
     // fly_09s = fly_09b with the same one slow left turn (16.6°/s at its fastest).
-    { from: 'p13', to: 'p06', video: 'video/fly_09s.mp4',
+    // v1.70: fly_09a, the same apex turn (8.6 s), then forward to the bottle. 24.7 s.
+    { from: 'p13', to: 'p06', video: 'video/fly_09a.mp4',
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
         end: 'map/fly_09b_end_painted.jpg', rest: 0.27, xfade: 1400, riseMs: 2600 } },
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
@@ -679,9 +683,16 @@ const TripMap = (() => {
     // v1.53: a route goes on the 3D view only if ALL of it stays inside the picture (else it would be cut off: the user)
     const inPic = (c, la, ln) => { const [x, y, z] = project3d(c, la, ln); return z > 0 && x > 12 && x < c.W - 12 && y > 12 && y < c.H - 12; };
     const fits = c => on3d(c, p.lat, p.lng) && on3d(c, from.lat, from.lng) && (!lg.path || lg.path.every(([la, ln]) => inPic(c, la, ln)));
-    if (in3d) { if (views3d[in3d] && fits(views3d[in3d])) showRoute(svg, v, p, from, lg); else { in3d = null; draw(); } return; }
+    // v1.70 (the user: "clicking cramant does not zoom into the closer map, it is the old animation of the blue car on the
+    // regional map"): a route that fits NO 3D view (the hotel → the Côte des Blancs) opens the view its destination is in,
+    // with the pin and no route line (the card still gives the distance and time; the fly-over shows the way)
+    const views = () => views3d ? Object.keys(TOWN3D).filter(n => views3d[n] && !failed3d.has(n)) : [];
+    const noFit = () => !!from && !views().some(n => fits(views3d[n]));
+    if (in3d) { if (views3d[in3d] && fits(views3d[in3d])) showRoute(svg, v, p, from, lg);
+      else if (!(views3d[in3d] && noFit() && on3d(views3d[in3d], p.lat, p.lng))) { in3d = null; draw(); } return; }
     // v1.45: a trip inside a town with a 3D view (both ends in its picture): cross-fade into it and drive it there
-    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && !failed3d.has(n) && fits(views3d[n]));
+    const t3 = view === 'region' && views3d && ((lg.km < 15 && views().find(n => fits(views3d[n])))
+      || (noFit() && views().find(n => on3d(views3d[n], p.lat, p.lng))));
     // v1.60: straight into the painting (no flat zoom first: the user saw the old map flash). box is set without a glide,
     // so « Toute la carte » still glides out from around the route
     if (t3) { box = boxFor(v, from, p); enter3d(t3); return; }
