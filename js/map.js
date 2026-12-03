@@ -150,7 +150,7 @@ const TripMap = (() => {
   }
   function routeOf(from, p) {
     const r = from.id?.startsWith('town-') ? p.routeC : (p.routes?.[from.id] || pins.find(x => x.id === from.id)?.routes?.[p.id]);
-    return r?.path ? { mode: r.mode, km: r.km, min: r.min, path: decodePath(r.path), from: r.from } : null;
+    return r?.path ? { mode: r.mode, km: r.km, min: r.min, path: decodePath(r.path), from: r.from, alt: r.alt } : null;
   }
   // the nearest town on the map, for readable Google Maps names ("Le Parc, Reims")
   const townOf = p => GEO.towns.slice().sort((a, b) => km(a, p) - km(b, p))[0]?.n || '';
@@ -253,6 +253,9 @@ const TripMap = (() => {
     document.dispatchEvent(new Event('lessonclosed'));
   }
   // our base for "getting there": the hotel we're in on that day (or, before the trip, the first one unlocked)
+  // a pin's day on the trip: its own `day`, else from its itemId (d1… = Fri 18 June, d5 = Tue 22 June)
+  const tripDay = p => { const dn = /^d(\d)-/.exec(p?.itemId || '')?.[1]; return p?.day || (dn ? `2027-06-${17 + +dn}` : ''); };
+  const GROWERS_DAY = '2027-06-22';   // the 2CV with a driver (My Vintage Tour)
   function hub(forPin) {
     const hotels = pins.filter(p => p.kind === 'hotel').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
     if (!hotels.length) {   // before the hotels are revealed: the nearer town centre, so a distance always shows
@@ -261,8 +264,7 @@ const TripMap = (() => {
       return towns.sort((a, b) => km(a, forPin) - km(b, forPin))[0];
     }
     // the pin's own trip day (its itemId starts d1… = Fri 18 June), else the preview date / today
-    const dn = /^d(\d)-/.exec(forPin?.itemId || '')?.[1];
-    const day = forPin?.day || (dn ? `2027-06-${17 + +dn}` : dayOf(asOf));
+    const day = tripDay(forPin) || dayOf(asOf);
     return hotels.filter(h => !h.from || h.from <= day).pop() || hotels[0];
   }
 
@@ -606,12 +608,21 @@ const TripMap = (() => {
     if (p.blurb) c.append(el('p', 'map-blurb', esc(p.blurb)));
     if (p.fr) c.append(el('p', 'map-fr', `« ${esc(p.fr)} »`));
     let lg = null, from = null;
+    // v1.62 (the user, 3 Dec): a little picture spans the two lines: S & J in the 2CV = a drive, S & J walking = a walk
+    // (the cathedral shows both). "Our 2CV and its driver" only on the growers' Tuesday (22 June); other drives are
+    // just "by car" (mostly a taxi).
+    const PIC = { car: 'map/leg_car.png', walk: 'map/leg_walk.png' };
+    const legBox = (modes, html) => el('div', 'map-leg', `<span class="leg-pics">${modes.map(m => `<img src="${assetUrl('images/' + PIC[m])}" alt="${m === 'walk' ? 'on foot' : 'by car'}" class="leg-${m}">`).join('')}</span><span class="leg-txt">${html}</span>`);
     if (p.kind === 'airport') {
       lg = { mode: 'driver', km: p.km || 145, min: p.min || 90 };
-      c.append(el('div', 'map-leg', `🚘 <b>Paris-CDG → Reims</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} by car, with our driver`));
+      c.append(legBox(['car'], `<b>Paris-CDG → Reims</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} by car, with our driver`));
     } else if ((from = hub(p)) && from.id !== p.id) {
       lg = leg(from, p);
-      c.append(el('div', 'map-leg', `${lg.mode === 'walk' ? '🚶‍♀️🚶' : '🚙'} <b>From ${esc(from.name)}</b><br>≈ ${fmtKm(lg.km)} · ≈ ${fmtMin(lg.min)} ${lg.mode === 'walk' ? 'on foot' : 'by car (our 2CV and its driver)'}`));
+      const byCar = tripDay(p) === GROWERS_DAY ? 'by car (our 2CV and its driver)' : 'by car';
+      const how = l => `${fmtMin(l.min)} ${l.mode === 'walk' ? 'on foot' : byCar}`;
+      const walkFirst = [lg, lg.alt].filter(Boolean).sort((a, b) => (b.mode === 'walk') - (a.mode === 'walk'));
+      c.append(legBox(walkFirst.map(l => l.mode === 'walk' ? 'walk' : 'car'),
+        `<b>From ${esc(from.name)}</b><br>≈ ${fmtKm(walkFirst[0].km)} · ≈ ${walkFirst.map(how).join('<br>or ')}`));
     }
     const avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
     if (avg) c.append(el('p', 'map-avg', `Our rating: 🍾 ${(Math.round(avg * 2) / 2).toString().replace('.', ',')} / 5`));

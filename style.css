@@ -409,7 +409,13 @@ html, body {
 .map-card { padding: 14px; border-radius: 16px; background: rgba(251,245,233,.06); border: 1px solid rgba(232,200,114,.35); animation: rise-in .3s ease; }
 .map-blurb { margin: 0 0 8px; line-height: 1.5; }
 .map-fr { margin: 0 0 8px; font-family: var(--serif); font-style: italic; color: var(--pink); }
-.map-leg { padding: 10px 12px; border-radius: 12px; background: rgba(242,169,0,.12); margin: 8px 0; line-height: 1.5; }
+.map-leg { padding: 10px 12px; border-radius: 12px; background: rgba(242,169,0,.12); margin: 8px 0; line-height: 1.5;
+  display: flex; align-items: center; gap: 10px; }
+/* v1.62: the little S & J picture spans the two lines (From… / distance · time) */
+.leg-pics { flex: none; display: flex; align-items: flex-end; gap: 4px; height: 3em; }
+.leg-pics img { height: 100%; width: auto; display: block; }
+.leg-pics .leg-car { height: 2.6em; }
+.leg-txt { min-width: 0; }
 .map-avg { margin: 6px 0; color: var(--orange); font-weight: 700; }
 .map-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 .map-btns a.btn { text-decoration: none; display: inline-flex; align-items: center; }
