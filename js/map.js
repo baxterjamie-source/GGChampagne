@@ -94,12 +94,14 @@ const TripMap = (() => {
       // hotel, forest and sky (their …_riseupthis.jpg) at the SAME zoom, a straight pan up, then cross-fades into the video.
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],   // the user: "not zoom out, pan up!"
         end: 'map/fly_07b_end_painted.jpg', rest: 'middle', xfade: 1400 } },
-    // v1.67 fly_08n (flyover_paint.js '08n'): the same painted hotel opening and rise (same start camera as fly_07c,
-    // a quicker 3.2 s ascent), turning out over the vista, then on to Aÿ seen from the north-west vineyards, looking
-    // south-east over the town to the Marne (the user chose this over the SW view, 3 Dec). 15.7 s.
-    { from: 'p13', to: 'p05', video: 'video/fly_08n.mp4',
+    // v1.68 fly_08h (flyover_paint.js '08h'; v1.67 was fly_08n): the same painted hotel opening, rising twice as fast
+    // (the video's rise 1.6 s, the painting's pan 2.6 s; the user: "the rise is still too slow - double that speed that way
+    // the crossfade will not be as obvious"), out over the vista, then down onto the knoll in the vines NW of Aÿ (the
+    // user's arrow) for a low, oblique look across the village to the Marne; the painting settles only 0.3 of the way
+    // down ("camera angle settles on the village with the river"). 14.1 s.
+    { from: 'p13', to: 'p05', video: 'video/fly_08h.mp4',
       ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
-        end: 'map/fly_08n_end_painted.jpg', rest: 'middle', xfade: 1400 } },
+        end: 'map/fly_08h_end_painted.jpg', rest: 0.3, xfade: 1400, riseMs: 2600 } },
     { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
     { from: 'p13', to: 'p18', video: 'video/fly_11.mp4' },   // 13.4 km, 20.9 s
@@ -728,8 +730,10 @@ const TripMap = (() => {
           // v1.66 (the user: "a crossfade while the camera is still moving upwards, so the viewer gets the feeling of going
           // up at all times"): the painting rises at full speed at its end (ease-in), and the video, which rises from its
           // first frame (no hold), starts XF/2 before the painting stops and cross-fades in over XF while both still rise
-          anim(p0, rise, 5200, 'cubic-bezier(.42,0,1,1)');
-          await wait(5200 - XF / 2); await ready; if (!live()) return;
+          // v1.68: ends.riseMs per flight (the user, on fly_08n: "the rise is still too slow - double that speed")
+          const RM = fl.ends.riseMs || 5200;
+          anim(p0, rise, RM, 'cubic-bezier(.42,0,1,1)');
+          await wait(RM - XF / 2); await ready; if (!live()) return;
           vid.play().catch(() => {});
           await anim(p0, [{ opacity: 1 }, { opacity: 0 }], XF, 'linear'); if (!live()) return;
         } else {
@@ -743,7 +747,9 @@ const TripMap = (() => {
         if (!live()) return;
         await anim(p1, [{ opacity: 0 }, { opacity: 1 }], 800, 'linear'); if (!live()) return;
         vid.pause();
-        await anim(p1, [{ transform: `translateY(${Y.top}%)` }, { transform: `translateY(${Y[fl.ends.rest || 'middle']}%)` }], 6000, 'cubic-bezier(.45,0,.25,1)');
+        // v1.68: rest may be a number, the fraction of the way from the top window to the bottom one (0.3 = a gentle settle)
+        const R = fl.ends.rest ?? 'middle', yRest = typeof R === 'number' ? -H * R * 100 : Y[R];
+        await anim(p1, [{ transform: `translateY(${Y.top}%)` }, { transform: `translateY(${yRest}%)` }], 6000, 'cubic-bezier(.45,0,.25,1)');
         if (live()) again.hidden = false;
       }
       again.onclick = go; go();
