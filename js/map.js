@@ -63,7 +63,7 @@ const TripMap = (() => {
   const TOWN3D = {
     reims: 'map/reims_view3_painted.jpg',
     epernay_town: 'map/epernay_town_view1_painted.jpg',
-    epernay: 'map/epernay_view1_painted.jpg',
+    epernay: 'map/epernay_view2_painted.jpg',   // v1.59: v2, reframed so Royal Champagne isn't at the top edge (v1: epernay_view1_painted.jpg)
     cote_blancs: 'map/cote_blancs_view1_painted.jpg',
   };
   // zooming in by hand over this ground opens the view (Reims and Épernay use their town-plan boxes instead)
@@ -425,7 +425,7 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.57')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.59')).json(); } catch { views3d = {}; }
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }

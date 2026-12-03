@@ -173,7 +173,7 @@ html, body {
    whether the new build has loaded. v1.58 (the user): on every screen, fixed, over everything, the number only */
 .ver {
   position: fixed; z-index: 60; margin: 0; pointer-events: none;
-  right: max(8px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom));
+  right: max(22px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom));   /* clear of a scrollbar */
   color: var(--cream); opacity: .6; font-size: .62rem; letter-spacing: .04em;
   text-shadow: 0 0 3px rgba(0,0,0,.8);   /* readable on the cream lesson panels too */
 }
