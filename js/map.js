@@ -64,10 +64,10 @@ const TripMap = (() => {
   const FLIGHTS = [
     { from: 'p11', to: 'p01', video: 'video/fly_01.mp4' },   // the château in its park → orbit round → the cathedral's west front
     // v1.55: one per route from the hotel of the day (reveal_app/tools/flyovers_all.js, 960×540)
-    { from: 'p11', to: 'p02', video: 'video/fly_02.mp4' },   // 0.7 km, 13.5 s
-    { from: 'p11', to: 'p14', video: 'video/fly_03.mp4' },   // 0.5 km, 13.5 s
-    { from: 'p11', to: 'p15', video: 'video/fly_04.mp4' },   // 0.4 km, 13.5 s
-    { from: 'p11', to: 'p16', video: 'video/fly_05.mp4' },   // 0.2 km, 13.5 s
+    { from: 'p11', to: 'p02', video: 'video/fly_02.mp4' },   // v1.56: on the cathedral model (tools/flyovers_reims.js): Saint-Remi's west front, 18.5 s
+    { from: 'p11', to: 'p14', video: 'video/fly_03.mp4' },   // v1.56: the Veuve Clicquot house, 17.5 s
+    { from: 'p11', to: 'p15', video: 'video/fly_04.mp4' },   // v1.56: Maison Ruinart's courtyard, 17.5 s
+    { from: 'p11', to: 'p16', video: 'video/fly_05.mp4' },   // v1.56: Pommery's entrance, the two blue-roofed towers, 17.5 s
     { from: 'p13', to: 'p17', video: 'video/fly_06.mp4' },   // 5.5 km, 15.4 s
     { from: 'p13', to: 'p04', video: 'video/fly_07.mp4' },   // 2.7 km, 13.5 s
     { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
