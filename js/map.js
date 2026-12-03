@@ -81,7 +81,12 @@ const TripMap = (() => {
     { from: 'p11', to: 'p15', video: 'video/fly_04.mp4' },   // v1.56: Maison Ruinart's courtyard, 17.5 s
     { from: 'p11', to: 'p16', video: 'video/fly_05.mp4' },   // v1.56: Pommery's entrance, the two blue-roofed towers, 17.5 s
     { from: 'p13', to: 'p17', video: 'video/fly_06.mp4' },   // 5.5 km, 15.4 s
-    { from: 'p13', to: 'p04', video: 'video/fly_07.mp4' },   // 2.7 km, 13.5 s
+    // v1.63 (the user's idea, 3 Dec): painted ends. The flight starts on a tall 3:4 painting of the hotel, the 16:9
+    // window slides UP it (a camera rising) and cross-fades into the video's first frame; the video's last frame
+    // cross-fades into the TOP of a second painting and the window drifts DOWN to rest (`rest`: 'middle'). Never the
+    // whole painting. reveal_app/tools/flyover_paint.js (cameras), ART_PROMPTS_v2.md § II (paintings). 15.5 s video.
+    { from: 'p13', to: 'p04', video: 'video/fly_07b.mp4',
+      ends: { start: 'map/fly_07b_start_painted.jpg', end: 'map/fly_07b_end_painted.jpg', rest: 'middle' } },
     { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
     { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
     { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
@@ -669,12 +674,47 @@ const TripMap = (() => {
     document.body.append(o); requestAnimationFrame(() => o.classList.add('shown'));
     const vid = o.querySelector('video'), again = o.querySelector('.map-fly-again');
     vid.muted = true; vid.setAttribute('playsinline', ''); vid.src = assetUrl(fl.video);
-    const go = () => { again.hidden = true; vid.currentTime = 0; vid.play().catch(() => {}); };
-    vid.addEventListener('canplay', () => vid.play().catch(() => {}), { once: true });
-    vid.onended = () => { again.hidden = false; };
+    let dead = false, run = 0;
     vid.onclick = () => vid.paused ? vid.play().catch(() => {}) : vid.pause();
-    again.onclick = go;
-    const shut = () => { vid.pause(); document.removeEventListener('keydown', esc_); o.classList.remove('shown'); setTimeout(() => o.remove(), 300); };
+    if (!fl.ends) {
+      const go = () => { again.hidden = true; vid.currentTime = 0; vid.play().catch(() => {}); };
+      vid.addEventListener('canplay', () => vid.play().catch(() => {}), { once: true });
+      vid.onended = () => { again.hidden = false; };
+      again.onclick = go;
+    } else {
+      // v1.63 painted ends. A 3:4 painting in a 16:9 box is 2.37× as tall: its top window is translateY 0, its bottom
+      // window −57.8 % (of its own height), the middle −28.9 %. The video holds 1 s at the start and 1.5 s at the end,
+      // so both cross-fades happen over still frames.
+      const H = 1 - (9 / 16) / (4 / 3), Y = { top: 0, middle: -H / 2 * 100, bottom: -H * 100 };
+      const box = o.querySelector('.map-fly-box');
+      const pic = src => { const i = el('img', 'map-fly-paint'); i.alt = ''; i.src = assetUrl('images/' + src); box.insertBefore(i, vid.nextSibling); return i; };
+      const p0 = pic(fl.ends.start), p1 = pic(fl.ends.end);
+      const at = (i, y) => { i.style.transform = `translateY(${y}%)`; };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const anim = (i, kf, ms, ease = 'ease-in-out') => i.animate(kf, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+      const ready = new Promise(r => vid.readyState >= 3 ? r() : vid.addEventListener('canplay', r, { once: true }));
+      async function go() {
+        const me = ++run, live = () => !dead && me === run;
+        again.hidden = true; vid.pause(); vid.currentTime = 0;
+        p0.getAnimations().forEach(a => a.cancel()); p1.getAnimations().forEach(a => a.cancel());
+        at(p0, Y.bottom); p0.style.opacity = 1; at(p1, Y.top); p1.style.opacity = 0;
+        await Promise.all([p0.decode().catch(() => {}), p1.decode().catch(() => {})]); if (!live()) return;
+        await wait(900); if (!live()) return;
+        await anim(p0, [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }], 5200); if (!live()) return;
+        await ready; if (!live()) return;
+        vid.play().catch(() => {});
+        await anim(p0, [{ opacity: 1 }, { opacity: 0 }], 800, 'linear'); if (!live()) return;
+        // the landing: watch for the last 1.3 s of the video (its end hold)
+        await new Promise(r => { const t = () => { if (!live() || vid.ended || vid.currentTime >= vid.duration - 1.3) { vid.removeEventListener('timeupdate', t); r(); } }; vid.addEventListener('timeupdate', t); t(); });
+        if (!live()) return;
+        await anim(p1, [{ opacity: 0 }, { opacity: 1 }], 800, 'linear'); if (!live()) return;
+        vid.pause();
+        await anim(p1, [{ transform: `translateY(${Y.top}%)` }, { transform: `translateY(${Y[fl.ends.rest || 'middle']}%)` }], 6000, 'cubic-bezier(.45,0,.25,1)');
+        if (live()) again.hidden = false;
+      }
+      again.onclick = go; go();
+    }
+    const shut = () => { dead = true; vid.pause(); document.removeEventListener('keydown', esc_); o.classList.remove('shown'); setTimeout(() => o.remove(), 300); };
     const esc_ = e => { if (e.key === 'Escape') shut(); };
     o.querySelector('.map-fly-x').onclick = shut;
     o.onclick = e => { if (e.target === o) shut(); };
