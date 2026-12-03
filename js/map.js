@@ -80,7 +80,13 @@ const TripMap = (() => {
     { from: 'p11', to: 'p14', video: 'video/fly_03.mp4' },   // v1.56: the Veuve Clicquot house, 17.5 s
     { from: 'p11', to: 'p15', video: 'video/fly_04.mp4' },   // v1.56: Maison Ruinart's courtyard, 17.5 s
     { from: 'p11', to: 'p16', video: 'video/fly_05.mp4' },   // v1.56: Pommery's entrance, the two blue-roofed towers, 17.5 s
-    { from: 'p13', to: 'p17', video: 'video/fly_06.mp4' },   // 5.5 km, 15.4 s
+    // v1.70 Moët (p17): fly_06a = the painted hotel opening, the apex turn, then forward ("even": the heading turns at
+    // a steady 20°/s at most, mostly in the last 9 s) down onto the Avenue de Champagne, ~15 m above the north pavement
+    // looking ESE like the user's photo; it cross-fades into the photo, painted (ART_PROMPTS_v2 II7), which eases in on
+    // the Moët gate. 20.9 s.
+    { from: 'p13', to: 'p17', video: 'video/fly_06a.mp4',
+      ends: { start: 'map/fly_07b_start_photo_painted.jpg', startFrom: [0.2725, 0.4288, 0.5713, 0.5712], startTo: [0.2725, 0.05, 0.5713, 0.5712],
+        end: 'map/fly_06a_end_painted.jpg', endFrom: [0, 0, 1, 1], endTo: [0.42, 0.38, 0.58, 0.58], endXfade: 1300, xfade: 1400, riseMs: 2600 } },
     // v1.63 (the user's idea, 3 Dec): painted ends. The flight starts on a tall 3:4 painting of the hotel, the 16:9
     // window slides UP it (a camera rising) and cross-fades into the video's first frame; the video's last frame
     // cross-fades into the TOP of a second painting and the window drifts DOWN to rest (`rest`: 'middle'). Never the
@@ -142,6 +148,8 @@ const TripMap = (() => {
     const h = (a, b) => g.h[b * g.nx + a];
     return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - t) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * t;
   }
+  // v1.53: a route point is drawable on a 3D view if it's in front of the camera and inside the picture (12 px margin)
+  const inPic3d = (c, la, ln) => { const [x, y, z] = project3d(c, la, ln); return z > 0 && x > 12 && x < c.W - 12 && y > 12 && y < c.H - 12; };
   const on3d = (c, lat, lng) => { const [x, y, z] = project3d(c, lat, lng); return z > 0 && x > 20 && x < c.W - 20 && y > c.H * 0.12 && y < c.H - 10 ? [x, y, z] : null; };
 
   /* ---------- geography (approximate real coordinates; public knowledge, nothing secret) ---------- */
@@ -681,15 +689,15 @@ const TripMap = (() => {
     side.append(c, finePrint());
     if (!lg) return;
     // v1.53: a route goes on the 3D view only if ALL of it stays inside the picture (else it would be cut off: the user)
-    const inPic = (c, la, ln) => { const [x, y, z] = project3d(c, la, ln); return z > 0 && x > 12 && x < c.W - 12 && y > 12 && y < c.H - 12; };
+    const inPic = inPic3d;
     const fits = c => on3d(c, p.lat, p.lng) && on3d(c, from.lat, from.lng) && (!lg.path || lg.path.every(([la, ln]) => inPic(c, la, ln)));
     // v1.70 (the user: "clicking cramant does not zoom into the closer map, it is the old animation of the blue car on the
     // regional map"): a route that fits NO 3D view (the hotel → the Côte des Blancs) opens the view its destination is in,
-    // with the pin and no route line (the card still gives the distance and time; the fly-over shows the way)
+    // and the route is drawn from where the road comes into the picture (showRoute)
     const views = () => views3d ? Object.keys(TOWN3D).filter(n => views3d[n] && !failed3d.has(n)) : [];
     const noFit = () => !!from && !views().some(n => fits(views3d[n]));
-    if (in3d) { if (views3d[in3d] && fits(views3d[in3d])) showRoute(svg, v, p, from, lg);
-      else if (!(views3d[in3d] && noFit() && on3d(views3d[in3d], p.lat, p.lng))) { in3d = null; draw(); } return; }
+    if (in3d) { if (views3d[in3d] && (fits(views3d[in3d]) || (noFit() && on3d(views3d[in3d], p.lat, p.lng)))) showRoute(svg, v, p, from, lg);
+      else { in3d = null; draw(); } return; }
     // v1.45: a trip inside a town with a 3D view (both ends in its picture): cross-fade into it and drive it there
     const t3 = view === 'region' && views3d && ((lg.km < 15 && views().find(n => fits(views3d[n])))
       || (noFit() && views().find(n => on3d(views3d[n], p.lat, p.lng))));
@@ -733,6 +741,10 @@ const TripMap = (() => {
       const S0 = fl.ends.startFrom, S1 = fl.ends.startTo;
       const rect = r => `scale(${(1 / r[2]).toFixed(4)}) translate(${(-r[0] * 100).toFixed(2)}%, ${(-r[1] * 100).toFixed(2)}%)`;
       if (S0) p0.style.transformOrigin = '0 0';
+      // v1.70: a 16:9 END painting given as two rectangles (endFrom → endTo) pushes in after the cross-fade (Moët: the
+      // user's aerial photo of the Avenue de Champagne, painted, easing in towards the gate) instead of the 3:4 settle
+      const E0 = fl.ends.endFrom, E1 = fl.ends.endTo;
+      if (E0) p1.style.transformOrigin = '0 0';
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const anim = (i, kf, ms, ease = 'ease-in-out') => i.animate(kf, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {});
       const ready = new Promise(r => vid.readyState >= 3 ? r() : vid.addEventListener('canplay', r, { once: true }));
@@ -741,7 +753,7 @@ const TripMap = (() => {
         again.hidden = true; vid.pause(); vid.currentTime = 0;
         p0.getAnimations().forEach(a => a.cancel()); p1.getAnimations().forEach(a => a.cancel());
         if (S0) p0.style.transform = rect(S0); else at(p0, Y.bottom);
-        p0.style.opacity = 1; at(p1, Y.top); p1.style.opacity = 0;
+        p0.style.opacity = 1; if (E0) p1.style.transform = rect(E0); else at(p1, Y.top); p1.style.opacity = 0;
         await Promise.all([p0.decode().catch(() => {}), p1.decode().catch(() => {})]); if (!live()) return;
         await wait(900); if (!live()) return;
         const rise = S0 ? [{ transform: rect(S0) }, { transform: rect(S1) }] : [{ transform: `translateY(${Y.bottom}%)` }, { transform: `translateY(${Y.top}%)` }];
@@ -765,11 +777,13 @@ const TripMap = (() => {
         // the landing: watch for the last 1.3 s of the video (its end hold)
         await new Promise(r => { const t = () => { if (!live() || vid.ended || vid.currentTime >= vid.duration - 1.3) { vid.removeEventListener('timeupdate', t); r(); } }; vid.addEventListener('timeupdate', t); t(); });
         if (!live()) return;
-        await anim(p1, [{ opacity: 0 }, { opacity: 1 }], 800, 'linear'); if (!live()) return;
+        // (v1.70 endXfade: longer where the painting is the user's photo and only roughly matches the last frame)
+        await anim(p1, [{ opacity: 0 }, { opacity: 1 }], fl.ends.endXfade || 800, 'linear'); if (!live()) return;
         vid.pause();
         // v1.68: rest may be a number, the fraction of the way from the top window to the bottom one (0.3 = a gentle settle)
         const R = fl.ends.rest ?? 'middle', yRest = typeof R === 'number' ? -H * R * 100 : Y[R];
-        await anim(p1, [{ transform: `translateY(${Y.top}%)` }, { transform: `translateY(${yRest}%)` }], 6000, 'cubic-bezier(.45,0,.25,1)');
+        if (E0) await anim(p1, [{ transform: rect(E0) }, { transform: rect(E1) }], 7000, 'cubic-bezier(.45,0,.25,1)');
+        else await anim(p1, [{ transform: `translateY(${Y.top}%)` }, { transform: `translateY(${yRest}%)` }], 6000, 'cubic-bezier(.45,0,.25,1)');
         if (live()) again.hidden = false;
       }
       again.onclick = go; go();
@@ -793,11 +807,21 @@ const TripMap = (() => {
       const mLon = 111200 * Math.cos(rad(from.lat)), M = 111200;
       const a = [from.lng * mLon, from.lat * M], b = [p.lng * mLon, p.lat * M];
       const m = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.15, (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.15];
-      let pts = [];
-      if (lg.path) pts = lg.path.map(([la, ln]) => project3d(c3, la, ln));   // v1.50: the real streets
+      let ll = [];
+      if (lg.path) ll = lg.path;   // v1.50: the real streets
       else for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t;
         const e = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], n = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1];
-        pts.push(project3d(c3, n / M, e / mLon)); }
+        ll.push([n / M, e / mLon]); }
+      // v1.70 (the user: "go to the zoomed map and draw the route from the edge of the map where we would be coming from
+      // when driving from the hotel"): a route that starts outside the picture is drawn from where the road comes into
+      // it (the last stretch that stays inside, from a point on the picture's edge found by halving the segment)
+      if (!ll.every(([la, ln]) => inPic3d(c3, la, ln))) {
+        let k = ll.length - 1; while (k > 0 && inPic3d(c3, ...ll[k - 1])) k--;
+        if (k > 0) { let o = ll[k - 1], i = ll[k];
+          for (let n = 0; n < 20; n++) { const h = [(o[0] + i[0]) / 2, (o[1] + i[1]) / 2]; if (inPic3d(c3, ...h)) i = h; else o = h; }
+          ll = [i, ...ll.slice(k)]; }
+      }
+      const pts = ll.map(([la, ln]) => project3d(c3, la, ln));
       depth = { pts, ref: (pts[0][2] + pts[pts.length - 1][2]) / 2 };   // the car shrinks a little as it drives away
       line = document.createElementNS(NS, 'path');
       line.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(''));
