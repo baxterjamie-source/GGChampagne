@@ -63,6 +63,17 @@ const TripMap = (() => {
   const PREVIEW = new URLSearchParams(location.search).has('preview');
   const FLIGHTS = [
     { from: 'p11', to: 'p01', video: 'video/fly_01.mp4' },   // the château in its park → orbit round → the cathedral's west front
+    // v1.55: one per route from the hotel of the day (reveal_app/tools/flyovers_all.js, 960×540)
+    { from: 'p11', to: 'p02', video: 'video/fly_02.mp4' },   // 0.7 km, 13.5 s
+    { from: 'p11', to: 'p14', video: 'video/fly_03.mp4' },   // 0.5 km, 13.5 s
+    { from: 'p11', to: 'p15', video: 'video/fly_04.mp4' },   // 0.4 km, 13.5 s
+    { from: 'p11', to: 'p16', video: 'video/fly_05.mp4' },   // 0.2 km, 13.5 s
+    { from: 'p13', to: 'p17', video: 'video/fly_06.mp4' },   // 5.5 km, 15.4 s
+    { from: 'p13', to: 'p04', video: 'video/fly_07.mp4' },   // 2.7 km, 13.5 s
+    { from: 'p13', to: 'p05', video: 'video/fly_08.mp4' },   // 4.5 km, 14.6 s
+    { from: 'p13', to: 'p06', video: 'video/fly_09.mp4' },   // 11.8 km, 19.7 s
+    { from: 'p13', to: 'p07', video: 'video/fly_10.mp4' },   // 16.5 km, 21.5 s
+    { from: 'p13', to: 'p18', video: 'video/fly_11.mp4' },   // 13.4 km, 20.9 s
   ];
   const rad = d => d * Math.PI / 180;
   function project3d(c, lat, lng, alt) {   // → [x, y, depth in m] in the c.W × c.H picture (same maths as the tool)
@@ -121,7 +132,8 @@ const TripMap = (() => {
   }
   // the nearest town on the map, for readable Google Maps names ("Le Parc, Reims")
   const townOf = p => GEO.towns.slice().sort((a, b) => km(a, p) - km(b, p))[0]?.n || '';
-  const gmPlace = x => x.id?.startsWith('town-') ? `${x.town}, France` : x.name === townOf(x) ? `${x.name}, France` : `${x.name}, ${townOf(x)}, France`;
+  // v1.55: pins carry the exact address Google resolves (gq; "Veuve Clicquot, Reims" alone found no place on the phone)
+  const gmPlace = x => x.gq ? x.gq : x.id?.startsWith('town-') ? `${x.town}, France` : x.name === townOf(x) ? `${x.name}, France` : `${x.name}, ${townOf(x)}, France`;
   function leg(from, to) {
     const r = routeOf(from, to); if (r) return r;
     const road = km(from, to) * 1.3;
@@ -541,7 +553,8 @@ const TripMap = (() => {
     if (lg) { const b = el('button', 'btn', '▶ Montrer le chemin · show the way'); b.onclick = () => showRoute(svg, v, p, from, lg); btns.append(b); }
     // (with ?preview, e.g. ?map&preview&mute, the button shows before its far end unlocks, so Jamie can watch it now)
     // shown once both ends are open (in preview: by the chosen date)
-    const fl = FLIGHTS.find(f => (f.to === p.id || f.from === p.id) && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
+    // v1.55: the flight that matches this card's route (from the hotel of the day to this place)
+    const fl = FLIGHTS.find(f => f.to === p.id && f.from === from?.id && pins.some(x => x.id === f.from) && pins.some(x => x.id === f.to));
     if (fl) { const b = el('button', 'btn fly', '🎥 Vol en 3D · fly there'); b.onclick = () => fly(fl); btns.append(b); }
     const gm = el('a', 'btn ghost', '📍 Ouvrir dans Google Maps');
     gm.href = from && p.kind !== 'airport'
