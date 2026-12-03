@@ -169,12 +169,13 @@ html, body {
 /* v1.31: six cards (Notez-le ! added): 3 + 3 from 560 px, all six in a row from 760 px */
 @media (min-width: 760px) { .menu-cards { max-width: 980px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } }
 @media (min-width: 760px) and (max-width: 1000px) { .menu-cards .card { padding: 12px; } .menu-cards .card-title { font-size: 1rem; } }
-/* the version, small and faint in the bottom right corner of the menu only (as in the user's games);
-   bump it with every push so it's easy to see on the phone whether the new build has loaded */
+/* the version, small and faint in the bottom right corner; bump it with every push so it's easy to see on the phone
+   whether the new build has loaded. v1.58 (the user): on every screen, fixed, over everything, the number only */
 .ver {
-  position: absolute; margin: 0; pointer-events: none;
-  right: max(10px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom));
-  color: var(--cream); opacity: .55; font-size: .62rem; letter-spacing: .04em;
+  position: fixed; z-index: 60; margin: 0; pointer-events: none;
+  right: max(8px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom));
+  color: var(--cream); opacity: .6; font-size: .62rem; letter-spacing: .04em;
+  text-shadow: 0 0 3px rgba(0,0,0,.8);   /* readable on the cream lesson panels too */
 }
 
 /* v1.28: the menu's sound button (the birdsong), subtle, top right, the same look as the lessons' ♪ */
