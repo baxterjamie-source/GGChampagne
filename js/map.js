@@ -305,6 +305,7 @@ const TripMap = (() => {
     wrap.append(frame);
     if (err === 'rules') wrap.append(el('p', 'map-note', '⚙️ The Firestore rule for the map pins hasn\'t been added yet (reveal_app/FIRESTORE_RULES_ratings.md, part 2).'));
     else if (err) wrap.append(el('p', 'map-note', '📶 Offline: showing the map without pins.'));
+    if (note3d) { wrap.append(el('p', 'map-note', note3d)); note3d = ''; }
     body.append(wrap);
     const side = el('div', 'map-side');
     body.append(side);
@@ -425,12 +426,31 @@ const TripMap = (() => {
 
   let towns = null;
   async function loadTowns() {
-    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.59')).json(); } catch { views3d = {}; }
+    if (!views3d) try { views3d = await (await fetch('js/town_views.json?v=1.60')).json(); } catch { views3d = {}; }
+    for (const n of Object.keys(TOWN3D)) if (views3d[n]) paint3d(n);   // v1.60: fetch the paintings now, so they're ready
     if (towns) return;
     try { towns = await (await fetch('js/map_towns.json')).json(); if (page?.classList.contains('active') && box) draw(); } catch { towns = {}; }
   }
   // v1.45: into / out of a town's painted 3D view (a cross-fade, see .map-3d in style.css)
-  function enter3d(name) { if (!views3d?.[name]) return; in3d = name; draw(); }
+  // v1.60 (the user: the flat map flashed before the painting): each painting is loaded and decoded before we switch,
+  // and a painting that can't load gives a short message and the flat map (failed3d), never a half-drawn view
+  const loaded3d = {}, failed3d = new Set();
+  let note3d = '';
+  function paint3d(name) {
+    if (!loaded3d[name]) { const i = new Image(); i.src = assetUrl('images/' + TOWN3D[name]); loaded3d[name] = i.decode().then(() => true, () => false); }
+    return loaded3d[name];
+  }
+  async function enter3d(name) {
+    if (!views3d?.[name]) return;
+    const forSel = sel, ok = await paint3d(name);
+    if (sel !== forSel) return;   // she tapped something else while it loaded
+    if (!ok) {
+      failed3d.add(name);
+      note3d = '⚠️ La vue 3D n\'a pas pu se charger · the 3D view didn\'t load, so here is the flat map.';
+      draw(); return;
+    }
+    in3d = name; draw();
+  }
   function leave3d() {
     const name = in3d; in3d = null; draw();
     const svg = page.querySelector('.map-svg'), v = VIEWS[view];
@@ -446,7 +466,7 @@ const TripMap = (() => {
     // frame's centre (zooming onto Cramant left the centre still inside Épernay's box)
     const inZ = q => q && Object.keys(ZOOM3D).find(k => { const z = ZOOM3D[k], [x1, y1] = P(v, z.n, z.w), [x2, y2] = P(v, z.s, z.e), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2; });
     const n = (pt && (inZ(pt) || townAt(v, pt))) || inZ(b) || townAt(v, b);
-    return n && TOWN3D[n] && views3d?.[n] ? n : null;
+    return n && TOWN3D[n] && views3d?.[n] && !failed3d.has(n) ? n : null;
   };
   // only the town we're zooming into is drawn, and only while zoomed (thousands of streets: kept off the whole-map view
   // so phones stay smooth)
@@ -602,8 +622,10 @@ const TripMap = (() => {
     const fits = c => on3d(c, p.lat, p.lng) && on3d(c, from.lat, from.lng) && (!lg.path || lg.path.every(([la, ln]) => inPic(c, la, ln)));
     if (in3d) { if (views3d[in3d] && fits(views3d[in3d])) showRoute(svg, v, p, from, lg); else { in3d = null; draw(); } return; }
     // v1.45: a trip inside a town with a 3D view (both ends in its picture): cross-fade into it and drive it there
-    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && fits(views3d[n]));
-    if (t3) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => enter3d(t3)); return; }
+    const t3 = view === 'region' && lg.km < 15 && views3d && Object.keys(TOWN3D).find(n => views3d[n] && !failed3d.has(n) && fits(views3d[n]));
+    // v1.60: straight into the painting (no flat zoom first: the user saw the old map flash). box is set without a glide,
+    // so « Toute la carte » still glides out from around the route
+    if (t3) { box = boxFor(v, from, p); enter3d(t3); return; }
     // zoom in on short trips (anything within a town or two), then draw the route at that scale
     if (view === 'region' && lg.km < 15) { const to = boxFor(v, from, p); ensureTown(svg, v, to); glide(svg, v, to, () => showRoute(svg, v, p, from, lg)); }
     else if (box && view === 'region') glide(svg, v, full(v), () => showRoute(svg, v, p, from, lg));
@@ -675,11 +697,12 @@ const TripMap = (() => {
       const to = { x: Math.max(0, Math.min(c3.W - w, cx - w / 2)), y: Math.max(0, Math.min(c3.H - h, cy - h / 2)), w, h };
       const vb = svg.viewBox.baseVal, from = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
       const set = b => { svg.setAttribute('viewBox', `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`); svg.style.setProperty('--k', (1000 / b.w).toFixed(4)); };
-      const t0 = performance.now(), zoomD = 1000, dur = 5400;   // v1.51: the line draws at a third of the old speed
+      // v1.51: a third of the old speed; v1.60 (the user): a 2 s pause on the painting, then a third slower again
+      const t0 = performance.now(), zoomD = 1000, wait = 2000, dur = 16200;
       const step = t => {
         const kz = Math.min(1, (t - t0) / zoomD), ez = kz < .5 ? 4 * kz ** 3 : 1 - (-2 * kz + 2) ** 3 / 2;
         set({ x: from.x + (to.x - from.x) * ez, y: from.y + (to.y - from.y) * ez, w: from.w + (to.w - from.w) * ez, h: from.h + (to.h - from.h) * ez });
-        const k = Math.max(0, Math.min(1, (t - t0 - zoomD * 0.6) / dur)), e = 1 - (1 - k) ** 3;
+        const k = Math.max(0, Math.min(1, (t - t0 - wait) / dur)), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;   // starts slowly
         for (const l of [line, edge]) if (l) l.style.strokeDashoffset = `${L * (1 - e)}`;
         if (k < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
