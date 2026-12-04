@@ -55,7 +55,7 @@ const Help = (() => {
         <div class="gr-body"><b class="gr-name">Napoléon Bonaparte</b><small>« Champagne ! In victory you deserve it… »</small>
           <div class="gr-row">${img('SandJ/head_S.png', 'gr-head')}${btl(5)}</div>
           <div class="gr-row">${img('SandJ/head_J.png', 'gr-head')}${btl(4)}</div></div></div>`,
-      t: 'These two stay corked until June. <b>Le voyage</b> is for the trip itself, day by day. With <b>Notez-le !</b> we each rate everything out of 5 bottles 🍾: the wines at a tasting, the meals, the places (even an emperor). Either of us adds something and it appears on both phones.' },
+      t: '<b>Le voyage</b> is our trip, day by day. It fills in as the places are uncorked; the rest wait as corked bottles. From 17 June it\'s also <b>Notez-le !</b>: we each rate everything out of 5 bottles 🍾, the wines at a tasting, the meals, the places (even an emperor). Either of us adds something, or a photo with the 📷 at the top, and it appears on both phones.' },
     { fr: 'Suivez-nous', en: 'Family and friends', pic: `<div class="guide-big guide-mail">✉</div>`,
       t: 'Family and friends can follow along too: the <b>✉</b> at the top lets them sign up for the same Friday email. Theirs comes an hour after yours, so you always see it first.' },
     { fr: 'Petits conseils', en: 'Little tips', pic: null,

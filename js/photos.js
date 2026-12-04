@@ -29,7 +29,10 @@ const Photos = (() => {
   const face = w => FACES[w] ? `<img class="rate-face" alt="" src="${assetUrl('images/' + FACES[w])}">` : '';
   const tripOpen = () => Ratings.isOpen();
 
-  let fs = null, db = null, started = false, pics = [], items = [], page = null, birdsWas = 0, busy = '', error = '';
+  let fs = null, db = null, started = false, pics = [], page = null, birdsWas = 0, busy = '', error = '';
+  // v1.85: the trip items come from « Le voyage » (date-locked by Firestore); place names only on the trip
+  let items = [];
+  document.addEventListener('itemschanged', () => { items = tripOpen() ? Ratings.items() : []; render(); if (V) caption(); });
   const thumbs = {};   // id → object URL of the thumbnail
   const fulls = new Map();   // id → object URL of the full photo (the last 12 kept)
 
@@ -43,7 +46,7 @@ const Photos = (() => {
       pics = s.docs.map(d => ({ id: d.id, ...d.data() }));
       error = ''; changed();
     }, bad);
-    if (tripOpen()) fs.onSnapshot(fs.collection(db, ITEMS), s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => { });
+    if (tripOpen()) Ratings.listen();
   }
   function changed() { render(); document.dispatchEvent(new Event('photoschanged')); if (V) caption(); }
   const bytesUrl = b => URL.createObjectURL(new Blob([b.toUint8Array()], { type: 'image/jpeg' }));
@@ -360,5 +363,5 @@ const Photos = (() => {
     V.box.append(c);
   }
 
-  return { open, start, pick, add, view, forItem, grid, thumbUrl, count: id => forItem(id).length };
+  return { open, start, pick, add, view, forItem, grid, thumbUrl, count: id => forItem(id).length, placeAt: guess };
 })();

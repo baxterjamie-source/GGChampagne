@@ -307,11 +307,11 @@ function updateNextReveal() {
   $('#next-reveal').textContent = Weekly.menuLabel();
   $('#french-sub').textContent = Lessons.menuLabel();
   $('#history-sub').textContent = History.menuLabel();
-  $('#rate-sub').textContent = Ratings.menuLabel();
   // v1.65 (the user: "use uncork metaphor and imagery throughout"): locked = an upright corked bottle, open = tipped and bubbling
-  $('#rate-icon').innerHTML = Ratings.isOpen() ? Bottle.open() : Bottle.corked();
   $('#reveal-icon').innerHTML = Weekly.current() >= 0 ? Bottle.open() : Bottle.corked();
-  $('#trip-icon').innerHTML = Bottle.corked();   // « Le voyage » uncorks in June (not built yet)
+  // v1.85: « Le voyage » (with « Notez-le ! » inside it) uncorks week by week
+  $('#trip-sub').textContent = Ratings.menuLabel();
+  $('#trip-icon').innerHTML = Ratings.menuOpen() ? Bottle.open() : Bottle.corked();
 }
 document.addEventListener('lessonclosed', () => {
   // a lesson opened straight from a link (?lesson=N) has no menu under it: bring up the menu scene
@@ -351,11 +351,9 @@ $('#menu').addEventListener('click', e => {
   } else if (a === 'map') {
     $('#menu-toast').hidden = true;
     TripMap.openFromMenu();
-  } else if (a === 'rate') {
+  } else if (a === 'trip') {   // v1.85: the itinerary, uncorking week by week, with « Notez-le ! » inside it
     $('#menu-toast').hidden = true;
-    if (!Ratings.openFromMenu()) toast(`🍾 <i>Notez-le !</i> is still corked: it pops on the trip, to rate everything out of 5 bottles.`);
-  } else if (a === 'trip') {
-    toast(`🍾 <i>Le voyage</i> is still corked: it pops just before we leave in June.`);
+    Ratings.open();
   }
 });
 
@@ -418,7 +416,7 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init(); Weekly.open(params.get('semaine') || 'all');
     return;
   }
-  if (params.has('ratings')) {          // dev (v1.31): « Notez-le ! » before it unlocks, e.g. ?ratings&preview&mute
+  if (params.has('voyage') || params.has('ratings')) {   // dev (v1.85): « Le voyage », e.g. ?voyage&mute, ?voyage&preview&mute, &asof=2027-03-01
     show(null); SFX.init(); Ratings.open();
     return;
   }

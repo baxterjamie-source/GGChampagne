@@ -166,8 +166,9 @@ html, body {
 }
 /* v1.30: five cards (La Champagne added): 2 columns on a phone held upright, 3 in between, 5 in a row when wide */
 @media (min-width: 560px) { .menu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* v1.31: six cards (Notez-le ! added): 3 + 3 from 560 px, all six in a row from 760 px */
-@media (min-width: 760px) { .menu-cards { max-width: 980px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } }
+/* v1.31: six cards (Notez-le ! added): 3 + 3 from 560 px, all six in a row from 760 px.
+   v1.85: five again (Notez-le ! now lives inside Le voyage): 3 + 2 from 560 px, five in a row from 760 px */
+@media (min-width: 760px) { .menu-cards { max-width: 980px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } }
 @media (min-width: 760px) and (max-width: 1000px) { .menu-cards .card { padding: 12px; } .menu-cards .card-title { font-size: 1rem; } }
 /* the version, small and faint in the bottom right corner; bump it with every push so it's easy to see on the phone
    whether the new build has loaded. v1.58 (the user): on every screen, fixed, over everything, the number only */
@@ -690,6 +691,26 @@ html, body {
 #follow .lesson-title { color: var(--gold-hi); }
 .round.follow-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 46px); opacity: .55; transition: opacity .2s; z-index: 3; color: var(--gold-hi); font-size: 1.05rem; }
 .round.follow-btn:hover, .round.follow-btn:focus-visible { opacity: .9; }
+
+/* ---------- « Le voyage » (v1.85, ratings.js): the day chips, corked rows, details, « maintenant » ---------- */
+.voy-days { display: flex; gap: 6px; overflow-x: auto; padding: 2px 14px 8px; max-width: 720px; width: 100%; margin: 0 auto; box-sizing: border-box; scrollbar-width: none; }
+.voy-days::-webkit-scrollbar { display: none; }
+.voy-day { flex: none; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(232,200,114,.35); background: rgba(251,245,233,.05); color: var(--cream); font: 600 .78rem var(--sans); cursor: pointer; text-transform: capitalize; }
+.voy-day.today { background: var(--gold); color: var(--black); border-color: var(--gold); }
+.voy-intro { margin: 6px 2px 0; font-size: .85rem; opacity: .85; }
+.voy-today { font: 700 .7rem var(--sans); color: var(--black); background: var(--gold); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; text-transform: none; }
+.rate-row.voy-corked { border-style: dashed; background: rgba(251,245,233,.025); }
+.rate-row.voy-corked .rate-head { cursor: default; opacity: .75; }
+.voy-corked .what b { font-style: italic; color: var(--gold-hi); }
+.voy-bottle { height: 30px; width: auto; display: block; }
+.voy-new { font: 700 .7rem var(--sans); color: var(--black); background: var(--orange); border-radius: 999px; padding: 3px 8px; }
+.voy-now { flex: none; font: 700 .68rem var(--sans); color: var(--black); background: var(--pink); border-radius: 999px; padding: 3px 8px; }
+.rate-row.now { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink); }
+.voy-details { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.voy-link { display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 10px; border: 1px solid rgba(232,200,114,.3); background: rgba(251,245,233,.05); color: var(--cream); font: .8rem var(--sans); text-decoration: none; cursor: pointer; text-align: left; }
+.voy-link:hover { border-color: var(--gold); }
+.voy-later { margin: 4px 0 0; font-size: .8rem; opacity: .7; font-style: italic; }
+#ratings .fine-print { text-align: center; font-size: .72rem; opacity: .5; margin: 22px 0 6px; }
 
 /* ---------- « Nos photos » (v1.84, photos.js) ---------- */
 /* the 📷 between the ? bottle and the ✉ */

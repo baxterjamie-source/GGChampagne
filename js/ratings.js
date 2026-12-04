@@ -1,33 +1,33 @@
-/* « Notez-le ! » : rate each trip item out of 5 champagne bottles (v1.31). Plan: reveal_app/MENU_IDEAS.md §2.
-   Decisions (the user, 1 Dec 2026):
-   - two phones (Stephanie, Jamie), stored in the GG Mini Firebase project (gg-mini-crossword), open rules like GG Mini
-     (rule text: reveal_app/FIRESTORE_RULES_ratings.md)
-   - overall 1–5 whole bottles + one comment, for everything (houses and restaurants too); our average shows per item
-   - the items (hotels, houses, restaurants…) live ONLY in Firestore, never in this public repo: they name the bookings
-   - a souvenir summary page comes later
-   v1.83 (the user, 4 Dec 2026): « ＋ Ajouter » beside every day (17–23 June, all shown even when empty) opens a popup:
-   the page's icons plus 🍷 for a wine at a tasting; a wine has its cuvée, house, style and vintage, and sits under the
-   visit it was tasted at (« ＋ Ajouter un vin » inside an opened item), each wine rated on its own. One photo per item,
-   from the camera or the gallery, shrunk on the phone to ~1000 px and kept in Firestore. Whatever one of us adds
-   appears on both phones (Firestore), for the other to rate. The page unlocks on 17 June (dev link: ?ratings&preview).
-   Collections: champagneTrip_items/<id> { name, kind, day, time, place, order, custom, addedBy?, parent?,
-                                           house?, style?, vintage? ('NV' or '2015'), hasPhoto? }
+/* « Le voyage » : the trip, day by day, uncorking week by week; on the trip, « Notez-le ! » inside it (v1.85).
+   History: « Notez-le ! » (v1.31, the user 1 Dec 2026, MENU_IDEAS.md §2): two phones (Stephanie, Jamie), each rates every
+   trip item 1–5 whole bottles + one comment, our average and top three; the items live ONLY in Firestore (gg-mini-crossword),
+   never in this public repo, because they name the bookings. v1.83: « ＋ Ajouter » on every day (a popup: icons, 🍷 wines
+   under the visit they were tasted at, style, vintage). v1.84: photos in « Nos photos » (js/photos.js).
+   v1.85 (the user, 4 Dec 2026): the itinerary page, merged with « Notez-le ! » into one page, « Le voyage » (the menu's
+   Notez-le card is gone):
+   - GROWS WEEK BY WEEK: open from Christmas. Each item has an `unlock` date (its map pin's Friday, or its hotel's, or a
+     default; set in reveal_app/tools/seed_ratings_items.js) and a Firestore rule refuses to send it before then. Until then
+     a nameless corked row stands in its place (champagneTrip_slots: day, time, order, unlock; no name, no kind).
+   - each item: address (a Google Maps link), « Voir sur la carte » (its pin), phone and website when known, its photos.
+   - from 17 June (the trip): rating, « ＋ Ajouter », wines, photos, « maintenant » on what's on now; it opens on today.
+   - one list, all 7 days, with day chips at the top.
+   Collections: champagneTrip_items/<id> { name, kind, day, time, order, unlock, place?, address?, pin?, phone?, web?,
+                                           custom, addedBy?, parent?, house?, style?, vintage? }   (read only from unlock)
+                champagneTrip_slots/<s01…> { day, time, order, unlock }                             (open, nameless)
                 champagneTrip_ratings/<itemId>_<S|J> { itemId, who, bottles, comment, updatedAt }
-                champagneTrip_photos/<itemId> { itemId, data (a JPEG data URL), updatedAt }: read only when its card opens
-   v1.84 (the user, 4 Dec 2026): photos moved to « Nos photos » (js/photos.js), one store for the whole app. An item's card
-   shows a strip of every photo placed at it (picked there, or guessed from when it was taken); « 📷 Ajouter des photos »
-   adds several, placed at that item. champagneTrip_photos is no longer used (it was empty). */
+   Dev: ?voyage&mute (as Steph today), ?voyage&preview&mute (Jamie: everything, the trip on; needs the preview key that
+   La carte asks for), ?voyage&preview&asof=2027-03-01&mute (as of that day). ?ratings still works. */
 'use strict';
 
 const Ratings = (() => {
-  const UNLOCK = new Date('2027-06-17T00:00:00');
+  const TRIP = new Date('2027-06-17T00:00:00');
   const FB = {
     apiKey: 'AIzaSyDPRO3fS8hrhU2Mbe17U9TEgx1IR3ig3T0', authDomain: 'gg-mini-crossword.firebaseapp.com',
     projectId: 'gg-mini-crossword', storageBucket: 'gg-mini-crossword.firebasestorage.app',
     messagingSenderId: '1059859771208', appId: '1:1059859771208:web:43d0f51b589e903a9dcd7d',
   };
   const SDK = 'https://www.gstatic.com/firebasejs/10.13.2/';
-  const ITEMS = 'champagneTrip_items', RATES = 'champagneTrip_ratings';
+  const ITEMS = 'champagneTrip_items', SLOTS = 'champagneTrip_slots', RATES = 'champagneTrip_ratings';
   const KINDS = { house: '🍾', wine: '🍷', restaurant: '🍽️', hotel: '🏰', sight: '⛪', activity: '✨', other: '📍' };
   const KIND_LABEL = { house: 'Maison', wine: 'Vin', restaurant: 'Restaurant', hotel: 'Hôtel', sight: 'Visite', activity: 'Activité', other: 'Autre' };
   const STYLES = ['Brut', 'Rosé', 'Blanc de blancs', 'Blanc de noirs', 'Extra brut', 'Brut nature', 'Demi-sec'];
@@ -35,21 +35,29 @@ const Ratings = (() => {
   const WHO = { S: 'Stephanie', J: 'Jamie' };
   const params = new URLSearchParams(location.search);
   const preview = params.has('preview') || params.has('ratings');
+  // Jamie's preview: everything, as of ?asof= (default: the whole trip, rating on)
+  const ASOF = preview && params.get('asof') ? new Date(params.get('asof') + 'T23:59:00') : null;
+  const asOf = () => ASOF ? ASOF.getTime() : preview ? new Date('2027-06-20T12:00:00').getTime() : Date.now();
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get: (k, d) => { try { return localStorage.getItem('rate.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('rate.' + k, v); } catch { } } };
   const FACES = { S: 'SandJ/head_S.png', J: 'SandJ/head_J.png' };   // cut from SandJ/S-J_cheers.jfif (v1.83)
   const face = (w, cls = 'rate-face') => FACES[w] ? `<img class="${cls}" alt="" src="${assetUrl('images/' + FACES[w])}">` : '';
+  const ms = t => t?.toMillis ? t.toMillis() : t ? +new Date(t) : 0;
 
-  let fs = null, db = null, page = null, items = [], rates = {}, open = null, unsub = [], birdsWas = 0, error = '', saved = {};
-  let modal = null, flash = '';
+  let fs = null, db = null, page = null, items = [], slots = [], rates = {}, open = null, unsub = [], birdsWas = 0, error = '', saved = {};
+  let real = [], slotsReal = [], prev = null, listening = false;
+  let modal = null, flash = '', jumped = false;
   document.addEventListener('photoschanged', () => render());
 
-  const isOpen = () => preview || new Date() >= UNLOCK;
+  const isTrip = () => asOf() >= TRIP.getTime();
   const dayLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const chipLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+  const shortDate = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   const avg = id => { const v = ['S', 'J'].map(w => rates[`${id}_${w}`]?.bottles || 0).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   const fmt = n => (Math.round(n * 2) / 2).toString().replace('.', ',');
   const fail = e => e?.code === 'permission-denied' ? '⚙️ Firebase said no: a Firestore rule is missing (reveal_app/FIRESTORE_RULES_ratings.md).' : '📶 Kept on this phone; it will reach the other phone once online.';
+  const sortDay = (a, b) => (a.order ?? 500) - (b.order ?? 500) || (a.time || '').localeCompare(b.time || '') || String(a.id).localeCompare(String(b.id));
 
   /* ---------- Firebase (loaded only when the page opens, so the reveal app never waits on it) ---------- */
   async function connect() {
@@ -61,11 +69,38 @@ const Ratings = (() => {
       db = f.initializeFirestore(fbApp, { localCache: f.persistentLocalCache({ tabManager: f.persistentMultipleTabManager() }) });
     } catch { db = f.getFirestore(fbApp); }
   }
-  function listen() {
-    unsub.forEach(u => u()); unsub = [];
+  // the items the rule lets through (unlock ≤ now), plus the nameless corked slots; Jamie's preview reads its secret copy
+  async function listen() {
+    if (listening) return;
+    listening = true;
+    await connect();
     const bad = e => { error = e.code === 'permission-denied' ? 'rules' : (e.message || 'error'); render(); };
-    unsub.push(fs.onSnapshot(fs.collection(db, ITEMS), s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); error = ''; render(); }, bad));
+    const now = fs.Timestamp.fromMillis(Date.now() - 120000);   // a little behind the server clock, so the rule accepts the query
+    unsub.push(fs.onSnapshot(fs.query(fs.collection(db, ITEMS), fs.where('unlock', '<=', now)), s => {
+      real = s.docs.map(d => ({ id: d.id, ...d.data() })); error = ''; merge();
+    }, bad));
+    unsub.push(fs.onSnapshot(fs.collection(db, SLOTS), s => { slotsReal = s.docs.map(d => ({ id: d.id, ...d.data() })); merge(); }, () => { }));
     unsub.push(fs.onSnapshot(fs.collection(db, RATES), s => { rates = {}; s.docs.forEach(d => rates[d.id] = d.data()); render(); }, bad));
+    let pkey = ''; try { pkey = localStorage.getItem('map.pkey') || ''; } catch { }
+    if (preview && pkey) {
+      try { prev = (await fs.getDocs(fs.collection(db, 'champagneTrip_preview', pkey, 'items'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+      catch { prev = null; }
+      merge();
+    }
+  }
+  function merge() {
+    const t = asOf();
+    if (prev) {   // preview: everything from the secret copy, shown as of the chosen day; our own additions on top
+      const have = new Set(prev.map(i => i.id));
+      items = prev.filter(i => ms(i.unlock) <= t).concat(real.filter(i => !have.has(i.id)));
+      slots = prev.filter(i => ms(i.unlock) > t).map(i => ({ id: 's-' + i.id, day: i.day, time: i.time, order: i.order, unlock: i.unlock }));
+    } else {
+      items = real;
+      slots = slotsReal.filter(s => ms(s.unlock) > t);
+    }
+    if (!preview) store.set('seen', String(items.filter(i => !i.custom).length));   // the menu card's count (Steph's real view only)
+    render();
+    document.dispatchEvent(new Event('itemschanged'));
   }
   async function saveRating(id, bottles, comment) {
     const who = store.get('who');
@@ -75,7 +110,9 @@ const Ratings = (() => {
   const send = writes => Promise.all(writes).catch(e => { flash = fail(e); render(); });
   function addItem(d) {
     const id = 'x-' + Date.now().toString(36);
-    const it = { name: d.name.slice(0, 120), kind: d.kind, day: d.day, time: d.time || '', place: '', order: 900, custom: true, addedBy: store.get('who') };
+    // our own additions are open at once (an unlock in the past, so the date rule lets them through)
+    const it = { name: d.name.slice(0, 120), kind: d.kind, day: d.day, time: d.time || '', place: '', order: 900, custom: true,
+                 addedBy: store.get('who'), unlock: fs.Timestamp.fromDate(new Date('2026-12-25T00:00:00Z')) };
     if (d.parent) it.parent = d.parent;
     if (d.kind === 'wine') Object.assign(it, { house: (d.house || '').slice(0, 80), style: d.style || '', vintage: d.vintage || 'NV' });
     const w = [fs.setDoc(fs.doc(db, ITEMS, id), it)];
@@ -93,7 +130,7 @@ const Ratings = (() => {
   /* ---------- screen ---------- */
   function ensurePage() {
     if (page) return;
-    page = el('section', 'screen ratings'); page.id = 'ratings'; page.setAttribute('aria-label', 'Notez-le !');
+    page = el('section', 'screen ratings'); page.id = 'ratings'; page.setAttribute('aria-label', 'Le voyage');
     document.body.append(page);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal) closeModal(); });
   }
@@ -101,24 +138,25 @@ const Ratings = (() => {
     ensurePage();
     if (!page.classList.contains('active') && SFX.birdsGap) { birdsWas = SFX.birdsGap; SFX.birds(false); }   // quiet, like La Champagne
     page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
-    if (!store.get('who')) return askWho();
+    if (isTrip() && !store.get('who')) return askWho();
+    jumped = false;
     render();
-    try { await connect(); listen(); Photos.start(); } catch (e) { error = 'offline'; render(); }
+    try { await listen(); Photos.start(); } catch (e) { error = 'offline'; render(); }
   }
-  function close() {
-    if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
-    unsub.forEach(u => u()); unsub = [];
+  // quiet = going straight on to another screen (the map): no « back to the menu »
+  function close(quiet = false) {
+    if (birdsWas && !quiet) { SFX.birds(true, birdsWas); birdsWas = 0; }
     if (modal) { modal.remove(); modal = null; }
     page.classList.remove('shown'); setTimeout(() => page.classList.remove('active'), 400);
-    document.dispatchEvent(new Event('lessonclosed'));
+    if (!quiet) document.dispatchEvent(new Event('lessonclosed'));
   }
   function head() {
     const who = store.get('who');
     const h = el('header', 'lesson-head', `<button class="round home" aria-label="Menu" title="Menu · back">⌂</button>
-      <span class="lesson-title">Notez-le ! · <i>rate it out of 5 bottles</i></span>
-      <button class="who-chip" title="Changer · switch person">${face(who)}${who ? WHO[who] : '?'}</button>`);
-    h.querySelector('.home').onclick = close;
-    h.querySelector('.who-chip').onclick = askWho;
+      <span class="lesson-title">Le voyage · <i>${isTrip() ? 'day by day, rate it out of 5 🍾' : 'our trip, day by day'}</i></span>
+      ${isTrip() ? `<button class="who-chip" title="Changer · switch person">${face(who)}${who ? WHO[who] : '?'}</button>` : ''}`);
+    h.querySelector('.home').onclick = () => close();
+    const wc = h.querySelector('.who-chip'); if (wc) wc.onclick = askWho;
     return h;
   }
   function askWho() {
@@ -134,17 +172,39 @@ const Ratings = (() => {
   function bottles(n, cls = '') { return `<span class="bottles ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? 'on' : ''}">🍾</i>`).join('')}</span>`; }
   const byId = id => items.find(i => i.id === id);
   const wines = id => items.filter(i => i.parent === id).sort((a, b) => a.id.localeCompare(b.id));
+  const today = () => { const d = new Date(asOf()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // what's on now (the photo place guess, from the clock): only on the trip
+  function nowItem() {
+    if (!isTrip() || !DAYS.includes(today())) return '';
+    const d = new Date(asOf());
+    return Photos.placeAt(`${today()}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+  }
 
   function render() {
-    if (!page || !page.classList.contains('active') || !store.get('who')) return;
+    if (!page || !page.classList.contains('active') || (isTrip() && !store.get('who'))) return;
     const keep = page.querySelector('.rate-list')?.scrollTop || 0;
     const editing = document.activeElement && page.contains(document.activeElement) && /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName);
     if (editing) return;   // don't redraw under her thumbs; the next change redraws
     page.innerHTML = ''; page.append(head());
+    const trip = isTrip(), td = today(), now = nowItem();
+    // the day chips: jump to a day
+    const chips = el('nav', 'voy-days');
+    for (const d of DAYS) {
+      const c = el('button', 'voy-day' + (trip && d === td ? ' today' : ''), chipLabel(d));
+      c.onclick = () => page.querySelector(`[data-day="${d}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      chips.append(c);
+    }
+    page.append(chips);
     const list = el('div', 'rate-list');
-    if (error === 'rules') list.append(el('p', 'rate-note', '⚙️ Firebase says no yet: the Firestore rule for « Notez-le ! » hasn\'t been added. See reveal_app/FIRESTORE_RULES_ratings.md.'));
+    if (error === 'rules') list.append(el('p', 'rate-note', '⚙️ Firebase says no yet: the Firestore rule for « Le voyage » hasn\'t been added. See reveal_app/FIRESTORE_RULES_ratings.md.'));
     else if (error) list.append(el('p', 'rate-note', '📶 No connection right now. Your ratings are kept on this phone and sent when you\'re back online.'));
     if (flash) { const n = el('p', 'rate-note', esc(flash)); list.append(n); flash = ''; }
+    if (!trip) {
+      const n = items.filter(i => !i.custom).length, all = n + slots.length;
+      list.append(el('p', 'voy-intro', all
+        ? `🍾 <b>${n}</b> of ${all} uncorked so far. One pops most Fridays; the corked ones are still a surprise.`
+        : '🍾 Our days in Champagne, uncorking one by one between now and June.'));
+    }
     // top three so far (both of us), a little souvenir as it fills in
     const ranked = items.filter(i => avg(i.id)).sort((a, b) => avg(b.id) - avg(a.id)).slice(0, 3);
     if (ranked.length) {
@@ -153,40 +213,84 @@ const Ratings = (() => {
       list.append(top);
     }
     for (const d of DAYS) {
-      const h = el('div', 'rate-day-row', `<h3 class="rate-day">${dayLabel(d)}</h3>`);
-      const add = el('button', 'rate-day-add', '＋ Ajouter'); add.title = 'Ajouter quelque chose · add something to this day';
-      add.onclick = () => openModal({ day: d });
-      h.append(add); list.append(h);
-      // a wine whose visit is gone shows on its own
-      const tops = items.filter(i => i.day === d && !(i.parent && byId(i.parent)))
-        .sort((a, b) => (a.order ?? 500) - (b.order ?? 500) || (a.time || '').localeCompare(b.time || '') || a.id.localeCompare(b.id));
+      const h = el('div', 'rate-day-row', `<h3 class="rate-day">${dayLabel(d)}${trip && d === td ? ' <small class="voy-today">aujourd\'hui</small>' : ''}</h3>`);
+      h.dataset.day = d;
+      if (trip) {
+        const add = el('button', 'rate-day-add', '＋ Ajouter'); add.title = 'Ajouter quelque chose · add something to this day';
+        add.onclick = () => openModal({ day: d });
+        h.append(add);
+      }
+      list.append(h);
+      // a wine whose visit is gone shows on its own; corked slots sit among the open items in their place
+      const tops = items.filter(i => i.day === d && !(i.parent && byId(i.parent))).map(i => ({ ...i, _item: true }))
+        .concat(slots.filter(s => s.day === d)).sort(sortDay);
       if (!tops.length) list.append(el('p', 'rate-empty', 'Rien encore · nothing yet'));
-      tops.forEach(it => { list.append(row(it)); wines(it.id).forEach(w => list.append(row(w, true))); });
+      tops.forEach(it => {
+        if (!it._item) return list.append(corked(it));
+        const item = byId(it.id);
+        list.append(row(item, false, now === item.id));
+        wines(item.id).forEach(w => list.append(row(w, true)));
+      });
     }
+    if (!trip) list.append(el('p', 'fine-print', 'From 17 June: we each rate everything out of 5 bottles 🍾, add what we find, and the photos land here.'));
     page.append(list);
     if (modal) page.append(modal);
     list.scrollTop = keep;
+    // on the trip, open on today
+    if (trip && !jumped && items.length && DAYS.includes(td)) { jumped = true; setTimeout(() => page.querySelector(`.rate-list [data-day="${td}"]`)?.scrollIntoView({ block: 'start' }), 120); }   // the list as it is then (it may have been redrawn)
   }
-  function row(it, kid = false) {
+  function corked(s) {
+    return el('div', 'rate-row voy-corked', `<div class="rate-head"><span class="kind">${Bottle.corked('voy-bottle', false)}</span>
+      <span class="what"><b>Bientôt débouché</b><small>${s.time ? esc(s.time) + ' · ' : ''}coming soon · uncorks ${shortDate(ms(s.unlock))}</small></span></div>`);
+  }
+  function details(it) {
+    const box = el('div', 'voy-details');
+    const addr = it.address || it.place;
+    if (addr) {
+      const a = el('a', 'voy-link', `📍 ${esc(addr)}`);
+      a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.address || `${it.name}, ${it.place}`);
+      a.target = '_blank'; a.rel = 'noopener';
+      box.append(a);
+    }
+    if (it.pin) {
+      const b = el('button', 'voy-link', '🗺️ Voir sur la carte · on our map');
+      b.onclick = () => { close(true); TripMap.openPin(it.pin); };
+      box.append(b);
+    }
+    if (it.phone) { const a = el('a', 'voy-link', `☎ ${esc(it.phone)}`); a.href = 'tel:' + it.phone.replace(/[^\d+]/g, ''); box.append(a); }
+    if (it.web) { const a = el('a', 'voy-link', `🌐 ${esc(it.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}`); a.href = it.web; a.target = '_blank'; a.rel = 'noopener'; box.append(a); }
+    return box.childElementCount ? box : null;
+  }
+  function row(it, kid = false, isNow = false) {
+    const trip = isTrip();
     const me = store.get('who'), other = me === 'S' ? 'J' : 'S';
     const mine = rates[`${it.id}_${me}`], theirs = rates[`${it.id}_${other}`], a = avg(it.id);
-    const r = el('div', 'rate-row' + (kid ? ' kid' : '') + (open === it.id ? ' open' : ''));
+    const fresh = !trip && !it.custom && asOf() - ms(it.unlock) < 7 * 86400000;
+    const r = el('div', 'rate-row' + (kid ? ' kid' : '') + (open === it.id ? ' open' : '') + (isNow ? ' now' : ''));
     const sub = it.kind === 'wine'
       ? [it.house, it.style, it.vintage === 'NV' ? 'non millésimé' : it.vintage]
       : [it.time, KIND_LABEL[it.kind]];
     if (it.addedBy && WHO[it.addedBy]) sub.push(`ajouté par ${WHO[it.addedBy]}`);
+    const n = Photos.count(it.id);
+    const score = trip ? (a ? `🍾 ${fmt(a)}` : '<span class="todo">à noter</span>') : fresh ? '<span class="voy-new">nouveau !</span>' : '';
     const top = el('button', 'rate-head', `<span class="kind">${KINDS[it.kind] || '📍'}</span>
-      <span class="what"><b>${esc(it.name)}</b><small>${esc(sub.filter(Boolean).join(' · '))}${Photos.count(it.id) ? ` · 📷 ${Photos.count(it.id)}` : ''}</small></span>
-      <span class="score">${a ? `🍾 ${fmt(a)}` : '<span class="todo">à noter</span>'}</span>`);
+      <span class="what"><b>${esc(it.name)}</b><small>${esc(sub.filter(Boolean).join(' · '))}${n ? ` · 📷 ${n}` : ''}</small></span>
+      ${isNow ? '<span class="voy-now">maintenant</span>' : ''}<span class="score">${score}</span>`);
     top.onclick = () => { open = open === it.id ? null : it.id; render(); };
     r.append(top);
     if (open !== it.id) return r;
     const card = el('div', 'rate-card');
+    const det = details(it); if (det) card.append(det);
     const pics = Photos.forItem(it.id);   // v1.84: every photo placed here, a strip of thumbnails → the viewer
     if (pics.length) card.append(Photos.grid(pics));
-    let n = mine?.bottles || 0;
+    if (!trip) {
+      card.append(el('p', 'voy-later', '🍾 Notez-le ! from 17 June: we each rate it out of 5 bottles, right here.'));
+      r.append(card);
+      return r;
+    }
+    let nb = mine?.bottles || 0;
     const pick = el('div', 'rate-pick');
-    const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= n ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${n ? n + ' / 5' : 'Touchez · tap'}</span>`; };
+    const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= nb ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${nb ? nb + ' / 5' : 'Touchez · tap'}</span>`; };
     draw();
     const note = el('textarea', 'rate-comment'); note.placeholder = 'Un commentaire ? · a comment (optional)'; note.value = mine?.comment || ''; note.maxLength = 2000;
     // the confirmation survives the redraw that the saved rating itself triggers (it shows for 4 s)
@@ -194,10 +298,10 @@ const Ratings = (() => {
     const say = msg => { saved = { id: it.id, t: Date.now(), msg }; status.textContent = msg; };
     const save = async () => {
       say('Enregistrement…');
-      try { await saveRating(it.id, n, note.value); say('✓ Enregistré · saved'); }
+      try { await saveRating(it.id, nb, note.value); say('✓ Enregistré · saved'); }
       catch (e) { say(e.code === 'permission-denied' ? '⚙️ rule not added yet' : '📶 saved on this phone, will sync'); }
     };
-    pick.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; n = +b.dataset.n; draw(); save(); };
+    pick.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; nb = +b.dataset.n; draw(); save(); };
     note.onchange = save;
     card.append(el('p', 'rate-me', `${face(me)}${WHO[me]} :`), pick, note, status);
     card.append(el('div', 'rate-other', theirs?.bottles
@@ -256,11 +360,11 @@ const Ratings = (() => {
     F.vintage.oninput = () => { F.nv.checked = !F.vintage.value; };
     F.nv.onchange = () => { if (F.nv.checked) F.vintage.value = ''; };
     const pb = f.querySelector('.rf-pbtn'), thumb = f.querySelector('.rf-thumb');
-    pb.onclick = () => pickFiles(f => {
-      files = f;
+    pb.onclick = () => pickFiles(fl => {
+      files = fl;
       if (thumb.src.startsWith('blob:')) URL.revokeObjectURL(thumb.src);
-      thumb.src = URL.createObjectURL(f[0]); thumb.hidden = false;
-      modal.querySelector('.rf-pn').textContent = f.length > 1 ? `+ ${f.length - 1}` : '';
+      thumb.src = URL.createObjectURL(fl[0]); thumb.hidden = false;
+      modal.querySelector('.rf-pn').textContent = fl.length > 1 ? `+ ${fl.length - 1}` : '';
       pb.textContent = '📷 Changer · change';
     });
     f.querySelector('.rf-cancel').onclick = closeModal;
@@ -281,11 +385,15 @@ const Ratings = (() => {
   }
 
   return {
-    openFromMenu() { if (!isOpen()) return false; openPage(); return true; },
     open: openPage,
-    menuLabel: () => isOpen() ? 'Rate it out of 5 🍾' : 'Uncorks on 17 June',
-    isOpen,
+    openFromMenu() { openPage(); return true; },
+    menuLabel: () => isTrip() ? 'Day by day · rate it 🍾' : (+store.get('seen', 0) ? `${store.get('seen')} places uncorked` : 'Uncorks week by week'),
+    menuOpen: () => isTrip() || +store.get('seen', 0) > 0,   // the menu card's bottle: open once something has uncorked
+    isOpen: isTrip,   // « Nos photos » shows place names only on the trip
+    isTrip,
+    items: () => items,   // the open items, for « Nos photos »
+    listen: () => listen().catch(() => { }),
     firebase: async () => { await connect(); return { fs, db }; },   // v1.84: shared with « Nos photos »
-    average: avg,   // for the itinerary / map later: Ratings.average(itemId)
+    average: avg,
   };
 })();
