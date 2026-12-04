@@ -606,9 +606,11 @@ const TripMap = (() => {
       && (!c || on3d(c, p.lat, p.lng));
     const at = p => c ? project3d(c, p.lat, p.lng) : P(v, p.lat, p.lng);
     let s = '';
-    if (!r) {   // the drive from CDG, once its pin is unlocked
+    if (!r) {   // the drive from CDG
       const cdg = pins.find(p => p.kind === 'airport');   // (v1.51: the CDG pin is p10, kind 'airport')
-      if (cdg) s += `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>`;
+      // v1.78 (the user, ROLLOUT_PLAN week 0): the route shows from the start; only the car (it drives along
+      // #route-paris when the ✈ pin is tapped) waits for the CDG pin to uncork
+      s += cdg ? `<path d="${smooth(v, GEO.a4)}" class="map-route" id="route-paris"/>` : `<path d="${smooth(v, GEO.a4)}" class="map-route paris-road"/>`;
     }
     const items = [], spots = new Set();   // teasers are rounded to ~2 km, so several share a spot: one « ? » each
     for (const t of teasers) {
@@ -641,7 +643,9 @@ const TripMap = (() => {
       const inner = (body) => `<g>${lead}<g transform="translate(${dx} ${dy})">${body}</g></g>`;
       // v1.53 (the user: "each pin should indicate the item on hover"): a name label shows on hover (+ a <title> tooltip)
       const label = t => `<title>${esc(t)}</title><text class="pin-label" y="-46">${esc(t)}</text>`;
-      if (it.tease) { s += `<g class="map-pin tease" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-21">?</text>${label('Encore une surprise… · still a surprise')}`)}</g>`; continue; }
+      // v1.78 (the user, ROLLOUT_PLAN week 0): a place still to be revealed is a corked bottle (Bottle.corked's picture),
+      // not a « ? »: "Pins uncorked soon!"
+      if (it.tease) { s += `<g class="map-pin tease" transform="translate(${it.x} ${it.y})">${inner(`<ellipse class="tease-shadow" rx="8" ry="2"/><image href="${assetUrl('images/props/bottle_corked.png')}" x="-6" y="-37" width="12" height="37"/>${label('Pins uncorked soon! · bientôt débouché')}`)}</g>`; continue; }
       const p = it.p, avg = window.Ratings && p.itemId ? Ratings.average(p.itemId) : 0;
       s += `<g class="map-pin ${p.kind}${sel === p.id ? ' on' : ''}" data-pin="${esc(p.id)}" transform="translate(${it.x} ${it.y})">${inner(`<path d="${PIN}"/><text y="-20">${ICON[p.kind] || '•'}</text>${avg ? `<text class="avg" y="-42">🍾${(Math.round(avg * 2) / 2).toString().replace('.', ',')}</text>` : ''}${label(p.name)}<circle r="14" cy="-20" class="hit"/>`)}</g>`;
     }
@@ -653,8 +657,8 @@ const TripMap = (() => {
     const p = pins.find(x => x.id === sel);
     if (!p) {
       side.append(el('div', 'map-intro', view === 'region'
-        ? `<h2>La Champagne</h2><p>Tap a pin to see what it is and how we get there. Gold <b>?</b> pins are places still to be revealed…</p>`
-        : `<h2>De Paris à Reims</h2><p>${pins.find(x => x.kind === 'airport') ? 'Tap the ✈ to see the drive from the airport.' : 'How we get from the airport to Champagne is still a secret… 🤫'}</p>`));
+        ? `<h2>La Champagne</h2><p>Tap a pin to see what it is and how we get there. Each <b>corked bottle</b> is a place still to be revealed: pins uncorked soon! 🍾</p>`
+        : `<h2>De Paris à Reims</h2><p>${pins.find(x => x.kind === 'airport') ? 'Tap the ✈ to see the drive from the airport.' : 'From the airport to Reims along the A4. How we get there uncorks soon… 🍾'}</p>`));
       side.append(finePrint());
       return;
     }
