@@ -598,3 +598,21 @@ const SFX = {
     Object.keys(this.loops).forEach(k => this.stopLoop(k, 0.3));
   },
 };
+
+/* v1.86 (the user: "when I have a photo open and press the back button on my browser it should return to previous
+   screen not the opening splash"): the app's own history. A screen or viewer that opens calls Back.push(close); the
+   browser's back button then calls close(true) instead of leaving the app (and replaying the opening). When the app
+   closes it itself (✕, ⌂), close calls Back.done(close), which quietly takes its history entry off again. */
+const Back = (() => {
+  const stack = [];
+  let skip = 0;
+  addEventListener('popstate', () => {
+    if (skip) { skip--; return; }
+    const fn = stack.pop();
+    if (fn) fn(true);
+  });
+  return {
+    push(fn) { stack.push(fn); history.pushState({ gg: stack.length }, ''); },
+    done(fn) { const i = stack.lastIndexOf(fn); if (i < 0) return; stack.splice(i, 1); skip++; history.back(); },
+  };
+})();

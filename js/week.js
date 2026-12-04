@@ -37,11 +37,12 @@ const Bottle = (() => {
       <image href="${u}" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" transform="rotate(84 ${cx} ${cy})"/>`;
   };
   // the mouth (6.5, 1) turns about the base (6.5, 40) by 30°: it lands at (26, 6.2)
-  const open = (cls = '') => `<svg class="bottle-ico open ${cls}" viewBox="-3 -14 36 56" aria-label="débouchée · uncorked"><title>Uncorked!</title>
+  // v1.86: fizz = false leaves out the foam dots and the css bubbles (the guide's Bienvenue bottle animates its own on a canvas)
+  const open = (cls = '', fizz = true) => `<svg class="bottle-ico open ${cls}" viewBox="-3 -14 36 56" aria-label="débouchée · uncorked"><title>Uncorked!</title>
     <g transform="rotate(30 6.5 40)">${img('props/bottle_open.png')}</g>
-    <circle cx="26.6" cy="5" r="1.6" fill="#FBF5E9" opacity=".95"/><circle cx="25" cy="5.8" r="1.1" fill="#FBF5E9" opacity=".85"/><circle cx="28" cy="6.2" r=".9" fill="#FBF5E9" opacity=".8"/>
+    ${fizz ? '<circle cx="26.6" cy="5" r="1.6" fill="#FBF5E9" opacity=".95"/><circle cx="25" cy="5.8" r="1.1" fill="#FBF5E9" opacity=".85"/><circle cx="28" cy="6.2" r=".9" fill="#FBF5E9" opacity=".8"/>' : ''}
     ${lyingCork(27.5, 37.6, 5.2)}
-    <g class="bubbles"><circle class="bub b1" cx="26.5" cy="3" r="1.5"/><circle class="bub b2" cx="28" cy="3" r="1"/><circle class="bub b3" cx="25.2" cy="3" r="1.2"/><circle class="bub b4" cx="27.2" cy="3" r=".8"/><circle class="bub b5" cx="29" cy="3" r="1.1"/></g></svg>`;
+    ${fizz ? '<g class="bubbles"><circle class="bub b1" cx="26.5" cy="3" r="1.5"/><circle class="bub b2" cx="28" cy="3" r="1"/><circle class="bub b3" cx="25.2" cy="3" r="1.2"/><circle class="bub b4" cx="27.2" cy="3" r=".8"/><circle class="bub b5" cx="29" cy="3" r="1.1"/></g>' : ''}</svg>`;
   return { corked, open };
 })();
 

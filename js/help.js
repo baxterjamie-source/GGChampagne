@@ -32,7 +32,7 @@ const Help = (() => {
 
   // the slides: { fr: the French title, en: the English title, pic: html, t: html }
   const SLIDES = [
-    { fr: 'Bienvenue !', en: 'Welcome!', pic: `<div class="guide-big">${Bottle.open('guide-hero')}</div>`,
+    { fr: 'Bienvenue !', en: 'Welcome!', pic: `<div class="guide-big guide-hero-box">${Bottle.open('guide-hero', false)}<canvas class="guide-fizz" aria-hidden="true"></canvas></div>`,
       t: 'This app is your present: a trip to <b>Champagne</b> in June 2027. Until we leave, it uncorks a little more of it every week.' },
     { fr: 'Chaque vendredi', en: 'Every Friday', pic: EMAIL, tall: true,
       t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. A short <b>email at 7 am</b> tells you what has been uncorked that week.' },
@@ -104,6 +104,75 @@ const Help = (() => {
     const nx = wrap.querySelector('.next'); nx.textContent = k === SLIDES.length - 1 ? '✓' : '›';
     nx.setAttribute('aria-label', k === SLIDES.length - 1 ? 'Fermer · done' : 'Suivant · next');
     wrap.querySelectorAll('.guide-slide').forEach((s, j) => s.setAttribute('aria-hidden', String(j !== k)));
+    if (k === 0) fizz();
+  }
+
+  /* v1.86 (the user: "the bubbles animation could be better… reproduce [the opening splash and the menu] kind… remove the
+     static bubbles above the bottle"): the Bienvenue bottle fizzes on a canvas, drawn like the opening's pour (a pale ring,
+     a white glint, a sway): a gush from the neck when the slide comes up, then a steady stream that rises, spreads and
+     bursts near the top, and bubbles rising from the bottom of the picture until it's full of them, over a golden glow.
+     It runs only while the first slide is in view. */
+  let fz = null;
+  function fizz() {
+    const box = wrap.querySelector('.guide-hero-box'), cv = box && box.querySelector('.guide-fizz'), bt = box && box.querySelector('.guide-hero');
+    if (!cv) return;
+    if (fz) { fz.gush = true; return; }
+    const c = cv.getContext('2d'), B = [];
+    let last = performance.now(), t = 0, W = 0, H = 0, dpr = 1, mouth = { x: 0, y: 0 }, acc = 0, amb = 0;
+    fz = { gush: true };
+    const size = () => {
+      const r = cv.getBoundingClientRect(), b = bt.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      if (Math.round(r.width * dpr) !== cv.width || Math.round(r.height * dpr) !== cv.height) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      W = r.width; H = r.height;
+      // the svg's viewBox is -3 -14 36 56 (meet, centred); the mouth of the tipped bottle is at (26.6, 5)
+      const s = Math.min(b.width / 36, b.height / 56);
+      mouth = { x: b.left - r.left + (b.width - 36 * s) / 2 + 29.6 * s, y: b.top - r.top + (b.height - 56 * s) / 2 + 19 * s, s };
+    };
+    const add = (x, y, vx, vy, r) => B.push({ x, y, vx, vy, r, ph: Math.random() * 6, top: H * (0.02 + Math.random() * 0.25), burst: -1 });
+    requestAnimationFrame(function frame(now) {   // (next frame: open() marks the card shown just after go(0))
+      if (!wrap.classList.contains('shown') || k !== 0) { fz = null; c.clearRect(0, 0, cv.width, cv.height); return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+      size();
+      const m = mouth, u = Math.max(.6, Math.min(1.6, H / 220));
+      if (fz.gush) {   // the pop: a fan of bubbles out of the neck
+        fz.gush = false;
+        for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + 0.35 + (Math.random() - .5) * 1.9, v = (90 + Math.random() * 260) * u; add(m.x, m.y, Math.cos(a) * v, Math.sin(a) * v, (1.5 + Math.random() * 5.5) * u); }
+      }
+      // a steady stream from the neck…
+      acc += dt * 22;
+      while (acc > 1) { acc--; add(m.x + (Math.random() - .5) * 4 * u, m.y, (8 + Math.random() * 26) * u, -(30 + Math.random() * 70) * u, (1 + Math.random() * 3.6) * u); }
+      // …and bubbles rising from the bottom of the picture, more and more until it's full of them
+      amb += dt * Math.min(16, 3 + t * 3);
+      while (amb > 1) { amb--; add(Math.random() * W, H + 10, (Math.random() - .5) * 10, -(40 + Math.random() * 110) * u, (1 + Math.random() * 4.5) * u); }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      // a warm glow at the neck, like the opening's golden wash
+      const g = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, Math.max(W, H) * .55);
+      const glow = .16 + .05 * Math.sin(t * 2.2);
+      g.addColorStop(0, `rgba(248,222,140,${glow})`); g.addColorStop(1, 'rgba(226,169,42,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      for (let i = B.length - 1; i >= 0; i--) {
+        const b = B[i];
+        if (b.burst < 0) {
+          b.vx *= 1 - 1.6 * dt; b.vy = b.vy * (1 - 1.2 * dt) - 55 * u * dt; b.ph += dt * 3;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y < b.top) b.burst = 0;
+        } else b.burst += dt / .25;
+        const bx = b.x + Math.sin(b.ph) * 4 * u;
+        if (b.burst < 0) {
+          c.strokeStyle = 'rgba(255,246,214,.85)'; c.lineWidth = 1.2;
+          c.beginPath(); c.arc(bx, b.y, b.r, 0, 7); c.stroke();
+          c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(bx - b.r * .35, b.y - b.r * .35, b.r * .3, 0, 7); c.fill();
+        } else if (b.burst < 1) {   // the burst: a ring that widens and fades, and a few droplets
+          const p = b.burst;
+          c.strokeStyle = `rgba(255,246,214,${.85 * (1 - p)})`; c.lineWidth = 1;
+          c.beginPath(); c.arc(bx, b.y, b.r * (1 + p * 1.2), 0, 7); c.stroke();
+          c.fillStyle = `rgba(255,246,214,${1 - p})`;
+          for (let j = 0; j < 4; j++) { const a = j * 1.571 + b.ph; c.beginPath(); c.arc(bx + Math.cos(a) * b.r * (1.3 + p * 1.5), b.y + Math.sin(a) * b.r * (1.3 + p * 1.5), 1, 0, 7); c.fill(); }
+        } else B.splice(i, 1);
+      }
+      requestAnimationFrame(frame);
+    });
   }
   // from: a rect on screen (the bottle that popped), so the card grows out of it
   function open(from) {
