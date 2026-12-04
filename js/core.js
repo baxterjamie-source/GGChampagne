@@ -599,20 +599,40 @@ const SFX = {
   },
 };
 
-/* v1.86 (the user: "when I have a photo open and press the back button on my browser it should return to previous
-   screen not the opening splash"): the app's own history. A screen or viewer that opens calls Back.push(close); the
-   browser's back button then calls close(true) instead of leaving the app (and replaying the opening). When the app
-   closes it itself (✕, ⌂), close calls Back.done(close), which quietly takes its history entry off again. */
+/* v1.88: the browser's back button (the user: "when I have a photo open and press the back button… it should return to
+   previous screen not the opening splash"; then: every screen, a lesson or chapter closes in one press, at the menu
+   Back leaves the app). One generic rule, so no screen needs wiring: while anything is open over the menu, the app keeps
+   one history entry of its own; Back takes it off and presses the close button of whatever is on top, exactly as a tap
+   would (a popup's ✕ or « Annuler » first, then the page's ⌂), and puts the entry back if something is still open.
+   With nothing open the entry is removed again, so at the menu Back leaves the app (and main.js's 12-hour rule brings
+   her straight back to the menu, not the bottle). */
 const Back = (() => {
-  const stack = [];
-  let skip = 0;
+  // popups, the topmost first; then any page's ⌂ (the one actually on top of the others wins)
+  const POPS = ['.pv-confirm .pv-no', '.photo-view .pv-x', '.rate-modal .rf-cancel', '.map-fly .map-fly-x', '#guide.shown .guide-x'];
+  const PAGES = '.screen.active .lesson-head .home';
+  const seen = b => { if (!b || !b.isConnected) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden'; };
+  function top() {
+    for (const s of POPS) { const b = [...document.querySelectorAll(s)].reverse().find(seen); if (b) return b; }
+    const hs = [...document.querySelectorAll(PAGES)].filter(b => seen(b) && !b.closest('#menu'));
+    if (!hs.length) return null;
+    const onTop = hs.find(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && b.contains(e); });
+    return onTop || hs[hs.length - 1];
+  }
+  let skip = 0, t = 0;
+  const mine = () => !!(history.state && history.state.gg);
+  function check() {
+    const open = !!top();
+    if (open && !mine()) history.pushState({ gg: 1 }, '');
+    else if (!open && mine()) { skip++; history.back(); }
+  }
+  const later = (ms = 450) => { if (!t) t = setTimeout(() => { t = 0; check(); }, ms); };   // after the screens' fades (a throttle: the DOM may change all the time)
   addEventListener('popstate', () => {
     if (skip) { skip--; return; }
-    const fn = stack.pop();
-    if (fn) fn(true);
+    const b = top();
+    if (b) b.click();
+    clearTimeout(t); t = 0; later();
   });
-  return {
-    push(fn) { stack.push(fn); history.pushState({ gg: stack.length }, ''); },
-    done(fn) { const i = stack.lastIndexOf(fn); if (i < 0) return; stack.splice(i, 1); skip++; history.back(); },
-  };
+  // anything opening or closing (classes, popups added or removed) re-checks
+  new MutationObserver(() => later()).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  return { check, top };
 })();

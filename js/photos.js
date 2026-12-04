@@ -216,12 +216,11 @@ const Photos = (() => {
   }
   function open() {
     ensurePage();
-    if (!page.classList.contains('active')) { if (SFX.birdsGap) { birdsWas = SFX.birdsGap; SFX.birds(false); } Back.push(close); }   // v1.86: the browser's back button closes it
+    if (!page.classList.contains('active') && SFX.birdsGap) { birdsWas = SFX.birdsGap; SFX.birds(false); }
     page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
     render(); start();
   }
-  function close(viaBack) {
-    if (viaBack !== true) Back.done(close);
+  function close() {
     if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
     page.classList.remove('shown'); setTimeout(() => page.classList.remove('active'), 400);
     document.dispatchEvent(new Event('lessonclosed'));
@@ -285,7 +284,7 @@ const Photos = (() => {
   let V = null;
   function view(list, i) {
     if (!list.length) return;
-    if (V) V.box.remove(); else Back.push(closeView);   // v1.86: back closes the photo, not the app
+    V?.box.remove();
     const box = el('div', 'photo-view', `<img class="pv-img" alt="">
       <button class="round pv-x" aria-label="Fermer · close">✕</button>
       <button class="pv-nav pv-prev" aria-label="Précédente · previous">‹</button>
@@ -302,7 +301,7 @@ const Photos = (() => {
     document.body.append(box);
     show();
   }
-  function closeView(viaBack) { if (!V) return; if (viaBack !== true) Back.done(closeView); V.box.remove(); V = null; }
+  function closeView() { V?.box.remove(); V = null; }
   function step(d) { if (!V) return; V.i = (V.i + d + V.list.length) % V.list.length; show(); }
   document.addEventListener('keydown', e => {
     if (!V) return;

@@ -49,7 +49,7 @@ const Follow = (() => {
   }
   function close() {
     page.classList.remove('shown'); setTimeout(() => page.classList.remove('active'), 400);
-    if (/[?&](suivre|abonnements)/.test(location.search)) history.replaceState(null, '', location.pathname);
+    if (/[?&](suivre|abonnements)/.test(location.search)) history.replaceState(history.state, '', location.pathname);   // (v1.88: keeps core.js Back's entry)
     document.dispatchEvent(new Event('lessonclosed'));
   }
   const checks = (on = {}) => ITEMS.map(([k, t, d]) => `<label class="follow-item"><input type="checkbox" name="${k}" ${on[k] !== false ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('');

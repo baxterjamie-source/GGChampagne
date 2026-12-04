@@ -434,5 +434,18 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init(); startIntro(U.clamp(+params.get('shot') || 0, 0, SHOTS.length - 1));
     return;
   }
+  // v1.88 (the user: "I don't want to jump all the way back to the beginning and have to tap the bottle 4 times"; chosen:
+  // skip for a while): opened on this phone in the last 12 hours = straight to the menu, no bottle, no film. After that the
+  // bottle again, so it still feels like an occasion. ?reset (or the ↻ replay button) still gives the whole opening.
+  const lastUsed = +store.get('lastUsed') || 0;
+  if (store.get('introSeen') === '1' && Date.now() - lastUsed < 12 * 3600e3 && !params.has('reset')) {
+    show(null); SFX.init(); startIntro(SHOTS.length - 1);
+    return;
+  }
   show('bottle-screen');
 })();
+// the clock for the 12-hour rule: the last time the menu or any screen over it was in use
+const markUsed = () => { if (Intro.menuShown || $('#menu').classList.contains('active')) store.set('lastUsed', String(Date.now())); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) markUsed(); });
+addEventListener('pagehide', markUsed);
+setInterval(markUsed, 60000);
