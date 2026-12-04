@@ -353,6 +353,34 @@ html, body {
 @keyframes drift { from { transform: scale(1.0); } to { transform: scale(1.06) translateX(-1%); } }
 .hist-pic-label { position: absolute; left: 10px; bottom: 10px; font-size: .7rem; padding: 3px 9px; border-radius: 999px; background: rgba(18,18,18,.65); color: var(--cream); pointer-events: none; }
 .hist-credit { position: absolute; right: 8px; bottom: 6px; font-size: .6rem; opacity: .7; color: var(--cream); text-shadow: 0 1px 3px #000; }
+/* v1.79: a geographer's marks over a picture (labels, arrows, outlines), and the zones of a cross-section */
+.hist-pic.has-marks img { animation: none; }
+.hist-marks, .hist-zone { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hist-marks { opacity: 0; transition: opacity 1.2s ease .3s; }
+.hist-pic.painted .hist-marks { opacity: 1; }
+.col-year { font-size: 1.3rem; }
+.mk-text { font: 700 46px var(--sans); fill: #FBF5E9; paint-order: stroke; stroke: rgba(30,22,12,.85); stroke-width: 8px; stroke-linejoin: round; }
+.mk-arrow { fill: none; stroke: #FBF5E9; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.mk-headfill { fill: #FBF5E9; }
+.mk-outline { fill: rgba(232,200,114,.10); stroke: #E8C872; stroke-width: 5; stroke-dasharray: 18 10; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.mk-line { fill: none; stroke: #E8C872; stroke-width: 5; stroke-dasharray: 14 9; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.mk-dot { fill: var(--orange); stroke: #FBF5E9; stroke-width: 4; }
+.zone-dim { fill: rgba(10,8,5,.55); transition: all .35s ease; }
+.zone-box { fill: none; stroke: #E8C872; stroke-width: 6; stroke-dasharray: 20 10; }
+/* the rock column (drawn in code) */
+.col-pic { background: radial-gradient(ellipse at 50% 40%, #2b2a22, #141410); cursor: default; }
+.col-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.col-layer { cursor: pointer; outline: none; }
+.col-layer rect { stroke: rgba(30,22,12,.6); stroke-width: 3; transition: filter .25s; }
+.col-layer.on rect { stroke: var(--orange); stroke-width: 9; filter: drop-shadow(0 0 14px rgba(242,169,0,.6)); }
+.col-layer:not(.on):hover rect { filter: brightness(1.08); }
+.col-name { font: 700 40px var(--sans); fill: #FBF5E9; }
+.col-layer.on .col-name { fill: var(--gold-hi); }
+.col-age { font: 600 34px var(--sans); fill: #E8C872; opacity: .85; }
+.col-gap { fill: none; stroke: #E8C872; stroke-width: 4; stroke-dasharray: 2 0; opacity: .7; }
+.col-gaptext { font: italic 26px var(--sans); fill: #E8C872; opacity: .75; }
+.col-time { stroke: #E8C872; stroke-width: 5; fill: none; }
+.col-timetext { font: 600 28px var(--sans); fill: #E8C872; }
 .hist-flip { min-height: 230px; }
 .hist-flip .back .fr { font-size: 1.35rem; }
 .hist-flip .face .say-pair { margin: 8px 0 0; }
@@ -382,12 +410,12 @@ html, body {
 .hist-end-btns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
 /* side by side when there's width: the picture left, the words right */
 @media (min-width: 760px), (orientation: landscape) and (min-width: 560px) {
-  .hist-body.read, .hist-body.timeline { flex-direction: row; align-items: flex-start; }
-  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic { flex: 1.35 1 0; position: sticky; top: 0; }
-  .hist-body.read .hist-side, .hist-body.timeline .hist-side { flex: 1 1 0; }
+  .hist-body.read, .hist-body.timeline, .hist-body.section, .hist-body.column { flex-direction: row; align-items: flex-start; }
+  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic, .hist-body.section .hist-pic, .hist-body.column .hist-pic { flex: 1.35 1 0; position: sticky; top: 0; }
+  .hist-body.read .hist-side, .hist-body.timeline .hist-side, .hist-body.section .hist-side, .hist-body.column .hist-side { flex: 1 1 0; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic { aspect-ratio: auto; height: calc(100dvh - 110px); }
+  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic, .hist-body.section .hist-pic, .hist-body.column .hist-pic { aspect-ratio: auto; height: calc(100dvh - 110px); }
   .hist-p { font-size: .95rem; }
 }
 
