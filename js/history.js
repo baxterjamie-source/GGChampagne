@@ -191,6 +191,7 @@ const History = (() => {
         if (m.k === 'dot') return `<circle class="mk-dot" cx="${m.at[0]}" cy="${m.at[1]}" r="9"/>` + T(m, [m.at[0] + (m.anchor === 'end' ? -18 : 18), m.at[1] + 12], 'start');
         if (m.k === 'outline') return `<path class="mk-outline" d="M${P(m.pts)} Z"/>` + (m.at ? T(m, m.at) : '');
         if (m.k === 'line') return `<path class="mk-line" d="M${P(m.pts)}"/>`;
+        if (m.k === 'path') return `<path class="mk-path ${m.cls || ''}" d="${m.d}"/>`;   // v1.80: a ready-made svg path (a river, drawn from map data)
         if (m.k === 'arrow') {
           const [x1, y1] = m.from, [x2, y2] = m.to, b = m.bend || 0, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
           const cx = (x1 + x2) / 2 - dy / len * b, cy = (y1 + y2) / 2 + dx / len * b;
@@ -240,6 +241,9 @@ const History = (() => {
     if (c.type === 'read' || c.type === 'section') fig = picture(c);
     if (c.type === 'timeline') fig = el('figure', 'hist-pic painted no-photo tl-pic');
     if (c.type === 'column') fig = el('figure', 'hist-pic painted no-photo col-pic');   // v1.79: drawn in code
+    if (c.type === 'chart') fig = el('figure', 'hist-pic painted no-photo col-pic ch-pic');   // v1.80: a chart, drawn in code
+    if (c.type === 'order') fig = el('figure', 'hist-pic painted no-photo ord-pic');   // v1.81: stack the rocks, drawn in code
+    if (fig && c.credit && (c.type === 'chart')) fig.append(el('figcaption', 'hist-credit', c.credit));
     if (fig) body.append(fig);
     // v1.79: the marks follow the language switch
     const draw0 = draw;
@@ -248,6 +252,14 @@ const History = (() => {
     draw(lang);
     body.scrollTop = 0;
   }
+
+  // v1.81: the rock patterns, shared by the column and the « stack the rocks » piece
+  const COL_PAT = `<defs>
+        <pattern id="p-sand" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#e6c98a"/><circle cx="5" cy="6" r="2" fill="#a8823e"/><circle cx="16" cy="15" r="2" fill="#a8823e"/><circle cx="14" cy="4" r="1.3" fill="#a8823e"/></pattern>
+        <pattern id="p-chalk" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#f7f4ec"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#d9d2c0" stroke-width="2" fill="none"/><path d="M12 6 l3 7" stroke="#8a6a3a" stroke-width="2.5"/></pattern>
+        <pattern id="p-chalk2" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#ebe5d4"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#cfc6b0" stroke-width="2" fill="none"/><path d="M41 19 a4 4 0 1 0 0.1 0" stroke="#8a6a3a" stroke-width="2" fill="none"/></pattern>
+        <pattern id="p-limestone" width="60" height="36" patternUnits="userSpaceOnUse"><rect width="60" height="36" fill="#d6c59c"/><path d="M0 18H60M0 36H60M20 0V18M50 18V36" stroke="#9d8a5f" stroke-width="2.5" fill="none"/><path d="M0 27H60" stroke="#b9a476" stroke-width="2" stroke-dasharray="7 6"/></pattern>
+      </defs>`;
 
   const KIND = {
     read(c, box, l) {
@@ -342,12 +354,7 @@ const History = (() => {
       const tot = L.reduce((s, x) => s + x.h, 0), H = 780, X0 = 560, W = 420;
       let y = 60;
       const R = L.map((x, k) => { const h = x.h / tot * H, r = { k, y, h, x }; y += h; return r; });
-      const PAT = `<defs>
-        <pattern id="p-sand" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#e6c98a"/><circle cx="5" cy="6" r="2" fill="#a8823e"/><circle cx="16" cy="15" r="2" fill="#a8823e"/><circle cx="14" cy="4" r="1.3" fill="#a8823e"/></pattern>
-        <pattern id="p-chalk" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#f7f4ec"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#d9d2c0" stroke-width="2" fill="none"/><path d="M12 6 l3 7" stroke="#8a6a3a" stroke-width="2.5"/></pattern>
-        <pattern id="p-chalk2" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#ebe5d4"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#cfc6b0" stroke-width="2" fill="none"/><path d="M41 19 a4 4 0 1 0 0.1 0" stroke="#8a6a3a" stroke-width="2" fill="none"/></pattern>
-        <pattern id="p-limestone" width="60" height="36" patternUnits="userSpaceOnUse"><rect width="60" height="36" fill="#d6c59c"/><path d="M0 18H60M0 36H60M20 0V18M50 18V36" stroke="#9d8a5f" stroke-width="2.5" fill="none"/><path d="M0 27H60" stroke="#b9a476" stroke-width="2" stroke-dasharray="7 6"/></pattern>
-      </defs>`;
+      const PAT = COL_PAT;
       const body = R.map(r => {
         const x = r.x;
         if (x.fill === 'gap') return `<path class="col-gap" d="M${X0 - 20} ${r.y + r.h / 2} q 30 -14 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0"/><text class="col-gaptext" x="${X0 + W / 2}" y="${r.y + r.h / 2 - 16}" text-anchor="middle">${esc((x.age || {})[l] || '')}</text>`;
@@ -370,6 +377,82 @@ const History = (() => {
       fig.onclick = e => { const g = e.target.closest('.col-layer'); if (g) show(+g.dataset.k); };
       fig.onkeydown = e => { const g = e.target.closest('.col-layer'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(+g.dataset.k); } };
       show(c._sel != null && L[c._sel].fill !== 'gap' ? c._sel : 0);
+    },
+    /* v1.81: « stack the rocks » (the user, 4 Dec: "cut the rock column into pieces, stack these in the correct order;
+       don't leave a frame to put them in, because then it is just a jigsaw puzzle"). The column's layers lie jumbled on
+       the left; a tap puts one on the stack (the first goes at the bottom), a tap on a stacked one lifts it and all above
+       it off. Once all are stacked it checks itself: wrong ones get a red edge; right shows the ages.
+       { type: 'order', layers?: (default: the chapter's column), en: { h, t, ok, no }, fr: { … } } */
+    order(c, box, l) {
+      const t = c[l];
+      const L = (c.layers || C.chunks.find(x => x.type === 'column').layers).filter(x => x.fill !== 'gap'), n = L.length;
+      box.append(el('h2', '', nb(t.h)), el('p', 'en small', nb(t.t)));
+      const card = el('div', 'tl-card'); card.hidden = true;
+      box.append(card);
+      const fig = page.querySelector('.ord-pic');
+      // bottom-up, the right stack is the column read upwards: L[n-1] (oldest) … L[0]
+      const RIGHT = L.map((x, k) => n - 1 - k);
+      if (!c._slot) {   // where each piece lies in the jumble: a shuffle that never starts in the right order
+        let p; do { p = [...Array(n).keys()].sort(() => Math.random() - .5); } while (p.every((v, k) => v === RIGHT[k]));
+        c._slot = p; c._stack = [];
+      }
+      const W = 380, SC = 66, X0 = 880, BASE = 872;
+      const H = L.map(x => x.h * SC);
+      const SLOT = k => [30 + (k % 2) * 410 + (k % 3) * 12, 60 + Math.floor(k / 2) * 390 + (k % 2) * 50];
+      const ROT = [-6, 5, 3, -4, 6, -3];
+      const lab = x => esc(x[l].short || x[l].h);
+      fig.innerHTML = `<svg class="ord-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">${COL_PAT}` +
+        L.map((x, k) => `<g class="ord-piece" data-k="${k}" tabindex="0" role="button" aria-label="${lab(x)}"><rect width="${W}" height="${H[k]}" rx="8" fill="url(#p-${x.fill})"/><text class="ord-name" x="${W / 2}" y="${H[k] / 2 + 12}" text-anchor="middle">${lab(x)}</text></g>`).join('') +
+        `<g class="ord-ages"></g></svg>`;
+      const G = [...fig.querySelectorAll('.ord-piece')];
+      const layout = () => {
+        let y = BASE;
+        const pos = {};
+        c._stack.forEach(k => { y -= H[k]; pos[k] = [X0, y, 0]; });
+        c._slot.forEach((k, s) => { if (!(k in pos)) { const [sx, sy] = SLOT(s); pos[k] = [sx, sy, ROT[s % ROT.length]]; } });
+        G.forEach((g, k) => {
+          const [x, yy, r] = pos[k];
+          g.style.transform = `translate(${x}px, ${yy}px) rotate(${r}deg)`;
+          g.classList.toggle('stacked', c._stack.includes(k));
+          g.classList.remove('wrong', 'ok');
+        });
+        // the stack's last-placed piece is drawn on top of the jumble
+        c._stack.forEach(k => G[k].parentNode.appendChild(G[k]));
+        const ages = fig.querySelector('.ord-ages'); ages.innerHTML = '';
+        card.hidden = true; fig.classList.remove('solved');
+        if (c._stack.length < n) return;
+        const good = c._stack.every((k, j) => k === RIGHT[j]);
+        card.hidden = false; card.innerHTML = '';
+        const hh = el('h3', '', good ? (l === 'fr' ? 'Bravo !' : 'Well done!') : (l === 'fr' ? 'Pas tout à fait…' : 'Not quite…'));
+        const p = el('p', 'hist-p', nb(good ? t.ok : t.no));
+        if (l === 'fr') p.append(sayPair(good ? t.ok : t.no));
+        card.append(hh, p);
+        card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+        if (good) {
+          fig.classList.add('solved');
+          let yy = BASE;
+          ages.innerHTML = c._stack.map(k => {
+            yy -= H[k]; const a = (L[k].age || {})[l] || '', cut = a.search(/ (million|millions)/);
+            const lines = cut > 0 ? [a.slice(0, cut), a.slice(cut + 1)] : [a];
+            return `<text class="ord-age" x="${X0 + W + 24}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}">${lines.map((w, j) => `<tspan x="${X0 + W + 24}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
+          }).join('') + `<path class="col-time" d="M${X0 - 40} ${BASE} V${BASE - c._stack.reduce((s, k) => s + H[k], 0)}" marker-end="url(#ord-head)"/>`;
+          G.forEach(g => g.classList.add('ok'));
+        } else c._stack.forEach((k, j) => { if (k !== RIGHT[j]) G[k].classList.add('wrong'); });
+      };
+      const tap = k => {
+        if (fig.classList.contains('solved')) return;
+        const j = c._stack.indexOf(k);
+        if (j >= 0) c._stack.splice(j); else c._stack.push(k);
+        layout();
+      };
+      fig.querySelector('svg').insertAdjacentHTML('afterbegin', `<defs><marker id="ord-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E8C872"/></marker></defs>`);
+      fig.onclick = e => { const g = e.target.closest('.ord-piece'); if (g) tap(+g.dataset.k); };
+      fig.onkeydown = e => { const g = e.target.closest('.ord-piece'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+g.dataset.k); } };
+      layout();
+      // a « try again » once solved, so it can be played more than once
+      const again = el('button', 'btn ghost ord-again', l === 'fr' ? '↺ Mélanger · shuffle' : '↺ Shuffle again');
+      again.onclick = () => { c._slot = null; c._stack = []; KIND.order(c, (box.innerHTML = '', box), l); };
+      box.append(again);
     },
     /* v1.79: one picture cut into zones from left to right (a cross-section of a hillside): drag along it, each zone
        lights up (the rest dims) and its words show. { type: 'section', diagram|photo|paint, marks?, en: { h, t }, fr,
@@ -406,6 +489,73 @@ const History = (() => {
       range.onchange = () => { range.value = Math.round(+range.value); };
       ticks.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { range.value = b.dataset.k; showZ(+b.dataset.k); } };
       const k0 = c._sel != null ? c._sel : 0; range.value = k0; showZ(k0);
+    },
+    /* v1.80: a chart, drawn in code in the app's colours (the user, 4 Dec: geography textbooks use graphs). Tap a point
+       (or a month) to read about it.
+       { type: 'chart', credit?, en: { h, t }, fr: { h, t }, chart: {…}, items?: [{ x, y, lab?: 'up' | 'down', en: { tag, h, t }, fr: { … } }] }
+       chart.kind:
+         'profile' a river's long profile: { pts: [[km, m], …], xMax, yMax, xStep, yStep, xLabel: { en, fr }, yLabel: { en, fr } }
+         'climo'   a climograph: { T: [12 × °C], P: [12 × mm], place: { en, fr } } (rain at twice the temperature scale, as
+                   geographers draw them); every month is tappable, items not needed (notes?: { monthIndex: { en, fr } })
+         'trend'   a dated line: { pts: [[year, dayOfYear], …], x0, x1, y0, y1 (days of year), yTicks: [doy, …], yLabel } */
+    chart(c, box, l) {
+      const t = c[l], C = c.chart, fr = l === 'fr';
+      box.append(el('h2', '', nb(t.h)), el('p', 'en small', nb(t.t)));
+      const card = el('div', 'tl-card');
+      box.append(card);
+      const fig = page.querySelector('.ch-pic');
+      const X0 = 230, X1 = 1500, Y0 = 760, Y1 = 110;   // the plot area in the 1600×900 frame
+      const MON = fr ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONL = fr ? ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const num = v => fr ? String(v).replace('.', ',') : String(v);
+      const doyLabel = d => { const dt = new Date(Date.UTC(2001, 0, d)); return fr ? `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}` : `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}`; };
+      let svg = '', items = c.items || [];
+      const axisX = (x) => `<line class="ch-axis" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/>`;
+      if (C.kind === 'profile') {
+        const sx = v => X0 + v / C.xMax * (X1 - X0), sy = v => Y0 - v / C.yMax * (Y0 - Y1);
+        for (let v = 0; v <= C.yMax; v += C.yStep) svg += `<line class="ch-grid" x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}"/><text class="ch-tick" x="${X0 - 18}" y="${sy(v) + 11}" text-anchor="end">${v}</text>`;
+        for (let v = 0; v <= C.xMax; v += C.xStep) svg += `<text class="ch-tick" x="${sx(v)}" y="${Y0 + 46}" text-anchor="middle">${v}</text>`;
+        const line = C.pts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(' L');
+        svg += `<defs><linearGradient id="ch-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3a" stop-opacity=".55"/><stop offset="1" stop-color="#3a2c18" stop-opacity=".25"/></linearGradient></defs>`;
+        svg += `<path class="ch-earth" d="M${sx(C.pts[0][0])},${Y0} L${line} L${sx(C.pts[C.pts.length - 1][0])},${Y0} Z"/><path class="ch-river" d="M${line}"/>`;
+        svg += axisX() + `<text class="ch-label" x="${(X0 + X1) / 2}" y="${Y0 + 100}" text-anchor="middle">${esc(C.xLabel[l])}</text><text class="ch-label" x="${X0 - 120}" y="${(Y0 + Y1) / 2}" text-anchor="middle" transform="rotate(-90 ${X0 - 120} ${(Y0 + Y1) / 2})">${esc(C.yLabel[l])}</text>`;
+        items = items.map(it => ({ ...it, px: sx(it.x), py: sy(it.y) }));
+      } else if (C.kind === 'trend') {
+        const sx = v => X0 + (v - C.x0) / (C.x1 - C.x0) * (X1 - X0), sy = d => Y0 - (d - C.y0) / (C.y1 - C.y0) * (Y0 - Y1);
+        for (const d of C.yTicks) svg += `<line class="ch-grid" x1="${X0}" y1="${sy(d)}" x2="${X1}" y2="${sy(d)}"/><text class="ch-tick" x="${X0 - 18}" y="${sy(d) + 11}" text-anchor="end">${doyLabel(d)}</text>`;
+        for (let v = Math.ceil(C.x0 / 10) * 10; v <= C.x1; v += 10) svg += `<text class="ch-tick" x="${sx(v)}" y="${Y0 + 46}" text-anchor="middle">${v}</text>`;
+        svg += `<path class="ch-trend" d="M${C.pts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(' L')}"/>`;
+        svg += axisX() + `<text class="ch-label" x="${X0 - 150}" y="${(Y0 + Y1) / 2}" text-anchor="middle" transform="rotate(-90 ${X0 - 150} ${(Y0 + Y1) / 2})">${esc(C.yLabel[l])}</text>`;
+        items = items.map(it => ({ ...it, px: sx(it.x), py: sy(it.y) }));
+      } else if (C.kind === 'climo') {
+        const w = (X1 - X0) / 12, sT = v => Y0 - v / 40 * (Y0 - Y1), sP = v => Y0 - v / 80 * (Y0 - Y1);
+        for (let v = 0; v <= 40; v += 10) svg += `<line class="ch-grid" x1="${X0}" y1="${sT(v)}" x2="${X1}" y2="${sT(v)}"/><text class="ch-tick ch-t" x="${X0 - 18}" y="${sT(v) + 11}" text-anchor="end">${v}</text><text class="ch-tick ch-p" x="${X1 + 18}" y="${sT(v) + 11}">${v * 2}</text>`;
+        svg += `<text class="ch-label ch-t" x="${X0 - 105}" y="${(Y0 + Y1) / 2}" text-anchor="middle" transform="rotate(-90 ${X0 - 105} ${(Y0 + Y1) / 2})">°C</text><text class="ch-label ch-p" x="${X1 + 115}" y="${(Y0 + Y1) / 2}" text-anchor="middle" transform="rotate(90 ${X1 + 115} ${(Y0 + Y1) / 2})">mm</text>`;
+        C.P.forEach((p, k) => { svg += `<rect class="ch-bar" x="${X0 + k * w + w * .16}" y="${sP(p)}" width="${w * .68}" height="${Y0 - sP(p)}"/><text class="ch-tick" x="${X0 + k * w + w / 2}" y="${Y0 + 46}" text-anchor="middle">${MON[k]}</text>`; });
+        svg += `<path class="ch-temp" d="M${C.T.map((v, k) => `${(X0 + k * w + w / 2).toFixed(1)},${sT(v).toFixed(1)}`).join(' L')}"/>` + axisX();
+        items = C.T.map((v, k) => ({ px: X0 + k * w + w / 2, py: sT(v), month: k,
+          [l]: { h: MONL[k][0].toUpperCase() + MONL[k].slice(1), t: (fr ? `${num(v)} °C en moyenne · ${num(C.P[k])} mm de pluie` : `${v} °C on average · ${C.P[k]} mm of rain`) + ((C.notes || {})[k] ? ' ' + C.notes[k][l] : '') } }));
+      }
+      svg += items.map((it, k) => {
+        const tag = it.month != null ? '' : esc((it[l] || {}).tag || ''), up = it.lab !== 'down';
+        return `<g class="ch-item" data-k="${k}" tabindex="0"><circle class="ch-hit" cx="${it.px}" cy="${it.py}" r="${it.month != null ? 46 : 34}"/><circle class="ch-dot" cx="${it.px}" cy="${it.py}" r="13"/>` +
+          (tag ? `<text class="ch-tag" x="${it.px}" y="${it.py + (up ? -30 : 58)}" text-anchor="${it.anchor || 'middle'}">${tag}</text>` : '') + '</g>';
+      }).join('');
+      fig.querySelector('.ch-svg')?.remove();
+      fig.insertAdjacentHTML('afterbegin', `<svg class="col-svg ch-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">${svg}</svg>`);
+      const show = k => {
+        c._sel = k; const s = items[k][l];
+        fig.querySelectorAll('.ch-item').forEach(g => g.classList.toggle('on', +g.dataset.k === k));
+        card.innerHTML = '';
+        if (s.tag) card.append(el('div', 'tl-year col-year', esc(s.tag)));
+        const hh = el('h3', '', nb(s.h)), p = el('p', 'hist-p', nb(s.t));
+        if (fr) { hh.append(sayPair(s.h)); p.append(sayPair(s.t)); }
+        card.append(hh, p);
+        card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+      };
+      fig.onclick = e => { const g = e.target.closest('.ch-item'); if (g) show(+g.dataset.k); };
+      fig.onkeydown = e => { const g = e.target.closest('.ch-item'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(+g.dataset.k); } };
+      if (items.length) show(c._sel != null && c._sel < items.length ? c._sel : (C.start || 0));
     },
   };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

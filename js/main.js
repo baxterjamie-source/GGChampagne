@@ -14,7 +14,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: fine */ } },
   del(k) { try { localStorage.removeItem(k); } catch { } },
 };
-if (params.has('reset')) store.del('introSeen');
+if (params.has('reset')) { store.del('introSeen'); store.del('helpSeen'); }
+if (params.get('aide') === 'bottle') store.del('helpSeen');   // dev (v1.81): bring back the floating bottle
 if (params.has('mute')) SFX.muted = true;
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
@@ -296,6 +297,8 @@ function showMenu() {
   m.classList.add('active'); m.classList.remove('standalone');
   requestAnimationFrame(() => m.classList.add('shown'));
   updateNextReveal();
+  Help.menuShown();   // v1.81: the first time, a bottle floats beside S & J; uncorking it opens « Comment ça marche ? »
+  if (params.has('aide') && params.get('aide') !== 'bottle' && !showMenu.aided) { showMenu.aided = true; setTimeout(() => Help.open(), 300); }
 }
 function hideMenu() { const m = $('#menu'); m.classList.remove('active', 'shown'); $('#menu-toast').hidden = true; }
 
@@ -373,7 +376,12 @@ $('#menu').addEventListener('click', e => {
     return;
   }
   setupBottle();
+  Help.setupButton();
   resize();
+  if (params.has('aide')) {             // dev (v1.81): the menu with « Comment ça marche ? », e.g. ?aide&mute (or ?aide=bottle for the floating bottle)
+    show(null); SFX.init(); startIntro(SHOTS.length - 1);
+    return;
+  }
   if (params.has('debug')) {            // dev: screen-size readout, e.g. ?shot=1&mute&debug
     const box = document.createElement('div'), probe = document.createElement('div');
     box.style.cssText = 'position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.8);color:#ff0;font:14px/1.4 monospace;padding:8px 12px;border:2px solid #ff0;white-space:pre';
