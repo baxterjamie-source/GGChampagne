@@ -14,12 +14,49 @@ const Bottle = (() => {
   // the painted Veuve bottle from the menu's bistro table (reveal_app/tools/make_bottle_icons.ps1), 65×200 px; drawn here
   // at 13×40 units: corked = foil cap on, upright; open = foil torn off, glass lip, tipped 30° with foam and bubbles
   const img = f => `<image href="${assetUrl('images/' + f)}" x="0" y="0" width="13" height="40"/>`;
-  const corked = (cls = '') => `<svg class="bottle-ico corked ${cls}" viewBox="-1 -1 15 42" aria-label="bouchée · still corked"><title>Still corked · coming soon</title>${img('props/bottle_corked.png')}</svg>`;
+  // v1.82: tip = false for a bottle that is a button of its own (the guide's ?): no « still corked » tooltip on it
+  const corked = (cls = '', tip = true) => `<svg class="bottle-ico corked ${cls}" viewBox="-1 -1 15 42" ${tip ? 'aria-label="bouchée · still corked"' : 'aria-hidden="true"'}>${tip ? '<title>Still corked · coming soon</title>' : ''}${img('props/bottle_corked.png')}</svg>`;
+  /* v1.82 (the user: "more realistic corks lying below the bottles once uncorked"): the opening's painted cork
+     (scenes.js drawCork: the mushroom head, pinched waist, two pale discs), now with its wire cage still on, as a popped
+     champagne cork has: the gold cap on the dome, four twisted legs and the ring round the stem. Drawn once, 240×360. */
+  let corkUrl = null;
+  const corkImage = () => {
+    if (corkUrl) return corkUrl;
+    try {
+      const c = document.createElement('canvas'); c.width = 240; c.height = 360;
+      const x = c.getContext('2d'), s = 4, ox = 120, oy = 210;   // drawCork's origin is the lip; its head reaches ~48 up
+      drawCork(x, ox, oy, s, 0);
+      x.save(); x.translate(ox, oy); x.scale(s, s);
+      // the four legs of the cage, from the cap's edge down over the head to the ring
+      x.strokeStyle = 'rgba(205,200,188,.95)'; x.lineWidth = .7; x.lineCap = 'round';
+      for (const sx of [-1, 1]) for (const f of [.4, 1]) {
+        x.beginPath(); x.moveTo(sx * 10 * f, -45 + 2 * f); x.bezierCurveTo(sx * 24 * f, -37, sx * 21 * f, -14, sx * 14 * f, 5); x.stroke();
+      }
+      // the ring round the stem, with its little twisted loop at the front
+      x.strokeStyle = 'rgba(190,185,172,.95)'; x.lineWidth = .9;
+      x.beginPath(); x.ellipse(0, 6, 14.5, 2.6, 0, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.moveTo(-1.2, 8.4); x.quadraticCurveTo(-2.4, 12, 0, 13.5); x.quadraticCurveTo(2.4, 12, 1.2, 8.4); x.stroke();
+      // the cap: a gold plaque on the dome
+      const g = x.createLinearGradient(-12, 0, 12, 0); g.addColorStop(0, '#9c7417'); g.addColorStop(.45, '#f2cf6a'); g.addColorStop(1, '#8a6512');
+      x.fillStyle = g; x.beginPath(); x.ellipse(0, -46, 12, 3.6, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = 'rgba(90,60,10,.6)'; x.lineWidth = .6; x.stroke();
+      x.restore();
+      corkUrl = c.toDataURL('image/png');
+    } catch { corkUrl = ''; }
+    return corkUrl;
+  };
+  // the cork on its side on the ground beside the bottle's base, head away from the bottle, with a soft shadow
+  const lyingCork = (cx, cy, w) => {
+    const u = corkImage(), h = w * 1.5;
+    if (!u) return '';
+    return `<ellipse cx="${cx}" cy="${cy + w * .52}" rx="${h * .45}" ry="${w * .16}" fill="rgba(0,0,0,.35)"/>
+      <image href="${u}" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" transform="rotate(84 ${cx} ${cy})"/>`;
+  };
   // the mouth (6.5, 1) turns about the base (6.5, 40) by 30°: it lands at (26, 6.2)
   const open = (cls = '') => `<svg class="bottle-ico open ${cls}" viewBox="-3 -14 36 56" aria-label="débouchée · uncorked"><title>Uncorked!</title>
     <g transform="rotate(30 6.5 40)">${img('props/bottle_open.png')}</g>
     <circle cx="26.6" cy="5" r="1.6" fill="#FBF5E9" opacity=".95"/><circle cx="25" cy="5.8" r="1.1" fill="#FBF5E9" opacity=".85"/><circle cx="28" cy="6.2" r=".9" fill="#FBF5E9" opacity=".8"/>
-    <g transform="rotate(-75 27 38)"><path d="M25.2 38.5h3.6l-.25-4.6c0-.4-.3-.7-.7-.7h-1.7c-.4 0-.7.3-.7.7Z" fill="#d8b98a" stroke="#8a6a3a" stroke-width=".4"/><path d="M25 37.4h4" stroke="#E8C872" stroke-width=".5"/></g>
+    ${lyingCork(27.5, 37.6, 5.2)}
     <g class="bubbles"><circle class="bub b1" cx="26.5" cy="3" r="1.5"/><circle class="bub b2" cx="28" cy="3" r="1"/><circle class="bub b3" cx="25.2" cy="3" r="1.2"/><circle class="bub b4" cx="27.2" cy="3" r=".8"/><circle class="bub b5" cx="29" cy="3" r="1.1"/></g></svg>`;
   return { corked, open };
 })();

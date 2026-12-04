@@ -13,15 +13,28 @@ const Help = (() => {
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const SEEN = 'helpSeen';
   const img = (f, cls = '') => `<img class="guide-img ${cls}" alt="" src="${assetUrl('images/' + f)}">`;
-  const bottles = pattern => `<div class="guide-bottles">${[...pattern].map((c, k) => `<span class="hb">${c === 'o' ? Bottle.open() : Bottle.corked()}<small>${k === 0 ? 'Week 0' : 'Week ' + k}</small></span>`).join('')}</div>`;
   const REPLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.2 9.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M15.2 2.6 20.6 4.9 17.4 9.6Z" fill="currentColor"/><path d="M10 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg>`;
+
+  /* v1.82 (the user: "generate a sample email… don't reveal secrets in the email, just indicate where there are new
+     items"): the Friday email in miniature, laid out like the real one (mailer/send.mjs: the black bar, « Bonjour », one
+     section per new item with its gold button, the fine print), every section's words blurred out. */
+  const blur = w => `<i class="gm-blur" style="width:${w}%"></i>`;
+  const sec = (icon, h, fr, cta, w1, w2) => `<div class="gm-sec"><b>${icon} ${h}</b><em>${fr}</em>${blur(w1)}${blur(w2)}<span class="gm-cta">${cta}</span></div>`;
+  const EMAIL = `<div class="guide-mail-mock" aria-label="A sample Friday email">
+      <div class="gm-meta"><span><b>From</b> Steph's Champagne Birthday</span><span><b>Subject</b> Champagne Birthday details uncorked (Week 1 of 25)</span><small>Friday, 7:00 am</small></div>
+      <div class="gm-bar">Steph's Champagne Birthday 🥂</div>
+      <div class="gm-body"><p>Bonjour Steph,</p>
+        ${sec('🍾', 'This week’s secret', 'Le secret de la semaine', 'Cette semaine · this week', 92, 60)}
+        ${sec('🇫🇷', 'Leçon 1 · ✶✶✶', 'This week’s French lesson', 'Ouvrir la leçon · open it', 80, 45)}
+        ${sec('🍇', 'La Champagne · ✶✶✶', 'A new chapter', 'Lire · read it', 86, 52)}
+        <p class="gm-fine">À bientôt ! · Change what you receive, or unsubscribe</p></div></div>`;
 
   // the slides: { fr: the French title, en: the English title, pic: html, t: html }
   const SLIDES = [
     { fr: 'Bienvenue !', en: 'Welcome!', pic: `<div class="guide-big">${Bottle.open('guide-hero')}</div>`,
       t: 'This app is your present: a trip to <b>Champagne</b> in June 2027. Until we leave, it uncorks a little more of it every week.' },
-    { fr: 'Chaque vendredi', en: 'Every Friday', pic: bottles('ooccc'),
-      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. A short <b>email at 7 am</b> tells you what has been uncorked that week. A bottle still corked is still to come.' },
+    { fr: 'Chaque vendredi', en: 'Every Friday', pic: EMAIL, tall: true,
+      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. A short <b>email at 7 am</b> tells you what has been uncorked that week.' },
     { fr: 'Cette semaine', en: 'This week', pic: `<div class="guide-rows">
         <div class="hr on">${img('thumbs/lesson_0.jpg', 'hr-thumb')}<span><b>Semaine 0</b><small>25 déc. · uncorked</small></span><i>▶</i></div>
         <div class="hr">${Bottle.corked()}<span><b>Semaine 1</b><small>1 janv.</small></span></div>
@@ -43,7 +56,7 @@ const Help = (() => {
         <li><span class="ht round">♪</span>turns the sounds on and off</li>
         <li><span class="ht">🔊 🐢</span>French out loud, normal or slow</li>
         <li><span class="ht pill">EN | FR</span>switches the language of a page</li>
-        <li><span class="ht round guide-mini">${Bottle.corked()}</span>opens this guide again</li></ul>` },
+        <li><span class="ht round guide-mini">${Bottle.corked('', false)}</span>opens this guide again</li></ul>` },
   ];
 
   let wrap = null, k = 0;
@@ -51,7 +64,7 @@ const Help = (() => {
     wrap = el('div', 'guide-wrap'); wrap.id = 'guide';
     wrap.innerHTML = `<div class="guide-card" role="dialog" aria-modal="true" aria-label="Comment ça marche · how this app works">
         <header class="guide-head"><span class="guide-title">Comment ça marche ? · <i>how this app works</i></span><button class="round guide-x" aria-label="Fermer · close" title="Fermer · close">✕</button></header>
-        <div class="guide-view"><div class="guide-track">${SLIDES.map((s, j) => `<section class="guide-slide${s.pic ? '' : ' no-pic'}" aria-roledescription="slide" aria-label="${j + 1} / ${SLIDES.length}">
+        <div class="guide-view"><div class="guide-track">${SLIDES.map((s, j) => `<section class="guide-slide${s.pic ? '' : ' no-pic'}${s.tall ? ' tall-pic' : ''}" aria-roledescription="slide" aria-label="${j + 1} / ${SLIDES.length}">
           ${s.pic ? `<div class="guide-pic">${s.pic}</div>` : ''}
           <div class="guide-words"><h2>${s.fr}</h2><p class="guide-en">${s.en}</p><div class="guide-t">${s.t}</div></div></section>`).join('')}</div></div>
         <nav class="guide-nav"><button class="nav-btn prev" aria-label="Précédent · back">‹</button><div class="hist-dots guide-dots">${SLIDES.map((s, j) => `<span data-k="${j}"></span>`).join('')}</div><button class="nav-btn next" aria-label="Suivant · next">›</button></nav>
@@ -239,7 +252,7 @@ const Help = (() => {
   function setupButton() {
     const b = document.querySelector('.guide-btn');
     if (!b) return;
-    b.innerHTML = `${Bottle.corked('guide-btn-ico')}<b class="guide-q">?</b>`;
+    b.innerHTML = `${Bottle.corked('guide-btn-ico', false)}<b class="guide-q">?</b>`;   // v1.82: no « still corked » tooltip: the guide is always open
     b.addEventListener('click', e => {
       e.stopPropagation();
       const r = b.getBoundingClientRect();
