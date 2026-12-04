@@ -2,7 +2,8 @@
    Rules (the user, 1 Dec 2026):
    - Not just history: the region as it is today too (towns, villages, how champagne is made now, food, festivals,
      the vineyard year). Mix past and present. Chapter ideas: MENU_IDEAS.md §1.
-   - All chapters are open from Christmas; each Tuesday one is "featured" (feature: its Tuesday).
+   - v1.73: a chapter uncorks with its week: the « La Champagne » column of ROLLOUT_PLAN (seed_weeks.js) decides which
+     week, and the list is the week table in week.js. A chapter with no row there never shows. (`feature` is no longer used.)
    - Small chunks, each with a picture; English first, an EN | FR switch on every chunk.
    - Pictures: a free photo that slowly cross-fades into a painted version (Gemini repaint) and back on a tap.
    - Secrecy, relaxed (the user, 1 Dec): this is the lay of the land, so towns and famous houses may be named. The
