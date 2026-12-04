@@ -55,8 +55,17 @@ const History = (() => {
     return h;
   };
 
-  /* ---------- the chapter list ---------- */
+  /* ---------- the chapter list ----------
+     v1.73: the list is now the « La Champagne » week table in week.js (Weekly.open('hist')), lined up with Cette semaine.
+     A chapter's ⌂ and « all chapters » lead back there. The old card list (oldList) is kept but no longer used. */
   function openList() {
+    clearTimeout(paintTimer);
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (page) page.classList.remove('shown', 'active');
+    if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
+    Weekly.open('hist');
+  }
+  function oldList() {
     ensurePage(); clearTimeout(paintTimer);
     page.innerHTML = '';
     page.append(head('La Champagne · <i>region &amp; history</i>', close));
@@ -182,7 +191,12 @@ const History = (() => {
     const text = el('div', 'hist-text');
     let lang = 'en';
     const draw = l => { lang = l; text.innerHTML = ''; (KIND[c.type] || KIND.read)(c, text, l); text.classList.toggle('fr', l === 'fr'); };
-    side.append(langSwitch(draw), text);
+    // v1.73 (the user): ‹ › under the words too, out at the edges of the text column: easier to reach in landscape
+    const foot = el('div', 'hist-foot', `<button class="nav-btn prev" aria-label="Précédent · back">‹</button><button class="nav-btn next" aria-label="Suivant · next">›</button>`);
+    foot.querySelector('.prev').disabled = i === 0;
+    foot.querySelector('.prev').onclick = () => go(i - 1);
+    foot.querySelector('.next').onclick = () => go(i + 1);
+    side.append(langSwitch(draw), text, foot);
     if (c.type === 'read') body.append(picture(c));
     if (c.type === 'timeline') body.append(el('figure', 'hist-pic painted no-photo tl-pic'));
     body.append(side);
@@ -273,5 +287,7 @@ const History = (() => {
     },
   };
 
-  return { openList, openChapter, featured, menuLabel: () => { const f = featured(); return f ? `✨ ${f.en.title}` : 'Little bites of history'; } };
+  return { openList, openChapter, featured, isDone: id => !!db.get('done', {})[id], // v1.73: chapters now uncork with their week (Weekly), so the menu no longer names the Tuesday "featured" one: it
+    // could name a chapter that is still corked
+    menuLabel: () => 'Little bites of history, week by week' };
 })();

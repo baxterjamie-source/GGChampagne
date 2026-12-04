@@ -864,6 +864,8 @@ const Lessons = (() => {
     return `Leçon ${l.week}${n ? ` · ${n} à dire` : ''}`;
   }
 
-  return { open, close, openFromMenu, menuLabel, openWords, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
+  // finished = the quiz was done (it leads straight into À dire, the last step); used by the « Leçon de français » list
+  const isDone = n => db.get('done', {})[n] != null;
+  return { open, close, openFromMenu, menuLabel, openWords, isDone, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
     say: (text, rate) => Voice.say(text, null, rate) };   // the French voice, also used by the opening film
 })();

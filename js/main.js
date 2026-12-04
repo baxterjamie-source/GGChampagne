@@ -335,10 +335,10 @@ $('#menu').addEventListener('click', e => {
     Weekly.open();
   } else if (a === 'french') {
     $('#menu-toast').hidden = true;
-    if (!Lessons.openFromMenu()) toast(`🇫🇷 Your first French lesson is uncorked on <b>Christmas Day</b>.`);
+    Weekly.open('lesson');   // v1.73: the lessons week by week, lined up with « Cette semaine »
   } else if (a === 'history') {
     $('#menu-toast').hidden = true;
-    History.openList();
+    Weekly.open('hist');
   } else if (a === 'follow') {
     $('#menu-toast').hidden = true;
     Follow.signUp();
@@ -403,8 +403,8 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init(); TripMap.open(params.get('map') === 'paris' ? 'paris' : 'region');
     return;
   }
-  if (params.has('semaine')) {          // dev (v1.65): « Cette semaine », e.g. ?semaine&mute (or &preview)
-    show(null); SFX.init(); Weekly.open();
+  if (params.has('semaine')) {          // dev (v1.65): « Cette semaine », e.g. ?semaine&mute (or &preview); v1.73: ?semaine=lesson / =hist
+    show(null); SFX.init(); Weekly.open(params.get('semaine') || 'all');
     return;
   }
   if (params.has('ratings')) {          // dev (v1.31): « Notez-le ! » before it unlocks, e.g. ?ratings&preview&mute

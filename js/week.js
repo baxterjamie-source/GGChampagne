@@ -58,6 +58,12 @@ const Weekly = (() => {
         all = (await fs.getDocs(fs.query(fs.collection(db, 'champagneTrip_weeks'), fs.where('unlock', '<=', now)))).docs.map(d => d.data());
       }
     } catch (e) { all = []; err = e.code === 'permission-denied' ? 'rules' : 'offline'; }
+    // v1.73: keep the uncorked rows on this device, so the lists still work offline (on the trip). Only rows Firestore
+    // already gave out are kept, so nothing locked is ever stored.
+    if (!PREVIEW) {
+      if (!err && all.length) try { localStorage.setItem('wk.rows', JSON.stringify(all.map(r => ({ ...r, unlock: ms(r.unlock) })))); } catch { }
+      if (err === 'offline') try { all = JSON.parse(localStorage.getItem('wk.rows') || '[]'); } catch { }
+    }
     rows = {}; for (const r of all) if (ms(r.unlock) <= asOf) rows[r.week] = r;
   }
 
@@ -70,6 +76,24 @@ const Weekly = (() => {
   }
   function leaveTo(fn) { page.classList.remove('shown', 'active'); if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; } fn(); }
 
+  /* ---------- three views of the same rows (v1.73) ----------
+     'all' = « Cette semaine »; 'lesson' = « Leçon de français »; 'hist' = « La Champagne ». The two category pages take
+     each week's item from the SAME row as Cette semaine (r.lesson, r.history, i.e. ROLLOUT_PLAN's table), never from the
+     lesson or chapter's own number, so moving things around in the plan moves them on every page at once. */
+  const VIEWS = {
+    all: { title: 'Cette semaine · <i>week by week</i>' },
+    lesson: { title: 'Leçon de français · <i>French lessons</i>', head: 'Leçon de français', item: 'lesson',
+      intro: 'A new lesson is <b>uncorked</b> 🍾 every Friday. Press ▶ to start; a gold ✓ marks the ones you’ve finished.',
+      // the lesson for week w: the row's, or (no row yet: rules, first visit offline) the lesson numbered w
+      of: (r, w) => { const n = r ? r.lesson : (typeof Lessons !== 'undefined' && Lessons.byWeek(w) ? w : -1); return n >= 0 ? n : null; },
+      done: n => Lessons.isDone(n) },
+    hist: { title: 'La Champagne · <i>region &amp; history</i>', head: 'La Champagne', item: 'hist',
+      intro: 'Little bites of the region’s story, in English with a <b>FR</b> switch on every page. A new chapter is <b>uncorked</b> 🍾 on its Friday. Press ▶ to read.',
+      of: r => r && r.history ? r.history : null,
+      done: id => History.isDone(id) },
+  };
+  let view = 'all';
+
   function cellLinks(r) {
     const L = r.lesson >= 0 && typeof Lessons !== 'undefined' ? Lessons.byWeek(r.lesson) : null;
     const lesson = r.lesson >= 0 ? `<button class="wk-link" data-go="lesson" data-id="${r.lesson}">🇫🇷 Leçon ${r.lesson}<br><i>${esc(nb(L ? L.titleFr : r.lessonTitle))}</i></button>` : '';
@@ -80,28 +104,53 @@ const Weekly = (() => {
   }
   const COLS = [['reveal', 'Le secret', 'the reveal'], ['lesson', 'Leçon de français', ''], ['hist', 'La Champagne', ''], ['carte', 'La carte', '']];
 
+  // one category row: the item's name, a ▶ to start it, a gold ✓ once it's finished
+  function itemCells(V, id, r) {
+    if (V.item === 'lesson') {
+      const L = Lessons.byWeek(id);
+      return { name: `<button class="wk-link" data-go="lesson" data-id="${id}">Leçon ${id}<br><i>${esc(nb(L ? L.titleFr : r?.lessonTitle || ''))}</i></button>`,
+        play: `<button class="wk-play" data-go="lesson" data-id="${id}" aria-label="Commencer la leçon ${id} · start" title="Commencer · start">▶</button>` };
+    }
+    const ch = typeof HISTORY !== 'undefined' ? HISTORY.find(c => c.id === id) : null;
+    const name = ch ? `${ch.icon} ${esc(ch.en.title)}<br><i>${esc(nb(ch.fr.title))}</i>` : `🍇 <i>${esc(r?.historyTitle || id)}</i>`;
+    return { name: `<button class="wk-link" data-go="history" data-id="${esc(id)}">${name}</button>`,
+      play: `<button class="wk-play" data-go="history" data-id="${esc(id)}" aria-label="Lire · read" title="Lire · read">▶</button>` };
+  }
+  const tick = '<span class="wk-done" title="Terminé · completed" aria-label="Terminé · completed">✓</span>';
+
   function draw() {
     if (!page) return;
-    page.innerHTML = '';
-    const h = el('header', 'lesson-head', `<button class="round home" aria-label="Menu" title="Menu · back">⌂</button><span class="lesson-title">Cette semaine · <i>week by week</i></span>`);
+    const V = VIEWS[view], cat = view !== 'all';
+    page.innerHTML = ''; page.dataset.view = view;
+    const h = el('header', 'lesson-head', `<button class="round home" aria-label="Menu" title="Menu · back">⌂</button><span class="lesson-title">${V.title}</span>`);
     h.querySelector('.home').onclick = close;
     page.append(h);
     const wrap = el('div', 'wk-list');
     const bar = dateBar(); if (bar) wrap.append(bar);
     const n = current(asOf);
-    wrap.append(el('p', 'wk-intro', n < 0
+    wrap.append(el('p', 'wk-intro', cat ? V.intro : n < 0
       ? 'Every Friday a new week is <b>uncorked</b> 🍾. The first one pops on Christmas Day.'
       : `Every Friday a new week is <b>uncorked</b> 🍾. Tap anything to go straight to it.`));
     if (err === 'offline') wrap.append(el('p', 'wk-note', 'Hors ligne · offline: the uncorked weeks will show when you’re back online.'));
-    const t = el('table', 'wk-table');
-    t.innerHTML = `<thead><tr><th>Semaine</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>`;
+    const t = el('table', 'wk-table' + (cat ? ' wk-cat' : ''));
+    t.innerHTML = cat
+      ? `<thead><tr><th>Semaine</th><th>${V.head}</th><th class="wk-c">Commencer</th><th class="wk-c">Terminé</th></tr></thead>`
+      : `<thead><tr><th>Semaine</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>`;
     const tb = el('tbody');
     for (let w = 0; w <= WEEKS; w++) {
       const isOpen = unlockOf(w) <= asOf, r = rows[w];
       const tr = el('tr', isOpen ? 'open' : 'locked');
       if (w === n) tr.classList.add('now');
       const wk = `<td class="wk-n">${isOpen ? open : corked}<span><b>${w}</b><small>${fmt(w)}</small></span></td>`;
-      if (!isOpen) tr.innerHTML = wk + COLS.map(c => `<td data-h="${c[1]}"><span class="wk-soon">coming soon!</span></td>`).join('');
+      if (cat) {
+        if (!isOpen) tr.innerHTML = wk + `<td data-h="${V.head}"><span class="wk-soon">coming soon!</span></td><td class="wk-c"></td><td class="wk-c"></td>`;
+        else {
+          const id = V.of(r, w);
+          if (id == null) continue;   // an uncorked week with nothing in this category: no row
+          const c = itemCells(V, id, r);
+          tr.innerHTML = wk + `<td data-h="${V.head}">${c.name}</td><td class="wk-c">${c.play}</td><td class="wk-c">${V.done(id) ? tick : ''}</td>`;
+        }
+      } else if (!isOpen) tr.innerHTML = wk + COLS.map(c => `<td data-h="${c[1]}"><span class="wk-soon">coming soon!</span></td>`).join('');
       else {
         // uncorked but no row (rules not published yet, offline): the lesson is public anyway, the rest waits
         const cells = r ? cellLinks(r) : cellLinks({ lesson: typeof Lessons !== 'undefined' && Lessons.byWeek(w) ? w : -1, pins: [] });
@@ -110,15 +159,20 @@ const Weekly = (() => {
       tb.append(tr);
     }
     t.append(tb); wrap.append(t);
+    if (view === 'hist') wrap.append(el('p', 'fine-print', '* Not all items here are in the final itinerary, please consult your trip coordinator for details.<br>Tous les lieux présentés ne figurent pas forcément au programme ; veuillez consulter votre organisateur de voyage.'));
     t.addEventListener('click', e => {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const id = b.dataset.id;
-      if (b.dataset.go === 'lesson') leaveTo(() => Lessons.open(Lessons.byWeek(+id)));
-      else if (b.dataset.go === 'history') { const ch = HISTORY.find(c => c.id === id); leaveTo(() => ch ? History.openChapter(ch) : History.openList()); }
+      // from a category page, closing the lesson comes back to the list (a chapter's ⌂ already does: History.openList)
+      if (b.dataset.go === 'lesson') leaveTo(() => {
+        if (cat) document.addEventListener('lessonclosed', () => openPage('lesson'), { once: true });
+        Lessons.open(Lessons.byWeek(+id));
+      });
+      else if (b.dataset.go === 'history') { const ch = HISTORY.find(c => c.id === id); if (ch) leaveTo(() => History.openChapter(ch)); }
       else if (b.dataset.go === 'pin') leaveTo(() => TripMap.openPin(id));
     });
     page.append(wrap);
-    requestAnimationFrame(() => wrap.querySelector('tr.now')?.scrollIntoView({ block: 'center' }));
+    requestAnimationFrame(() => (wrap.querySelector('tr.now') || (cat ? wrap.querySelector('tr.locked') : null))?.scrollIntoView({ block: 'center' }));
   }
 
   // ?preview: the 26 Fridays (and today), like the map's date picker
@@ -136,7 +190,8 @@ const Weekly = (() => {
     return bar;
   }
 
-  async function openPage() {
+  async function openPage(v = 'all') {
+    view = VIEWS[v] ? v : 'all';
     ensure();
     if (!page.classList.contains('active') && SFX.birdsGap) { birdsWas = SFX.birdsGap; SFX.birds(false); }
     page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
