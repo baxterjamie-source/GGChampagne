@@ -13,6 +13,7 @@ const Help = (() => {
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const SEEN = 'helpSeen';
   const img = (f, cls = '') => `<img class="guide-img ${cls}" alt="" src="${assetUrl('images/' + f)}">`;
+  const btl = n => `<span class="bottles">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}">🍾</i>`).join('')}</span>`;
   const REPLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.2 9.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M15.2 2.6 20.6 4.9 17.4 9.6Z" fill="currentColor"/><path d="M10 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg>`;
 
   /* v1.82 (the user: "generate a sample email… don't reveal secrets in the email, just indicate where there are new
@@ -46,8 +47,15 @@ const Help = (() => {
       t: 'Short chapters about the region: its history, its rocks and rivers, and how champagne is made. Tap a picture to swap the photo and the painting, switch <b>EN | FR</b>, and try the quizzes.' },
     { fr: 'La carte', en: 'The map', pic: img('map/region_painted.jpg', 'guide-map'),
       t: 'The map of the trip. It starts almost empty: places appear on it as they are uncorked, with directions to them.' },
-    { fr: 'Le voyage · Notez-le !', en: 'For the trip', pic: `<div class="guide-big two">${Bottle.corked()}${Bottle.corked()}</div>`,
-      t: 'These two stay corked until June. <b>Le voyage</b> is for the trip itself, day by day; with <b>Notez-le !</b> we rate everything out of 5 bottles.' },
+    /* v1.83 (the user: "find an image of Napoleon Bonaparte and have ratings from S (5 bottles) and J (4 bottles) -
+       have tiny versions of our heads next to our ratings"): a sample Notez-le ! card. The portrait is David's
+       « Napoléon dans son cabinet de travail » (1812, public domain, via Wikimedia Commons), cropped. */
+    { fr: 'Le voyage · Notez-le !', en: 'For the trip', pic: `<div class="guide-rate">
+        ${img('history/napoleon.jpg', 'gr-pic')}
+        <div class="gr-body"><b class="gr-name">Napoléon Bonaparte</b><small>« Champagne ! In victory you deserve it… »</small>
+          <div class="gr-row">${img('SandJ/head_S.png', 'gr-head')}${btl(5)}</div>
+          <div class="gr-row">${img('SandJ/head_J.png', 'gr-head')}${btl(4)}</div></div></div>`,
+      t: 'These two stay corked until June. <b>Le voyage</b> is for the trip itself, day by day. With <b>Notez-le !</b> we each rate everything out of 5 bottles 🍾: the wines at a tasting, the meals, the places (even an emperor). Either of us adds something and it appears on both phones.' },
     { fr: 'Suivez-nous', en: 'Family and friends', pic: `<div class="guide-big guide-mail">✉</div>`,
       t: 'Family and friends can follow along too: the <b>✉</b> at the top lets them sign up for the same Friday email. Theirs comes an hour after yours, so you always see it first.' },
     { fr: 'Petits conseils', en: 'Little tips', pic: null,

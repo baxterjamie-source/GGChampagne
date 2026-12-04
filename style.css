@@ -500,11 +500,52 @@ html, body {
 .rate-top h3 { margin: 0 0 6px; font-family: var(--serif); color: var(--gold-hi); font-size: 1rem; }
 .rate-top-row { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
 .rate-top-row .avg { margin-left: auto; color: var(--orange); font-weight: 700; }
-.rate-add { width: 100%; margin-top: 14px; }
-.rate-form { margin-top: 10px; padding: 14px; border-radius: 14px; background: rgba(251,245,233,.06); border: 1px solid var(--gold); display: grid; gap: 10px; }
+/* v1.83: « ＋ Ajouter » by every day, a popup form, wines under their visit, one photo per item */
+.rate-day-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 2px 8px; }
+.rate-day-row .rate-day { margin: 0; }
+.rate-day-add { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(232,200,114,.12); color: var(--gold-hi); font: 700 .8rem var(--sans); cursor: pointer; }
+.rate-day-add:active { transform: scale(.96); }
+.rate-empty { margin: 0 2px 6px; font-size: .8rem; opacity: .45; font-style: italic; }
+.rate-row.kid { margin-left: 22px; position: relative; background: rgba(243,198,192,.06); border-color: rgba(243,198,192,.22); }
+.rate-row.kid::before { content: ''; position: absolute; left: -14px; top: -9px; width: 10px; height: 32px; border-left: 2px solid rgba(232,200,114,.3); border-bottom: 2px solid rgba(232,200,114,.3); border-bottom-left-radius: 8px; }
+.rate-row.kid .rate-head { padding: 9px 12px; }
+.rate-row.kid .rate-head .what b { font-size: .95rem; }
+.rate-face { width: 22px; height: 22px; border-radius: 50%; vertical-align: middle; margin-right: 6px; box-shadow: 0 0 0 1.5px var(--gold-hi); }
+.who-chip { display: inline-flex; align-items: center; }
+.rate-who .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.rate-photo { display: block; width: 100%; padding: 0; margin: 0 0 10px; border: 0; border-radius: 12px; overflow: hidden; background: rgba(251,245,233,.06); cursor: zoom-in; min-height: 60px; color: var(--cream); }
+.rate-photo img { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+.rate-photo span { display: block; padding: 20px; font-size: .85rem; opacity: .7; }
+.rate-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn.small { padding: 7px 12px; font-size: .8rem; }
+.rate-modal { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,.72); animation: rise-in .2s ease; }
+.rate-modal .rate-form { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; background: #1a1712; box-shadow: 0 20px 60px rgba(0,0,0,.7); }
+@media (orientation: landscape) { .rate-modal .rate-form { max-width: 620px; } }
+.rate-lightbox { cursor: zoom-out; }
+.rate-lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+.rate-lightbox .round { position: absolute; top: 12px; right: 12px; }
+.rate-form { padding: 14px; border-radius: 14px; border: 1px solid var(--gold); display: grid; gap: 10px; box-sizing: border-box; }
 .rate-form h3 { margin: 0; font-family: var(--serif); color: var(--gold-hi); }
+.rate-form h3 i { font-weight: 400; color: var(--cream); font-size: .9em; text-transform: none; }
 .rate-form label { display: grid; gap: 4px; font-size: .8rem; opacity: .9; }
-.rate-form input, .rate-form select { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(232,200,114,.35); background: rgba(18,18,18,.6); color: var(--cream); font: 1rem var(--sans); }
+.rate-form input, .rate-form select { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(232,200,114,.35); background: rgba(18,18,18,.6); color: var(--cream); font: 1rem var(--sans); min-width: 0; }
+.rf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.rf-kinds button { display: grid; justify-items: center; gap: 2px; padding: 7px 2px 5px; border-radius: 12px; border: 1px solid rgba(232,200,114,.25); background: rgba(251,245,233,.05); color: var(--cream); cursor: pointer; }
+.rf-kinds button span { font-size: 1.4rem; line-height: 1; }
+.rf-kinds button small { font-size: .62rem; opacity: .8; }
+.rf-kinds button.on { border-color: var(--orange); background: rgba(242,169,0,.2); box-shadow: 0 0 0 1px var(--orange); }
+.rf-wine { display: grid; gap: 8px; }
+.rate-form:not(.is-wine) .rf-wine, .rate-form.is-wine .rf-time { display: none; }
+.rf-lab { font-size: .8rem; opacity: .9; margin-bottom: -4px; }
+.rf-styles { display: flex; flex-wrap: wrap; gap: 6px; }
+.rf-styles button { padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(232,200,114,.3); background: none; color: var(--cream); font: .8rem var(--sans); cursor: pointer; }
+.rf-styles button.on { background: var(--pink); border-color: var(--pink); color: #1a1712; font-weight: 700; }
+.rf-vint { display: flex; align-items: end; gap: 12px; }
+.rf-vint label:first-child { flex: 1; }
+.rate-form .rf-nv { display: flex; align-items: center; gap: 6px; padding-bottom: 10px; white-space: nowrap; }
+.rf-nv input { width: 18px; height: 18px; accent-color: var(--orange); }
+.rf-photo { display: flex; align-items: center; gap: 10px; }
+.rf-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px var(--gold); }
 .rate-form-btns { display: flex; gap: 10px; justify-content: flex-end; }
 
 /* ---------- « La carte » : the trip map (v1.32, map.js) ---------- */
@@ -723,13 +764,22 @@ html, body {
 .guide-rows .hr i { font-style: normal; color: var(--gold-hi); }
 .guide-rows .hr-thumb { width: 54px; height: 34px; border-radius: 6px; box-shadow: none; }
 .guide-rows .bottle-ico { height: 30px; width: 54px; }
-.guide-tips { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.guide-tips { list-style: none; margin: 4px auto 0; padding: 0; display: grid; gap: 10px; width: fit-content; max-width: 100%; }
 .guide-tips li { display: flex; align-items: center; gap: 12px; }
 .guide-tips .ht { flex: none; min-width: 36px; display: inline-grid; place-items: center; color: var(--gold-hi); }
 .guide-tips .ht.round { width: 32px; height: 32px; min-width: 0; }
 .guide-tips .ht svg { width: 18px; height: 18px; }
 .guide-tips .ht.pill { font: 700 .7rem var(--sans); padding: 4px 8px; border-radius: 999px; background: rgba(251,245,233,.1); }
 .guide-tips .guide-mini .bottle-ico { height: 22px; width: auto; }
+/* v1.83: the sample Notez-le ! card (Napoléon, rated by S and J) */
+.guide-rate { height: 100%; max-height: 210px; max-width: 100%; display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: linear-gradient(135deg, rgba(242,169,0,.16), rgba(18,18,18,.7)); border: 1px solid rgba(242,169,0,.5); box-sizing: border-box; }
+.guide-rate .gr-pic { height: 100%; width: auto; aspect-ratio: 7 / 8; flex: none; border-radius: 10px; }
+.guide-rate .gr-body { display: grid; gap: 4px; min-width: 0; text-align: left; }
+.gr-name { font-family: var(--serif); color: var(--gold-hi); font-size: 1rem; line-height: 1.15; }
+.guide-rate small { font-size: .7rem; opacity: .75; font-style: italic; margin-bottom: 2px; }
+.gr-row { display: flex; align-items: center; gap: 6px; }
+.gr-row .gr-head { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px var(--gold-hi), 0 2px 6px rgba(0,0,0,.5); flex: none; }
+.gr-row .bottles { font-size: 1rem; white-space: nowrap; }
 .guide-nav { display: flex; align-items: center; padding: 6px 12px max(10px, env(safe-area-inset-bottom)); }
 .guide-nav .nav-btn { width: 54px; height: 40px; font-size: 1.45rem; border-radius: 12px; }
 /* wide and short (a phone on its side) or wide: the picture left, the words right */

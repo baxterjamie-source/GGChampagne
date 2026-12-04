@@ -17,30 +17,14 @@ const Bottle = (() => {
   // v1.82: tip = false for a bottle that is a button of its own (the guide's ?): no « still corked » tooltip on it
   const corked = (cls = '', tip = true) => `<svg class="bottle-ico corked ${cls}" viewBox="-1 -1 15 42" ${tip ? 'aria-label="bouchée · still corked"' : 'aria-hidden="true"'}>${tip ? '<title>Still corked · coming soon</title>' : ''}${img('props/bottle_corked.png')}</svg>`;
   /* v1.82 (the user: "more realistic corks lying below the bottles once uncorked"): the opening's painted cork
-     (scenes.js drawCork: the mushroom head, pinched waist, two pale discs), now with its wire cage still on, as a popped
-     champagne cork has: the gold cap on the dome, four twisted legs and the ring round the stem. Drawn once, 240×360. */
+     (scenes.js drawCork: the mushroom head, pinched waist, two pale discs), just the cork. Drawn once, 240×360. */
   let corkUrl = null;
   const corkImage = () => {
     if (corkUrl) return corkUrl;
     try {
       const c = document.createElement('canvas'); c.width = 240; c.height = 360;
       const x = c.getContext('2d'), s = 4, ox = 120, oy = 210;   // drawCork's origin is the lip; its head reaches ~48 up
-      drawCork(x, ox, oy, s, 0);
-      x.save(); x.translate(ox, oy); x.scale(s, s);
-      // the four legs of the cage, from the cap's edge down over the head to the ring
-      x.strokeStyle = 'rgba(205,200,188,.95)'; x.lineWidth = .7; x.lineCap = 'round';
-      for (const sx of [-1, 1]) for (const f of [.4, 1]) {
-        x.beginPath(); x.moveTo(sx * 10 * f, -45 + 2 * f); x.bezierCurveTo(sx * 24 * f, -37, sx * 21 * f, -14, sx * 14 * f, 5); x.stroke();
-      }
-      // the ring round the stem, with its little twisted loop at the front
-      x.strokeStyle = 'rgba(190,185,172,.95)'; x.lineWidth = .9;
-      x.beginPath(); x.ellipse(0, 6, 14.5, 2.6, 0, 0, Math.PI * 2); x.stroke();
-      x.beginPath(); x.moveTo(-1.2, 8.4); x.quadraticCurveTo(-2.4, 12, 0, 13.5); x.quadraticCurveTo(2.4, 12, 1.2, 8.4); x.stroke();
-      // the cap: a gold plaque on the dome
-      const g = x.createLinearGradient(-12, 0, 12, 0); g.addColorStop(0, '#9c7417'); g.addColorStop(.45, '#f2cf6a'); g.addColorStop(1, '#8a6512');
-      x.fillStyle = g; x.beginPath(); x.ellipse(0, -46, 12, 3.6, 0, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = 'rgba(90,60,10,.6)'; x.lineWidth = .6; x.stroke();
-      x.restore();
+      drawCork(x, ox, oy, s, 0);   // v1.83 (the user: "no wire on the cork - just the cork"): the cage is gone
       corkUrl = c.toDataURL('image/png');
     } catch { corkUrl = ''; }
     return corkUrl;
