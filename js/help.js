@@ -232,7 +232,7 @@ const Help = (() => {
     const cards = document.querySelector('.menu-cards')?.getBoundingClientRect();
     // the words themselves, not their full-width boxes
     const ink = e => { if (e.matches('.round')) return e.getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
-    const avoid = [...document.querySelectorAll('.menu-head .eyebrow, .menu-head h1, .menu-head .replay-btn, .menu-head .sub, .round.follow-btn, .round.menu-sound, .round.guide-btn')].map(ink).filter(r => r.width);
+    const avoid = [...document.querySelectorAll('.menu-head .eyebrow, .menu-head h1, .menu-head .replay-btn, .menu-head .sub, .round.follow-btn, .round.photo-btn, .round.menu-sound, .round.guide-btn')].map(ink).filter(r => r.width);
     const hit = (x, y) => avoid.some(r => x + bw / 2 > r.left - 6 && x - bw / 2 < r.right + 6 && y + bh / 2 > r.top - 6 && y - bh / 2 < r.bottom + 6);
     // keep clear of the cards and the screen edges, then take the clear spot nearest to that first choice
     const yMax = (cards ? cards.top - 8 : ch - 8) - bh / 2, yMin = bh / 2 + 8, xMax = cw - bw / 2 - 8;

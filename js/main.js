@@ -345,6 +345,9 @@ $('#menu').addEventListener('click', e => {
   } else if (a === 'follow') {
     $('#menu-toast').hidden = true;
     Follow.signUp();
+  } else if (a === 'photos') {   // v1.84: « Nos photos », the 📷 between the ? bottle and the ✉
+    $('#menu-toast').hidden = true;
+    Photos.open();
   } else if (a === 'map') {
     $('#menu-toast').hidden = true;
     TripMap.openFromMenu();
@@ -417,6 +420,10 @@ $('#menu').addEventListener('click', e => {
   }
   if (params.has('ratings')) {          // dev (v1.31): « Notez-le ! » before it unlocks, e.g. ?ratings&preview&mute
     show(null); SFX.init(); Ratings.open();
+    return;
+  }
+  if (params.has('photos')) {           // dev (v1.84): « Nos photos », e.g. ?photos&mute (as today) or ?photos&preview&mute (trip open)
+    show(null); SFX.init(); Photos.open();
     return;
   }
   if (params.has('history')) {          // dev (v1.30): the region & history chapters, e.g. ?history or ?history=craie (&at=3)

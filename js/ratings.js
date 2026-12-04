@@ -13,7 +13,10 @@
    Collections: champagneTrip_items/<id> { name, kind, day, time, place, order, custom, addedBy?, parent?,
                                            house?, style?, vintage? ('NV' or '2015'), hasPhoto? }
                 champagneTrip_ratings/<itemId>_<S|J> { itemId, who, bottles, comment, updatedAt }
-                champagneTrip_photos/<itemId> { itemId, data (a JPEG data URL), updatedAt }: read only when its card opens */
+                champagneTrip_photos/<itemId> { itemId, data (a JPEG data URL), updatedAt }: read only when its card opens
+   v1.84 (the user, 4 Dec 2026): photos moved to « Nos photos » (js/photos.js), one store for the whole app. An item's card
+   shows a strip of every photo placed at it (picked there, or guessed from when it was taken); « 📷 Ajouter des photos »
+   adds several, placed at that item. champagneTrip_photos is no longer used (it was empty). */
 'use strict';
 
 const Ratings = (() => {
@@ -24,7 +27,7 @@ const Ratings = (() => {
     messagingSenderId: '1059859771208', appId: '1:1059859771208:web:43d0f51b589e903a9dcd7d',
   };
   const SDK = 'https://www.gstatic.com/firebasejs/10.13.2/';
-  const ITEMS = 'champagneTrip_items', RATES = 'champagneTrip_ratings', PHOTOS = 'champagneTrip_photos';
+  const ITEMS = 'champagneTrip_items', RATES = 'champagneTrip_ratings';
   const KINDS = { house: '🍾', wine: '🍷', restaurant: '🍽️', hotel: '🏰', sight: '⛪', activity: '✨', other: '📍' };
   const KIND_LABEL = { house: 'Maison', wine: 'Vin', restaurant: 'Restaurant', hotel: 'Hôtel', sight: 'Visite', activity: 'Activité', other: 'Autre' };
   const STYLES = ['Brut', 'Rosé', 'Blanc de blancs', 'Blanc de noirs', 'Extra brut', 'Brut nature', 'Demi-sec'];
@@ -40,7 +43,7 @@ const Ratings = (() => {
 
   let fs = null, db = null, page = null, items = [], rates = {}, open = null, unsub = [], birdsWas = 0, error = '', saved = {};
   let modal = null, flash = '';
-  const photos = {};   // itemId → data URL ('' while loading or missing)
+  document.addEventListener('photoschanged', () => render());
 
   const isOpen = () => preview || new Date() >= UNLOCK;
   const dayLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -75,47 +78,15 @@ const Ratings = (() => {
     const it = { name: d.name.slice(0, 120), kind: d.kind, day: d.day, time: d.time || '', place: '', order: 900, custom: true, addedBy: store.get('who') };
     if (d.parent) it.parent = d.parent;
     if (d.kind === 'wine') Object.assign(it, { house: (d.house || '').slice(0, 80), style: d.style || '', vintage: d.vintage || 'NV' });
-    if (d.photo) it.hasPhoto = true;
     const w = [fs.setDoc(fs.doc(db, ITEMS, id), it)];
-    if (d.photo) { photos[id] = d.photo; w.push(fs.setDoc(fs.doc(db, PHOTOS, id), { itemId: id, data: d.photo, updatedAt: fs.serverTimestamp() })); }
+    if (d.files?.length) Photos.add(d.files, { itemId: id });   // v1.84: into « Nos photos », placed at the new item
     open = id;
     send(w);
   }
-  function setPhoto(it, data) {
-    photos[it.id] = data;
-    send([fs.setDoc(fs.doc(db, PHOTOS, it.id), { itemId: it.id, data, updatedAt: fs.serverTimestamp() }),
-          fs.updateDoc(fs.doc(db, ITEMS, it.id), { hasPhoto: true })]);
-  }
-  // '' while loading; null when it hasn't arrived yet (sent from the other phone with no signal): asked again after 30 s
-  const tried = {};
-  function loadPhoto(id) {
-    if (photos[id] || photos[id] === '' || !db || Date.now() - (tried[id] || 0) < 30000) return;
-    photos[id] = ''; tried[id] = Date.now();
-    fs.getDoc(fs.doc(db, PHOTOS, id)).then(s => { photos[id] = s.exists() ? s.data().data : null; render(); })
-      .catch(() => { photos[id] = null; render(); });
-  }
-
-  /* ---------- photos: shrunk on the phone to ≤1000 px, as a JPEG under ~850 KB (a Firestore document holds 1 MB) ---------- */
-  function shrink(file, max = 1000) {
-    return new Promise((ok, no) => {
-      const u = URL.createObjectURL(file), im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
-        const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(u);
-        let q = .78, s = c.toDataURL('image/jpeg', q);
-        while (s.length > 850000 && q > .35) { q -= .1; s = c.toDataURL('image/jpeg', q); }
-        ok(s);
-      };
-      im.onerror = () => { URL.revokeObjectURL(u); no(new Error('not an image')); };
-      im.src = u;
-    });
-  }
-  // the camera or the gallery: the phone offers both for an image input without « capture »
-  function pickPhoto(then) {
-    const i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.hidden = true;
-    i.onchange = async () => { const f = i.files[0]; i.remove(); if (!f) return; try { then(await shrink(f)); } catch { flash = '📷 That photo couldn\'t be read. Try another?'; render(); } };
+  // the camera or the gallery (the phone offers both for an image input without « capture »); several at once
+  function pickFiles(then) {
+    const i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.hidden = true;
+    i.onchange = () => { const f = [...i.files]; i.remove(); if (f.length) then(f); };
     document.body.append(i); i.click();
   }
 
@@ -132,7 +103,7 @@ const Ratings = (() => {
     page.classList.add('active'); requestAnimationFrame(() => page.classList.add('shown'));
     if (!store.get('who')) return askWho();
     render();
-    try { await connect(); listen(); } catch (e) { error = 'offline'; render(); }
+    try { await connect(); listen(); Photos.start(); } catch (e) { error = 'offline'; render(); }
   }
   function close() {
     if (birdsWas) { SFX.birds(true, birdsWas); birdsWas = 0; }
@@ -205,20 +176,14 @@ const Ratings = (() => {
       : [it.time, KIND_LABEL[it.kind]];
     if (it.addedBy && WHO[it.addedBy]) sub.push(`ajouté par ${WHO[it.addedBy]}`);
     const top = el('button', 'rate-head', `<span class="kind">${KINDS[it.kind] || '📍'}</span>
-      <span class="what"><b>${esc(it.name)}</b><small>${esc(sub.filter(Boolean).join(' · '))}${it.hasPhoto ? ' · 📷' : ''}</small></span>
+      <span class="what"><b>${esc(it.name)}</b><small>${esc(sub.filter(Boolean).join(' · '))}${Photos.count(it.id) ? ` · 📷 ${Photos.count(it.id)}` : ''}</small></span>
       <span class="score">${a ? `🍾 ${fmt(a)}` : '<span class="todo">à noter</span>'}</span>`);
     top.onclick = () => { open = open === it.id ? null : it.id; render(); };
     r.append(top);
     if (open !== it.id) return r;
     const card = el('div', 'rate-card');
-    if (it.hasPhoto || photos[it.id]) {
-      loadPhoto(it.id);
-      const fig = el('button', 'rate-photo', photos[it.id] ? `<img alt="" src="${photos[it.id]}">`
-        : photos[it.id] === null ? '<span>📷 La photo arrive bientôt · not here yet (it comes once the other phone has signal)</span>' : '<span>📷 Un instant…</span>');
-      fig.title = 'Voir en grand · see it large';
-      fig.onclick = () => photos[it.id] && lightbox(photos[it.id]);
-      card.append(fig);
-    }
+    const pics = Photos.forItem(it.id);   // v1.84: every photo placed here, a strip of thumbnails → the viewer
+    if (pics.length) card.append(Photos.grid(pics));
     let n = mine?.bottles || 0;
     const pick = el('div', 'rate-pick');
     const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= n ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${n ? n + ' / 5' : 'Touchez · tap'}</span>`; };
@@ -239,8 +204,8 @@ const Ratings = (() => {
       ? `${face(other)}${WHO[other]} : ${bottles(theirs.bottles, 'small')}${theirs.comment ? `<q>${esc(theirs.comment)}</q>` : ''}`
       : `${face(other)}${WHO[other]} hasn't rated this yet.`));
     const acts = el('div', 'rate-acts');
-    const ph = el('button', 'btn ghost small', it.hasPhoto ? '📷 Changer la photo' : '📷 Ajouter une photo');
-    ph.onclick = () => pickPhoto(data => { setPhoto(it, data); render(); });
+    const ph = el('button', 'btn ghost small', '📷 Ajouter des photos');
+    ph.onclick = () => Photos.pick({ itemId: it.id });
     acts.append(ph);
     if (!kid && it.kind !== 'wine') {
       const w = el('button', 'btn ghost small', '🍷 ＋ Ajouter un vin');
@@ -254,13 +219,8 @@ const Ratings = (() => {
 
   /* ---------- the popup: add something to a day, or a wine to a visit ---------- */
   function closeModal() { if (modal) modal.remove(); modal = null; render(); }
-  function lightbox(src) {
-    modal = el('div', 'rate-modal rate-lightbox', `<img alt="" src="${src}"><button class="round" aria-label="Fermer · close">✕</button>`);
-    modal.onclick = closeModal;
-    page.append(modal);
-  }
   function openModal({ day, parent = null }) {
-    let kind = parent ? 'wine' : 'other', style = '', photo = '';
+    let kind = parent ? 'wine' : 'other', style = '', files = [];
     modal = el('div', 'rate-modal');
     const f = el('form', 'rate-form', `<h3>${parent ? `Ajouter un vin · <i>${esc(parent.name)}</i>` : `Ajouter · <i>${dayLabel(day)}</i>`}</h3>
       <div class="rf-kinds" role="radiogroup" aria-label="Genre · kind">${Object.keys(KINDS).map(k => `<button type="button" role="radio" data-k="${k}"><span>${KINDS[k]}</span><small>${KIND_LABEL[k]}</small></button>`).join('')}</div>
@@ -273,7 +233,7 @@ const Ratings = (() => {
           <label class="rf-nv"><input type="checkbox" name="nv" checked> Non millésimé</label></div>
       </div>
       <label class="rf-time">Heure · time (optional) <input name="time" type="time"></label>
-      <div class="rf-photo"><button type="button" class="btn ghost small rf-pbtn">📷 Ajouter une photo</button><img class="rf-thumb" alt="" hidden></div>
+      <div class="rf-photo"><button type="button" class="btn ghost small rf-pbtn">📷 Ajouter des photos</button><img class="rf-thumb" alt="" hidden><small class="rf-pn"></small></div>
       <div class="rate-form-btns"><button type="button" class="btn ghost rf-cancel">Annuler</button><button class="btn">Ajouter</button></div>`);
     modal.append(f);
     const F = f.elements;
@@ -296,7 +256,13 @@ const Ratings = (() => {
     F.vintage.oninput = () => { F.nv.checked = !F.vintage.value; };
     F.nv.onchange = () => { if (F.nv.checked) F.vintage.value = ''; };
     const pb = f.querySelector('.rf-pbtn'), thumb = f.querySelector('.rf-thumb');
-    pb.onclick = () => pickPhoto(data => { photo = data; thumb.src = data; thumb.hidden = false; pb.textContent = '📷 Changer la photo'; });
+    pb.onclick = () => pickFiles(f => {
+      files = f;
+      if (thumb.src.startsWith('blob:')) URL.revokeObjectURL(thumb.src);
+      thumb.src = URL.createObjectURL(f[0]); thumb.hidden = false;
+      modal.querySelector('.rf-pn').textContent = f.length > 1 ? `+ ${f.length - 1}` : '';
+      pb.textContent = '📷 Changer · change';
+    });
     f.querySelector('.rf-cancel').onclick = closeModal;
     modal.onclick = e => { if (e.target === modal) closeModal(); };
     f.onsubmit = e => {
@@ -306,7 +272,7 @@ const Ratings = (() => {
       const y = parseInt(F.vintage.value, 10);
       if (!db) { flash = fail(); closeModal(); return; }
       addItem({ name, kind, day, parent: parent?.id, time: F.time.value, house: F.house.value.trim(), style,
-                vintage: !F.nv.checked && y >= 1900 && y <= 2027 ? String(y) : 'NV', photo });
+                vintage: !F.nv.checked && y >= 1900 && y <= 2027 ? String(y) : 'NV', files });
       document.activeElement?.blur();
       closeModal();
     };
@@ -319,6 +285,7 @@ const Ratings = (() => {
     open: openPage,
     menuLabel: () => isOpen() ? 'Rate it out of 5 🍾' : 'Uncorks on 17 June',
     isOpen,
+    firebase: async () => { await connect(); return { fs, db }; },   // v1.84: shared with « Nos photos »
     average: avg,   // for the itinerary / map later: Ratings.average(itemId)
   };
 })();
