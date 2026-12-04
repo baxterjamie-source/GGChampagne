@@ -104,6 +104,8 @@ const Ratings = (() => {
   }
   async function saveRating(id, bottles, comment) {
     const who = store.get('who');
+    // v1.87: no bottles and no comment = no rating at all (cleared), so nobody is held to a tap that was only a look
+    if (!bottles && !comment.trim()) return fs.deleteDoc(fs.doc(db, RATES, `${id}_${who}`));
     await fs.setDoc(fs.doc(db, RATES, `${id}_${who}`), { itemId: id, who, bottles, comment: comment.slice(0, 2000), updatedAt: fs.serverTimestamp() });
   }
   // writes are not awaited: offline they only resolve once the phone is back online, but the listener shows them at once
@@ -290,18 +292,21 @@ const Ratings = (() => {
     }
     let nb = mine?.bottles || 0;
     const pick = el('div', 'rate-pick');
-    const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= nb ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${nb ? nb + ' / 5' : 'Touchez · tap'}</span>`; };
+    // v1.87 (the user: "allow resetting the rating… just looking"): tap the same bottle again, or « ✕ effacer », to clear it
+    const draw = () => { pick.innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-n="${i}" class="${i <= nb ? 'on' : ''}" aria-label="${i} bouteille${i > 1 ? 's' : ''}">🍾</button>`).join('') + `<span class="n">${nb ? nb + ' / 5' : 'Touchez · tap'}</span>` + (nb ? `<button class="rate-clear" data-n="0" aria-label="Effacer ma note · clear my rating">✕ effacer</button>` : ''); };
     draw();
     const note = el('textarea', 'rate-comment'); note.placeholder = 'Un commentaire ? · a comment (optional)'; note.value = mine?.comment || ''; note.maxLength = 2000;
     // the confirmation survives the redraw that the saved rating itself triggers (it shows for 4 s)
     const status = el('span', 'rate-status', saved.id === it.id && Date.now() - saved.t < 4000 ? saved.msg : '');
-    const say = msg => { saved = { id: it.id, t: Date.now(), msg }; status.textContent = msg; };
+    status.dataset.id = it.id;
+    // (v1.87: the card may be redrawn while saving, so the message goes to whichever copy is on screen)
+    const say = msg => { saved = { id: it.id, t: Date.now(), msg }; status.textContent = msg; page?.querySelectorAll(`.rate-status[data-id="${CSS.escape(it.id)}"]`).forEach(s => s.textContent = msg); };
     const save = async () => {
       say('Enregistrement…');
-      try { await saveRating(it.id, nb, note.value); say('✓ Enregistré · saved'); }
+      try { await saveRating(it.id, nb, note.value); say(nb ? '✓ Enregistré · saved' : '✓ Effacé · cleared'); }
       catch (e) { say(e.code === 'permission-denied' ? '⚙️ rule not added yet' : '📶 saved on this phone, will sync'); }
     };
-    pick.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; nb = +b.dataset.n; draw(); save(); };
+    pick.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; nb = n === nb ? 0 : n; draw(); save(); };
     note.onchange = save;
     card.append(el('p', 'rate-me', `${face(me)}${WHO[me]} :`), pick, note, status);
     card.append(el('div', 'rate-other', theirs?.bottles
