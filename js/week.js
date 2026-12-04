@@ -105,15 +105,19 @@ const Weekly = (() => {
   const COLS = [['reveal', 'Le secret', 'the reveal'], ['lesson', 'Leçon de français', ''], ['hist', 'La Champagne', ''], ['carte', 'La carte', '']];
 
   // one category row: the item's name, a ▶ to start it, a gold ✓ once it's finished
+  // v1.75: a little picture beside each name. Lessons: images/thumbs/lesson_N.jpg, captured from the lesson's opening
+  // scene (a missing one just hides). Chapters: the chapter's first painting.
+  const thumb = src => src ? `<span class="wk-thumb"><img src="${assetUrl('images/' + src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '';
   function itemCells(V, id, r) {
     if (V.item === 'lesson') {
       const L = Lessons.byWeek(id);
-      return { name: `<button class="wk-link" data-go="lesson" data-id="${id}">Leçon ${id}<br><i>${esc(nb(L ? L.titleFr : r?.lessonTitle || ''))}</i></button>`,
+      return { name: `<button class="wk-link wk-item" data-go="lesson" data-id="${id}">${thumb(`thumbs/lesson_${id}.jpg`)}<span>Leçon ${id}<br><i>${esc(nb(L ? L.titleFr : r?.lessonTitle || ''))}</i></span></button>`,
         play: `<button class="wk-play" data-go="lesson" data-id="${id}" aria-label="Commencer la leçon ${id} · start" title="Commencer · start">▶</button>` };
     }
     const ch = typeof HISTORY !== 'undefined' ? HISTORY.find(c => c.id === id) : null;
     const name = ch ? `${ch.icon} ${esc(ch.en.title)}<br><i>${esc(nb(ch.fr.title))}</i>` : `🍇 <i>${esc(r?.historyTitle || id)}</i>`;
-    return { name: `<button class="wk-link" data-go="history" data-id="${esc(id)}">${name}</button>`,
+    const pic = ch ? (ch.chunks.find(c => c.paint) || {}).paint : null;
+    return { name: `<button class="wk-link wk-item" data-go="history" data-id="${esc(id)}">${thumb(pic)}<span>${name}</span></button>`,
       play: `<button class="wk-play" data-go="history" data-id="${esc(id)}" aria-label="Lire · read" title="Lire · read">▶</button>` };
   }
   const tick = '<span class="wk-done" title="Terminé · completed" aria-label="Terminé · completed">✓</span>';

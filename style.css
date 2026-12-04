@@ -275,7 +275,12 @@ html, body {
 .wk-done { font: 800 1.8rem/1 var(--serif); color: var(--gold-hi); text-shadow: 0 0 10px rgba(242,169,0,.55); }
 .wk-cat .wk-link i { font-family: var(--serif); }
 .wk-table.wk-cat tr.open td { background: rgba(30,59,44,.45); }
-.wk-table.wk-cat tr.now td { box-shadow: none; }   /* one even colour across the row (no per-cell gradient bands) */
+.wk-table.wk-cat tr.now td { box-shadow: none; }
+/* v1.75: the little picture beside each lesson / chapter */
+.wk-item { display: flex; align-items: center; gap: 12px; }
+.wk-thumb { flex: none; width: 112px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid rgba(232,200,114,.45); box-shadow: 0 2px 8px rgba(0,0,0,.45); background: #1a1a1a; }
+.wk-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 700px) { .wk-thumb { width: 76px; } .wk-item { gap: 9px; } }   /* one even colour across the row (no per-cell gradient bands) */
 /* phones: each week becomes a card, the column names shown beside each cell */
 @media (max-width: 700px) {
   .wk-table thead { display: none; }
