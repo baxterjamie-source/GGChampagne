@@ -655,4 +655,64 @@ const HISTORY = [
           { t: 'Un vigneron, avec ses propres raisins', why: 'Oui ! Récoltant-manipulant : cultivé et élaboré par la même famille.' } ] } },
     ],
   },
+  /* v1.94 (5 Dec 2026): Social geography 3, « Villes, travail et paysages » (the user's re-plan: 3 social geography
+     chapters, 10 pieces max). Core ideas the checks test: off the vine slopes the chalk plain is big farmland (quiz 3);
+     champagne keeps a whole industry going beyond the vines (flip 5); the hillsides, houses and cellars are World Heritage
+     (quiz 9). Figures checked 5 Dec: INSEE municipal population (Reims 178,478 in 2022; Épernay ~22,200); Comité Champagne
+     30,000 direct jobs (15,000 employees of growers and houses); Verallia Oiry ~200 M bottles a year, the bottle ~835 g;
+     Bazancourt-Pomacle ~1,000 direct jobs; UNESCO 2015 three parts; BIVB 2024 ~32,300 ha, ~200 M bottles; BNIC ~88,000 ha,
+     166 M bottles in 2024. Paintings: ART_PROMPTS_v2 § NN. No house is named (the map pins uncork houses later). */
+  {
+    id: 'sg3', icon: '🏙️', feature: '2027-02-02',
+    en: { title: 'Social geography 3: towns, work and landscapes', sub: 'Two towns, a plain of beet, a world of bottles' },
+    fr: { title: 'Géographie sociale 3 : villes, travail et paysages', sub: 'Deux villes, une plaine de betteraves, un monde de bouteilles' },
+    chunks: [
+      { type: 'chart', credit: 'Data: INSEE, municipal population (rounded)',
+        chart: { kind: 'bars', start: 0, unit: { en: 'people', fr: 'habitants' }, bars: [
+          { v: 178500, color: '#F2A900', en: { tag: 'Reims', h: 'Reims: about 178,500 people', t: 'The region’s big city, with its cathedral, its university and its factories, 45 minutes from Paris by TGV. Many of the great champagne houses have their cellars dug into the chalk under the city.' }, fr: { tag: 'Reims', h: 'Reims : environ 178 500 habitants', t: 'La grande ville de la région, avec sa cathédrale, son université et ses usines, à 45 minutes de Paris en TGV. Beaucoup de grandes maisons de champagne ont leurs caves creusées dans la craie sous la ville.' } },
+          { v: 22200, color: '#8DB86B', en: { tag: 'Épernay', h: 'Épernay: about 22,000 people', t: 'Eight times smaller, yet called the <b>capital of champagne</b>. The town sits right among the vines, where the Marne valley meets the Côte des Blancs, and its Avenue de Champagne is lined with the houses’ grand mansions.' }, fr: { tag: 'Épernay', h: 'Épernay : environ 22 000 habitants', t: 'Huit fois plus petite, et pourtant appelée la <b>capitale du champagne</b>. La ville est au milieu des vignes, là où la vallée de la Marne rejoint la Côte des Blancs, et son avenue de Champagne est bordée des hôtels particuliers des maisons.' } } ] },
+        en: { h: 'Two towns', t: 'Tap a bar. Champagne has a big city and a little capital.' },
+        fr: { h: 'Deux villes', t: 'Touchez une barre. La Champagne a une grande ville et une petite capitale.' } },
+      { type: 'read', photo: 'history/sg3_beet_photo.jpg', paint: 'history/sg3_beet_paint.jpg', credit: 'Postcard, Muizon, 1905 · public domain · Wikimedia Commons',
+        en: { h: 'The great plain', t: 'Vines cover only a narrow band of slopes. Below them stretches the flat <b>chalk plain</b>, once so poor it was nicknamed <i>Champagne pouilleuse</i>, « lousy Champagne ». With fertilisers it became some of the richest farmland in France: huge fields of <b>wheat, barley, sugar beet and alfalfa</b>. Here, beets are loaded at Muizon in 1905. Today at Bazancourt-Pomacle, near Reims, a giant biorefinery turns beet and wheat into sugar, alcohol and green chemicals, with about a thousand jobs.' },
+        fr: { h: 'La grande plaine', t: 'Les vignes ne couvrent qu’une étroite bande de coteaux. En contrebas s’étend la <b>plaine de craie</b>, autrefois si pauvre qu’on la surnommait la <i>Champagne pouilleuse</i>. Grâce aux engrais, elle est devenue l’une des terres agricoles les plus riches de France : d’immenses champs de <b>blé, d’orge, de betteraves sucrières et de luzerne</b>. Ici, on charge des betteraves à Muizon, en 1905. Aujourd’hui, à Bazancourt-Pomacle, près de Reims, une immense bioraffinerie transforme betteraves et blé en sucre, en alcool et en chimie verte, avec environ un millier d’emplois.' } },
+      { type: 'quiz',
+        en: { q: 'Away from the vine slopes, what covers most of Champagne’s chalk plain?', answer: 1, options: [
+          { t: 'More vines, as far as the eye can see', why: 'No: the vines keep to a narrow band of slopes. Only there may champagne grapes be grown.' },
+          { t: 'Big fields of wheat, sugar beet and alfalfa', why: 'Yes! The « lousy Champagne » became some of the richest farmland in France.' },
+          { t: 'Thick forest', why: 'There are woods on top of the Montagne de Reims, but the plain itself is wide open fields.' } ] },
+        fr: { q: 'Loin des coteaux de vigne, qu’est-ce qui couvre l’essentiel de la plaine de craie ?', answer: 1, options: [
+          { t: 'Encore des vignes, à perte de vue', why: 'Non : les vignes restent sur une étroite bande de coteaux. Ce n’est que là qu’on peut cultiver le raisin du champagne.' },
+          { t: 'De grands champs de blé, de betteraves et de luzerne', why: 'Oui ! La « Champagne pouilleuse » est devenue l’une des terres agricoles les plus riches de France.' },
+          { t: 'Une épaisse forêt', why: 'Il y a des bois au sommet de la Montagne de Reims, mais la plaine elle-même est faite de grands champs ouverts.' } ] } },
+      { type: 'read', photo: 'history/sg3_glass_photo.jpg', paint: 'history/sg3_glass_paint.jpg', credit: 'Photo: G. Garitan · CC BY-SA 3.0 · Wikimedia Commons',
+        en: { h: 'A world of bottles', t: 'Champagne gives about <b>30,000 direct jobs</b>, half of them people employed by the growers and houses. Around them works a whole industry. Glassworks like this one in Reims make the bottles: thick and heavy, about 835 grams, to hold the pressure of the bubbles. A single works at Oiry, next to Épernay, can turn out <b>200 million a year</b>. Then come the makers of corks and wire cages, labels and cartons, presses and riddling machines, and the hotels, restaurants and guides who welcome the visitors.' },
+        fr: { h: 'Un monde de bouteilles', t: 'Le champagne fait vivre environ <b>30 000 emplois directs</b>, dont la moitié de salariés des vignerons et des maisons. Autour d’eux travaille toute une industrie. Des verreries comme celle-ci, à Reims, fabriquent les bouteilles : épaisses et lourdes, environ 835 grammes, pour résister à la pression des bulles. Une seule usine, à Oiry, à côté d’Épernay, peut en produire <b>200 millions par an</b>. Viennent ensuite les fabricants de bouchons et de muselets, d’étiquettes et de cartons, de pressoirs et de gyropalettes, et les hôtels, restaurants et guides qui accueillent les visiteurs.' } },
+      { type: 'read', photo: 'history/sg3_vincent_photo.jpg', paint: 'history/sg3_vincent_paint.jpg', credit: 'Photo: Gérald Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'Saint Vincent’s day', t: 'Around <b>22 January</b>, the feast of Saint Vincent, patron saint of winegrowers, the vines are asleep and pruning is under way. Growers’ brotherhoods put on their capes and medals and walk through the village behind their saint’s statue, to mass and then to a long lunch. Here, the procession at Rilly-la-Montagne in January 2024. The whole village comes out: in Champagne, the vineyard is a community as much as a business.' },
+        fr: { h: 'La Saint-Vincent', t: 'Vers le <b>22 janvier</b>, fête de saint Vincent, patron des vignerons, la vigne dort et la taille bat son plein. Les confréries de vignerons revêtent capes et médailles et traversent le village derrière la statue de leur saint, jusqu’à la messe, puis jusqu’à un long déjeuner. Ici, le défilé de Rilly-la-Montagne en janvier 2024. Tout le village sort : en Champagne, le vignoble est une communauté autant qu’une affaire.' } },
+      { type: 'flip', emoji: '🍾',
+        en: { q: 'Besides the vines and the cellars, champagne keeps going…', a: 'A whole industry: glassworks making the heavy bottles, makers of corks, cages, labels, cartons and presses, and the hotels, restaurants and guides of wine tourism.' },
+        fr: { q: 'En plus des vignes et des caves, le champagne fait vivre…', a: 'Toute une industrie : les verreries qui fabriquent les lourdes bouteilles, les fabricants de bouchons, de muselets, d’étiquettes, de cartons et de pressoirs, et les hôtels, restaurants et guides de l’œnotourisme.' } },
+      { type: 'read', photo: 'history/sg3_avenue_photo.jpg', paint: 'history/sg3_avenue_paint.jpg', credit: 'Photo: Michal Osmenda · CC BY 2.0 · Wikimedia Commons',
+        en: { h: 'A landscape on the World Heritage list', t: 'In 2015 UNESCO listed the <b>Champagne hillsides, houses and cellars</b> as World Heritage, in three parts: the historic slopes of Hautvillers, Aÿ and Mareuil-sur-Aÿ; the Saint-Nicaise hill in Reims, with its chalk pits turned into cellars; and here, the <b>Avenue de Champagne</b> in Épernay, with its grand mansions and the miles of cellars beneath them. What was listed is not one monument but a working landscape: the vines, the towns and the people together.' },
+        fr: { h: 'Un paysage au patrimoine mondial', t: 'En 2015, l’UNESCO a inscrit les <b>coteaux, maisons et caves de Champagne</b> au patrimoine mondial, en trois parties : les coteaux historiques d’Hautvillers, d’Aÿ et de Mareuil-sur-Aÿ ; la colline Saint-Nicaise à Reims, avec ses crayères devenues caves ; et ici, l’<b>avenue de Champagne</b> à Épernay, avec ses hôtels particuliers et les kilomètres de caves qui s’étendent dessous. Ce qui est inscrit, ce n’est pas un monument, mais un paysage vivant : les vignes, les villes et les gens ensemble.' } },
+      { type: 'chart', credit: 'Data: Comité Champagne, BIVB (2024), BNIC',
+        chart: { kind: 'bars', start: 0, unit: { en: 'ha', fr: 'ha' }, bars: [
+          { v: 34000, color: '#F2A900', en: { tag: 'Champagne', h: 'Champagne: 34,000 hectares', t: 'About 266 million bottles shipped in 2025, almost all of them sparkling wine.' }, fr: { tag: 'Champagne', h: 'Champagne : 34 000 hectares', t: 'Environ 266 millions de bouteilles expédiées en 2025, presque toutes de vin effervescent.' } },
+          { v: 32300, color: '#F3C6C0', en: { tag: 'Burgundy', h: 'Burgundy: about 32,300 hectares', t: 'Almost the same size as Champagne, and about 200 million bottles a year, mostly still red and white wines, split into 84 appellations.' }, fr: { tag: 'Bourgogne', h: 'Bourgogne : environ 32 300 hectares', t: 'Presque la taille de la Champagne, et environ 200 millions de bouteilles par an, surtout des vins tranquilles rouges et blancs, répartis en 84 appellations.' } },
+          { v: 88000, color: '#8DB86B', en: { tag: 'Cognac', h: 'Cognac: about 88,000 hectares', t: 'More than twice Champagne’s vineyard, but its white wine is distilled into brandy and aged for years in oak: 166 million bottles of cognac were shipped in 2024.' }, fr: { tag: 'Cognac', h: 'Cognac : environ 88 000 hectares', t: 'Plus de deux fois le vignoble de Champagne, mais son vin blanc est distillé en eau-de-vie et vieilli des années en fût de chêne : 166 millions de bouteilles de cognac expédiées en 2024.' } } ] },
+        en: { h: 'Three famous French vineyards', t: 'Tap a bar. The size of the vineyard, in hectares, on the same scale.' },
+        fr: { h: 'Trois vignobles français célèbres', t: 'Touchez une barre. La taille du vignoble, en hectares, à la même échelle.' } },
+      { type: 'quiz',
+        en: { q: 'What did UNESCO add to the World Heritage list in 2015?', answer: 1, options: [
+          { t: 'Reims Cathedral', why: 'The cathedral was listed much earlier, in 1991. In 2015 it was something bigger.' },
+          { t: 'The Champagne hillsides, houses and cellars', why: 'Yes! Three parts: the slopes around Hautvillers and Aÿ, Saint-Nicaise hill in Reims, and the Avenue de Champagne in Épernay.' },
+          { t: 'A single grand cru village', why: 'No: not one village but a whole working landscape, in three parts.' } ] },
+        fr: { q: 'Qu’est-ce que l’UNESCO a inscrit au patrimoine mondial en 2015 ?', answer: 1, options: [
+          { t: 'La cathédrale de Reims', why: 'La cathédrale a été inscrite bien plus tôt, en 1991. En 2015, c’était quelque chose de plus grand.' },
+          { t: 'Les coteaux, maisons et caves de Champagne', why: 'Oui ! En trois parties : les coteaux autour d’Hautvillers et d’Aÿ, la colline Saint-Nicaise à Reims, et l’avenue de Champagne à Épernay.' },
+          { t: 'Un seul village grand cru', why: 'Non : pas un village, mais tout un paysage vivant, en trois parties.' } ] } },
+    ],
+  },
 ];
