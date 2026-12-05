@@ -387,6 +387,21 @@ const HISTORY = [
       { type: 'read', photo: 'history/geo2_meanders_photo.jpg', paint: 'history/geo2_meanders_paint.jpg', credit: 'Autochrome: Georges Chevalier, 1915 · Musée Albert-Kahn · CC BY-SA 4.0 · Wikimedia Commons',
         en: { h: 'A winter morning in 1915', t: 'Between Château-Thierry and Épernay, the Marne winds in wide meanders through the cuesta, with fields and vines on the slopes above. This autochrome, an early colour photograph, was taken at Troissy on 25 February 1915, in the first winter of the Great War, by Georges Chevalier. He was on a mission for Albert Kahn’s « Archives of the Planet » with <b>Jean Brunhes</b>, one of the founders of human geography.' },
         fr: { h: 'Un matin d’hiver, en 1915', t: 'Entre Château-Thierry et Épernay, la Marne serpente en larges méandres à travers la cuesta, avec des champs et des vignes sur les coteaux. Cet autochrome, l’une des premières photographies en couleurs, a été pris à Troissy le 25 février 1915, pendant le premier hiver de la Grande Guerre, par Georges Chevalier. Il était en mission pour les « Archives de la Planète » d’Albert Kahn avec <b>Jean Brunhes</b>, l’un des fondateurs de la géographie humaine.' } },
+      /* v1.92 (the user, 5 Dec): a reinforcement early in the chapter: drag the river names onto the map (slide 4) */
+      { type: 'dragmap', plain: 'history/geo2_rivers_map.jpg', credit: 'Map: EOX Terrain Light · © OpenStreetMap contributors',
+        dots: [
+          { at: [432, 312], en: 'Paris', fr: 'Paris', size: 36, anchor: 'end' },
+          { at: [860, 137], en: 'Reims', fr: 'Reims', size: 36, anchor: 'end' },
+          { at: [840, 222], en: 'Épernay', fr: 'Épernay', size: 36, anchor: 'end' },
+          { at: [871, 521], en: 'Troyes', fr: 'Troyes', size: 36, anchor: 'end' } ],
+        targets: [
+          { name: { en: 'Marne', fr: 'la Marne' }, d: GEO2_RIVERS.Marne, near: [530, 245] },
+          { name: { en: 'Vesle', fr: 'la Vesle' }, d: GEO2_RIVERS.Vesle, near: [960, 215] },
+          { name: { en: 'Aisne', fr: 'l’Aisne' }, d: GEO2_RIVERS.Aisne, near: [1075, 150] },
+          { name: { en: 'Aube', fr: 'l’Aube' }, d: GEO2_RIVERS.Aube, near: [900, 580] },
+          { name: { en: 'Seine', fr: 'la Seine' }, d: GEO2_RIVERS.Seine, near: [250, 220] } ],
+        en: { h: 'Name the rivers', t: 'Drag each name onto its river (or tap a name, then a ring).', ok: 'All five! And whichever river it falls into, every drop of rain on Champagne ends up in the <b>Seine</b>, and then in the <b>English Channel</b>.' },
+        fr: { h: 'Nommez les rivières', t: 'Faites glisser chaque nom sur sa rivière (ou touchez un nom, puis un cercle).', ok: 'Les cinq ! Et quelle que soit la rivière, chaque goutte de pluie tombée sur la Champagne finit dans la <b>Seine</b>, puis dans la <b>Manche</b>.' } },
       { type: 'read', diagram: true, paint: 'history/geo2_sponge_paint.jpg',
         marks: [
           { k: 'arrow', from: [721, 246], to: [547, 600], bend: -30, en: 'Rain soaks in', fr: 'La pluie s’infiltre' },
@@ -395,11 +410,21 @@ const HISTORY = [
           { k: 'arrow', from: [1270, 815], to: [1320, 655], en: 'Water table', fr: 'Nappe phréatique', below: true },
           { k: 'arrow', from: [720, 815], to: [950, 672], bend: 20, en: 'Fed from below', fr: 'Alimentée par en dessous', below: true },
         ],
-        en: { h: 'Chalk, the great sponge', t: 'Rain on the chalk plain hardly runs off: it soaks straight in. Chalk is full of tiny pores and cracks, and lower down it is soaked with water; the top of that wet zone is the <b>water table</b>. The chalk lets the water out slowly, so chalk rivers like the Vesle are fed from below and keep flowing through dry summers. That is also why the plain has so few streams, and <b>dry valleys</b> that only run after very heavy rain.' },
-        fr: { h: 'La craie, une grande éponge', t: 'Sur la plaine de craie, la pluie ruisselle à peine : elle s’infiltre aussitôt. La craie est pleine de pores et de fissures minuscules, et plus bas elle est gorgée d’eau ; le haut de cette zone saturée, c’est la <b>nappe phréatique</b>. La craie rend l’eau lentement : les rivières de la craie, comme la Vesle, sont alimentées par en dessous et coulent même pendant les étés secs. C’est aussi pourquoi la plaine a si peu de ruisseaux, et des <b>vallées sèches</b> qui ne coulent qu’après de très fortes pluies.' } },
+        en: { h: 'Chalk, the great sponge', t: 'Rain on the chalk plain hardly runs off: it soaks straight in. Chalk is full of tiny pores and cracks, and lower down it is soaked with water; the top of that wet zone is the <b>water table</b>. The chalk lets the water out slowly, so chalk rivers like the Vesle are fed from below and keep flowing through dry summers. That is also why the plain has so few streams, and <b>dry valleys</b> that only run after very heavy rain. There are no high mountains and no snowfields here: Champagne’s rivers are <b>fed by rain</b>, much of it stored in the chalk and given back from below.' },
+        fr: { h: 'La craie, une grande éponge', t: 'Sur la plaine de craie, la pluie ruisselle à peine : elle s’infiltre aussitôt. La craie est pleine de pores et de fissures minuscules, et plus bas elle est gorgée d’eau ; le haut de cette zone saturée, c’est la <b>nappe phréatique</b>. La craie rend l’eau lentement : les rivières de la craie, comme la Vesle, sont alimentées par en dessous et coulent même pendant les étés secs. C’est aussi pourquoi la plaine a si peu de ruisseaux, et des <b>vallées sèches</b> qui ne coulent qu’après de très fortes pluies. Ici, ni hautes montagnes ni neiges éternelles : les rivières de Champagne sont <b>alimentées par la pluie</b>, en grande partie stockée dans la craie et rendue par en dessous.' } },
       { type: 'read', photo: 'history/geo2_der_photo.jpg', paint: 'history/geo2_der_paint.jpg', credit: 'Photo: Robin Chubret · CC BY-SA 4.0 · Wikimedia Commons',
         en: { h: 'Taming the Marne', t: 'Paris floods when the Marne and the Seine rise in winter. So in 1974 a huge reservoir was filled beside the Marne, near Saint-Dizier: the <b>Lac du Der-Chantecoq</b>, about 4,800 hectares of water. A canal fills it from the river during the winter floods, and it gives the water back in summer, when the Marne runs low. Three villages disappeared under it; the church of Champaubert, at the water’s edge, is what remains. Today it is also one of Europe’s great stopovers for migrating <b>cranes</b>: tens of thousands every autumn.' },
         fr: { h: 'Dompter la Marne', t: 'Paris est inondé quand la Marne et la Seine montent en hiver. Alors, en 1974, un immense réservoir a été mis en eau à côté de la Marne, près de Saint-Dizier : le <b>lac du Der-Chantecoq</b>, environ 4 800 hectares d’eau. Un canal le remplit avec l’eau de la rivière pendant les crues d’hiver, et il la rend en été, quand la Marne est basse. Trois villages ont disparu sous ses eaux ; l’église de Champaubert, au bord de l’eau, en est le souvenir. C’est aussi aujourd’hui l’une des grandes haltes d’Europe pour les <b>grues cendrées</b> en migration : des dizaines de milliers chaque automne.' } },
+      /* v1.92 (the user, 5 Dec): test the core idea, rain-fed rivers fed from below, not snow-melt */
+      { type: 'quiz',
+        en: { q: 'Where do the Vesle and Champagne’s other chalk rivers get most of their water?', answer: 1, options: [
+          { t: 'Melting snow from the Alps', why: 'No: there are no high mountains or snowfields anywhere near. That is the Rhône or the Rhine, not the Seine’s rivers.' },
+          { t: 'Rain, stored in the chalk and given back from below', why: 'Yes! The chalk soaks up the rain like a sponge and lets it out slowly, so the rivers keep flowing even in a dry summer.' },
+          { t: 'Water pumped up from the sea', why: 'No: the water comes down from the sky, not up from the sea.' } ] },
+        fr: { q: 'D’où la Vesle et les autres rivières de la craie tirent-elles l’essentiel de leur eau ?', answer: 1, options: [
+          { t: 'De la fonte des neiges des Alpes', why: 'Non : il n’y a ni hautes montagnes ni neiges éternelles à proximité. Ça, c’est le Rhône ou le Rhin, pas les rivières de la Seine.' },
+          { t: 'De la pluie, stockée dans la craie et rendue par en dessous', why: 'Oui ! La craie absorbe la pluie comme une éponge et la rend lentement : les rivières coulent même pendant un été sec.' },
+          { t: 'De l’eau de mer pompée', why: 'Non : l’eau tombe du ciel, elle ne monte pas de la mer.' } ] } },
       { type: 'chart', credit: 'Météo-France normals 1991–2020 · Reims-Prunay',
         chart: { kind: 'climo', T: [3.5, 4.2, 7.2, 10.1, 13.7, 16.8, 19.1, 18.9, 15.3, 11.6, 7.0, 4.2], P: [49.5, 44.2, 44.1, 39.8, 56.1, 56.4, 59.2, 57.2, 45.4, 52.1, 53.7, 63.7], start: 6,
           notes: { 3: { en: 'The driest month.', fr: 'Le mois le plus sec.' }, 6: { en: 'The warmest month.', fr: 'Le mois le plus chaud.' }, 11: { en: 'The wettest month.', fr: 'Le mois le plus pluvieux.' }, 0: { en: 'The coldest month.', fr: 'Le mois le plus froid.' } } },

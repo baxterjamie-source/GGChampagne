@@ -243,6 +243,7 @@ const History = (() => {
     if (c.type === 'column') fig = el('figure', 'hist-pic painted no-photo col-pic');   // v1.79: drawn in code
     if (c.type === 'chart') fig = el('figure', 'hist-pic painted no-photo col-pic ch-pic');   // v1.80: a chart, drawn in code
     if (c.type === 'order') fig = el('figure', 'hist-pic painted no-photo ord-pic');   // v1.81: stack the rocks, drawn in code
+    if (c.type === 'dragmap') { fig = picture({ plain: c.plain, credit: c.credit }); fig.classList.add('has-marks', 'dm-pic'); }   // v1.92: name the rivers
     if (fig && c.credit && (c.type === 'chart')) fig.append(el('figcaption', 'hist-credit', c.credit));
     if (fig) body.append(fig);
     // v1.79: the marks follow the language switch
@@ -453,6 +454,112 @@ const History = (() => {
       const again = el('button', 'btn ghost ord-again', l === 'fr' ? '↺ Mélanger · shuffle' : '↺ Shuffle again');
       again.onclick = () => { c._slot = null; c._stack = []; KIND.order(c, (box.innerHTML = '', box), l); };
       box.append(again);
+    },
+    /* v1.92: « name the rivers » (the user, 5 Dec: "a drag and drop the river names onto the rivers quiz"). A plain map
+       (1600×900 frame, like marks); each name chip is dragged onto its ring on the map, or tapped, then its ring tapped.
+       A ring sits on its river: `near` is snapped to the closest point of `d` (an svg path in the frame).
+       { type: 'dragmap', plain, credit?, dots?: [{ at, en, fr, anchor? }], en: { h, t, ok }, fr: { … },
+         targets: [{ name: { en, fr }, d, near: [x, y] }] } */
+    dragmap(c, box, l) {
+      const t = c[l], T = c.targets, n = T.length;
+      box.append(el('h2', '', nb(t.h)), el('p', 'en small', nb(t.t)));
+      const chips = el('div', 'dm-chips'), fb = el('div', 'feedback'); fb.hidden = true;
+      const card = el('div', 'tl-card'); card.hidden = true;
+      box.append(fb, card);
+      const fig = page.querySelector('.dm-pic');
+      // the chips ride on the map's top edge, so a phone held sideways can drag them without scrolling
+      fig.querySelector('.dm-chips')?.remove(); fig.append(chips);
+      if (!c._order) c._order = [...Array(n).keys()].sort(() => Math.random() - .5);
+      c._placed = c._placed || [];
+      const name = k => T[k].name[l] || T[k].name.en;
+      // the overlay: towns for orientation, then a ring per river
+      fig.querySelector('.dm-svg')?.remove();
+      const svg = marksSvg((c.dots || []).map(d => ({ k: 'dot', ...d })), l, 'hist-marks dm-svg');
+      fig.append(svg);
+      const NS = MK_NS, ring = [];
+      T.forEach((x, k) => {
+        // snap the ring onto its river
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', x.d); p.setAttribute('class', 'dm-probe'); svg.append(p);
+        let best = x.near, bd = 1e9; const len = p.getTotalLength();
+        for (let s = 0; s <= len; s += 4) { const q = p.getPointAtLength(s), dd = (q.x - x.near[0]) ** 2 + (q.y - x.near[1]) ** 2; if (dd < bd) { bd = dd; best = [q.x, q.y]; } }
+        p.remove();
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'dm-t'); g.dataset.k = k; g.setAttribute('transform', `translate(${best[0]},${best[1]})`);
+        g.innerHTML = `<circle class="dm-hit" r="70"/><circle class="dm-ring" r="30"/><text class="dm-name" y="-46" text-anchor="middle"></text>`;
+        svg.append(g); ring[k] = { g, at: best };
+      });
+      const say = (ok, k) => {
+        fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+        fb.textContent = ok ? (l === 'fr' ? `✓ Oui, c’est ${name(k).replace(/^(la|le|l’) /i, m => m.toLowerCase())} !` : `✓ Yes, that’s the ${name(k)}!`)
+          : (l === 'fr' ? 'Pas cette rivière-là… essayez encore !' : 'Not that river… have another go!');
+      };
+      let sel = null;
+      const paint = () => {
+        chips.innerHTML = '';
+        c._order.forEach(k => {
+          if (c._placed.includes(k)) return;
+          const b = el('button', 'dm-chip' + (sel === k ? ' sel' : ''), esc(name(k))); b.dataset.k = k;
+          chips.append(b);
+        });
+        T.forEach((x, k) => {
+          const on = c._placed.includes(k);
+          ring[k].g.classList.toggle('done', on);
+          ring[k].g.querySelector('.dm-name').textContent = on ? name(k) : '';
+        });
+        if (c._placed.length === n) {
+          card.hidden = false; card.innerHTML = '';
+          const hh = el('h3', '', l === 'fr' ? 'Bravo !' : 'Well done!'), p = el('p', 'hist-p', nb(t.ok));
+          if (l === 'fr') p.append(sayPair(t.ok));
+          card.append(hh, p); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+          const again = el('button', 'btn ghost ord-again', l === 'fr' ? '↺ Recommencer' : '↺ Play again');
+          again.onclick = () => { c._placed = []; c._order = null; KIND.dragmap(c, (box.innerHTML = '', box), l); };
+          card.append(again);
+        }
+      };
+      const tryPlace = (k, j) => {   // chip k dropped on ring j
+        if (k === j) {
+          c._placed.push(k); sel = null; say(true, k); paint();
+          if (c._placed.length === n) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 900);
+          return;
+        }
+        say(false);
+        ring[j].g.classList.remove('wrong'); void ring[j].g.getBoundingClientRect(); ring[j].g.classList.add('wrong');
+        setTimeout(() => ring[j].g.classList.remove('wrong'), 700);
+      };
+      // the ring nearest a screen point, if close enough (in frame units)
+      const ringAt = (cx, cy) => {
+        const m = svg.getScreenCTM(); if (!m) return null;
+        const pt = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+        let best = null, bd = 120 * 120;
+        T.forEach((x, j) => { if (c._placed.includes(j)) return; const dd = (pt.x - ring[j].at[0]) ** 2 + (pt.y - ring[j].at[1]) ** 2; if (dd < bd) { bd = dd; best = j; } });
+        return best;
+      };
+      // drag a chip (pointer), or tap it and then tap a ring
+      chips.onpointerdown = e => {
+        const b = e.target.closest('.dm-chip'); if (!b) return;
+        e.preventDefault();
+        const k = +b.dataset.k, x0 = e.clientX, y0 = e.clientY;
+        let ghost = null;
+        const move = ev => {
+          if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          if (!ghost) { ghost = el('div', 'dm-ghost', esc(name(k))); document.body.append(ghost); b.classList.add('lifted'); }
+          ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+          const j = ringAt(ev.clientX, ev.clientY);
+          ring.forEach((r, q) => r.g.classList.toggle('hover', q === j));
+        };
+        const up = ev => {
+          removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+          ring.forEach(r => r.g.classList.remove('hover'));
+          if (ghost) { ghost.remove(); b.classList.remove('lifted'); const j = ringAt(ev.clientX, ev.clientY); if (j != null) tryPlace(k, j); return; }
+          sel = sel === k ? null : k; paint();   // a tap: select it
+        };
+        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      };
+      svg.onclick = e => {
+        const g = e.target.closest('.dm-t'); if (!g || sel == null) return;
+        const j = +g.dataset.k; if (!c._placed.includes(j)) tryPlace(sel, j);
+      };
+      paint();
     },
     /* v1.79: one picture cut into zones from left to right (a cross-section of a hillside): drag along it, each zone
        lights up (the rest dims) and its words show. { type: 'section', diagram|photo|paint, marks?, en: { h, t }, fr,
