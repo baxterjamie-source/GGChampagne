@@ -465,10 +465,9 @@ const History = (() => {
       box.append(el('h2', '', nb(t.h)), el('p', 'en small', nb(t.t)));
       const chips = el('div', 'dm-chips'), fb = el('div', 'feedback'); fb.hidden = true;
       const card = el('div', 'tl-card'); card.hidden = true;
-      box.append(fb, card);
+      // v1.96: the chips sit in the text column, beside the picture in landscape (the whole picture stays on screen)
+      box.append(chips, fb, card);
       const fig = page.querySelector('.dm-pic');
-      // the chips ride on the map's top edge, so a phone held sideways can drag them without scrolling
-      fig.querySelector('.dm-chips')?.remove(); fig.append(chips);
       if (!c._order) c._order = [...Array(n).keys()].sort(() => Math.random() - .5);
       c._placed = c._placed || [];
       const name = k => T[k].name[l] || T[k].name.en;
@@ -478,11 +477,14 @@ const History = (() => {
       fig.append(svg);
       const NS = MK_NS, ring = [];
       T.forEach((x, k) => {
-        // snap the ring onto its river
-        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', x.d); p.setAttribute('class', 'dm-probe'); svg.append(p);
-        let best = x.near, bd = 1e9; const len = p.getTotalLength();
-        for (let s = 0; s <= len; s += 4) { const q = p.getPointAtLength(s), dd = (q.x - x.near[0]) ** 2 + (q.y - x.near[1]) ** 2; if (dd < bd) { bd = dd; best = [q.x, q.y]; } }
-        p.remove();
+        // snap the ring onto its river (v1.96: or a plain point, `at`, for a place on a picture or a diagram)
+        let best = x.at || x.near;
+        if (x.d) {
+          const p = document.createElementNS(NS, 'path'); p.setAttribute('d', x.d); p.setAttribute('class', 'dm-probe'); svg.append(p);
+          let bd = 1e9; const len = p.getTotalLength();
+          for (let s = 0; s <= len; s += 4) { const q = p.getPointAtLength(s), dd = (q.x - x.near[0]) ** 2 + (q.y - x.near[1]) ** 2; if (dd < bd) { bd = dd; best = [q.x, q.y]; } }
+          p.remove();
+        }
         const g = document.createElementNS(NS, 'g');
         g.setAttribute('class', 'dm-t'); g.dataset.k = k; g.setAttribute('transform', `translate(${best[0]},${best[1]})`);
         g.innerHTML = `<circle class="dm-hit" r="70"/><circle class="dm-ring" r="30"/><text class="dm-name" y="-46" text-anchor="middle"></text>`;
@@ -490,8 +492,8 @@ const History = (() => {
       });
       const say = (ok, k) => {
         fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-        fb.textContent = ok ? (l === 'fr' ? `✓ Oui, c’est ${name(k).replace(/^(la|le|l’) /i, m => m.toLowerCase())} !` : `✓ Yes, that’s the ${name(k)}!`)
-          : (l === 'fr' ? 'Pas cette rivière-là… essayez encore !' : 'Not that river… have another go!');
+        fb.textContent = ok ? (l === 'fr' ? `✓ Oui : ${name(k)} !` : `✓ Yes: ${name(k)}!`)
+          : (l === 'fr' ? 'Pas là… essayez encore !' : 'Not there… have another go!');
       };
       let sel = null;
       const paint = () => {
@@ -694,6 +696,50 @@ const History = (() => {
         svg += (C.dots || []).map(d => `<circle class="ch-mdot" cx="${d[0]}" cy="${d[1]}" r="10"/>`).join('');
         svg += (C.labels || []).map(t => `<text class="ch-maplab" x="${t.at[0]}" y="${t.at[1]}" text-anchor="${t.anchor || 'middle'}">${esc(t[l])}</text>`).join('');
         items = items.map(it => ({ ...it, px: it.x, py: it.y }));
+      } else if (C.kind === 'stages' || C.kind === 'sun') {
+        /* v1.96 (the user, 5 Dec: "I love your custom frost pockets diagram … add a bit more learning like that").
+           Three side-by-side diagrams drawn in code, each tappable. panels: [{ en: { tag, h, t }, fr }] (three of them).
+           'stages': how a witness hill (butte témoin) is left behind as an escarpment wears back: cross-sections, a hard
+             capping layer over soft chalk. 'sun': one beam of noon sunlight at 49° N in spring or autumn (41° up) landing on
+             a slope turned to the sun, flat ground, and a slope turned away: the gold stripe is the ground it warms. */
+        custom = true; items = C.panels;
+        const PW = 500, PX = k => 50 + k * 520;
+        svg += COL_PAT;
+        if (C.kind === 'stages') {
+          // surface profiles (x within the panel, y): plateau 300, plain 600; the cap's base at y 400
+          const prof = [
+            [[0, 300], [300, 300], [420, 600], [500, 600]],
+            [[0, 300], [210, 300], [270, 470], [300, 490], [330, 330], [380, 330], [450, 600], [500, 600]],
+            [[0, 300], [130, 300], [230, 600], [320, 600], [350, 360], [410, 360], [460, 600], [500, 600]] ];
+          prof.forEach((P, k) => {
+            const x0 = PX(k), pts = P.map(([x, y]) => `${x0 + x},${y}`).join(' ');
+            svg += `<clipPath id="stg-${k}"><polygon points="${pts} ${x0 + PW},800 ${x0},800"/></clipPath>` +
+              `<g class="ch-item stg-grp" data-k="${k}" tabindex="0"><rect class="ch-hit" x="${x0}" y="120" width="${PW}" height="740"/>` +
+              `<rect class="stg-sky" x="${x0}" y="160" width="${PW}" height="640" rx="18"/><g clip-path="url(#stg-${k})"><rect x="${x0}" y="0" width="${PW}" height="800" fill="url(#p-chalk)"/><rect x="${x0}" y="0" width="${PW}" height="400" fill="url(#p-sand)"/></g>` +
+              `<polyline class="stg-surf" points="${pts}"/><rect class="stg-frame" x="${x0}" y="160" width="${PW}" height="640" rx="18"/>` +
+              `<text class="stg-num" x="${x0 + 34}" y="225">${k + 1}</text>` +
+              `<text class="ch-tag stg-tag" x="${x0 + PW / 2}" y="860" text-anchor="middle">${esc(C.panels[k][l].tag)}</text></g>`;
+          });
+          svg += `<text class="stg-key" x="70" y="110"><tspan class="stg-key-sand">■</tspan> ${fr ? 'couche dure du sommet' : 'hard capping layer'}   <tspan class="stg-key-chalk">■</tspan> ${fr ? 'craie, plus tendre' : 'softer chalk'}</text>`;
+        } else {
+          const E = 41 * Math.PI / 180, d = [Math.cos(E), Math.sin(E)], B = 150, TILT = [20, 0, -20];
+          svg += `<circle class="sun-disc" cx="80" cy="80" r="58"/>`;
+          TILT.forEach((tdeg, k) => {
+            const x0 = PX(k), t = tdeg * Math.PI / 180, u = [Math.cos(t), -Math.sin(t)], P0 = [x0 + PW / 2 + 40, 640];
+            const L = B / Math.sin(E + t), at = s => [P0[0] + u[0] * s, P0[1] + u[1] * s];
+            const g0 = at(-260), g1 = at(260), f0 = at(-L / 2), f1 = at(L / 2);
+            svg += `<g class="ch-item sun-grp" data-k="${k}" tabindex="0"><rect class="ch-hit" x="${x0}" y="120" width="${PW}" height="740"/><rect class="stg-sky" x="${x0}" y="150" width="${PW}" height="660" rx="18"/>` +
+              `<clipPath id="sun-${k}"><rect x="${x0}" y="150" width="${PW}" height="660" rx="18"/></clipPath><g clip-path="url(#sun-${k})">` +
+              `<polygon class="sun-ground" points="${g0[0]},${g0[1]} ${g1[0]},${g1[1]} ${g1[0]},820 ${g0[0]},820"/>`;
+            for (let i = 0; i < 5; i++) {
+              const g = at(-L / 2 + i * L / 4), s = [g[0] - d[0] * 520, g[1] - d[1] * 520];
+              svg += `<line class="sun-ray" x1="${s[0].toFixed(1)}" y1="${s[1].toFixed(1)}" x2="${g[0].toFixed(1)}" y2="${g[1].toFixed(1)}"/><circle class="sun-hit" cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" r="7"/>`;
+            }
+            svg += `<line class="sun-foot" x1="${f0[0].toFixed(1)}" y1="${f0[1].toFixed(1)}" x2="${f1[0].toFixed(1)}" y2="${f1[1].toFixed(1)}"/></g>` +
+              `<rect class="stg-frame" x="${x0}" y="150" width="${PW}" height="660" rx="18"/>` +
+              `<text class="ch-tag stg-tag" x="${x0 + PW / 2}" y="860" text-anchor="middle">${esc(C.panels[k][l].tag)}</text></g>`;
+          });
+        }
       }
       if (!custom) svg += items.map((it, k) => {
         const tag = it.month != null ? '' : esc((it[l] || {}).tag || ''), up = it.lab !== 'down';

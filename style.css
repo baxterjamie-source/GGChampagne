@@ -414,12 +414,25 @@ html, body {
 .dm-t.done .dm-ring { fill: var(--orange); stroke: #FBF5E9; stroke-dasharray: none; r: 16; }
 .dm-name { font: 700 44px var(--sans); fill: #FBF5E9; paint-order: stroke; stroke: rgba(30,22,12,.85); stroke-width: 8px; stroke-linejoin: round; pointer-events: none; }
 @keyframes dm-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-.dm-chips { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+.dm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
 .dm-chips:empty { display: none; }
-.dm-chip { touch-action: none; user-select: none; border: 2px solid var(--gold); background: rgba(24,18,10,.82); color: var(--cream); font: 700 1rem var(--sans); padding: 7px 16px; border-radius: 999px; cursor: grab; pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.dm-chip { touch-action: none; user-select: none; border: 2px solid var(--gold); background: rgba(242,169,0,.14); color: var(--cream); font: 700 .95rem var(--sans); padding: 7px 14px; border-radius: 999px; cursor: grab; }
 .dm-chip.sel { background: var(--gold-hi); color: var(--black); }
 .dm-chip.lifted { opacity: .35; }
 .dm-ghost { position: fixed; z-index: 9999; transform: translate(-50%, -130%); pointer-events: none; background: var(--gold-hi); color: var(--black); font: 700 1rem var(--sans); padding: 8px 16px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+/* v1.96: diagrams drawn in code: 'stages' (a witness hill is left behind) and 'sun' (one beam of sunlight on three slopes) */
+.stg-surf { fill: none; stroke: #3a2c18; stroke-width: 5; stroke-linejoin: round; }
+.stg-sky { fill: rgba(140,190,225,.22); }
+.stg-frame { fill: none; stroke: rgba(232,200,114,.35); stroke-width: 3; }
+.ch-item.on .stg-frame { stroke: var(--gold-hi); stroke-width: 6; filter: drop-shadow(0 0 12px rgba(242,169,0,.6)); }
+.stg-num { font: 700 52px var(--serif, Georgia, serif); fill: #FBF5E9; paint-order: stroke; stroke: rgba(30,22,12,.85); stroke-width: 8px; }
+.stg-key { font: 600 30px var(--sans); fill: #FBF5E9; opacity: .9; white-space: pre; }
+.stg-key-sand { fill: #e6c98a; } .stg-key-chalk { fill: #f7f4ec; }
+.sun-disc { fill: #F2C14E; filter: drop-shadow(0 0 22px rgba(242,193,78,.8)); }
+.sun-ground { fill: #6b5236; stroke: #8DB86B; stroke-width: 10; }
+.sun-ray { stroke: #F2C14E; stroke-width: 7; stroke-linecap: round; opacity: .85; }
+.sun-hit { fill: #F2C14E; }
+.sun-foot { stroke: var(--gold-hi); stroke-width: 16; stroke-linecap: round; filter: drop-shadow(0 0 10px rgba(242,169,0,.8)); }
 .mk-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mk-path.river { stroke: var(--orange); stroke-width: 11; filter: drop-shadow(0 0 6px rgba(242,169,0,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .ch-grid { stroke: rgba(232,200,114,.16); stroke-width: 2; }
@@ -490,9 +503,9 @@ html, body {
 .hist-end-btns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
 /* side by side when there's width: the picture left, the words right */
 @media (min-width: 760px), (orientation: landscape) and (min-width: 560px) {
-  .hist-body.read, .hist-body.timeline, .hist-body.section, .hist-body.column, .hist-body.chart, .hist-body.order { flex-direction: row; align-items: flex-start; }
-  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic, .hist-body.section .hist-pic, .hist-body.column .hist-pic, .hist-body.chart .hist-pic, .hist-body.order .hist-pic { flex: 1.35 1 0; position: sticky; top: 0; }
-  .hist-body.read .hist-side, .hist-body.timeline .hist-side, .hist-body.section .hist-side, .hist-body.column .hist-side, .hist-body.chart .hist-side, .hist-body.order .hist-side { flex: 1 1 0; }
+  .hist-body.read, .hist-body.timeline, .hist-body.section, .hist-body.column, .hist-body.chart, .hist-body.order, .hist-body.dragmap { flex-direction: row; align-items: flex-start; }
+  .hist-body.read .hist-pic, .hist-body.timeline .hist-pic, .hist-body.section .hist-pic, .hist-body.column .hist-pic, .hist-body.chart .hist-pic, .hist-body.order .hist-pic, .hist-body.dragmap .hist-pic { flex: 1.35 1 0; position: sticky; top: 0; }
+  .hist-body.read .hist-side, .hist-body.timeline .hist-side, .hist-body.section .hist-side, .hist-body.column .hist-side, .hist-body.chart .hist-side, .hist-body.order .hist-side, .hist-body.dragmap .hist-side { flex: 1 1 0; }
   .hist-side { min-height: 100%; }   /* v1.81: the column is as tall as the screen, so its ‹ › sit at the bottom */
 }
 @media (orientation: landscape) and (max-height: 500px) {

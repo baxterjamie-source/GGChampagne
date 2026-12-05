@@ -173,8 +173,8 @@ const HISTORY = [
      outlines and labels drawn in code (`marks`). Plan: MENU_IDEAS.md § Geography chapters. */
   {
     id: 'geo1', icon: '🪨', feature: '2027-01-12',
-    en: { title: 'Physical geography 1: rocks and relief', sub: 'The geology and landforms of Champagne' },
-    fr: { title: 'Géographie physique 1 : roches et relief', sub: 'La géologie et les formes du relief champenois' },
+    en: { title: 'Physical geography 1: rocks', sub: 'The layers under Champagne, and how they were laid down' },
+    fr: { title: 'Géographie physique 1 : les roches', sub: 'Les couches sous la Champagne, et comment elles se sont déposées' },
     chunks: [
       { type: 'read', photo: 'history/geo_rim_photo.jpg', paint: 'history/geo_rim_paint.jpg', credit: 'Photo: Pline · CC BY-SA 3.0 · Wikimedia Commons',
         en: { h: 'On the rim of the Paris Basin', t: 'From the edge of the Montagne de Reims you look down over a wide, flat plain, with Reims on the horizon. Champagne lies on the eastern rim of the <b>Paris Basin</b>, at about 49° north, close to the northern limit for fine wine. Its 34,000 hectares of vines are spread over five départements, two-thirds of them in the Marne.' },
@@ -213,6 +213,16 @@ const HISTORY = [
       { type: 'read', photo: 'history/geo_oyster_photo.jpg', paint: 'history/geo_oyster_paint.jpg', credit: 'Photo: Servin · CC BY-SA 3.0 · Wikimedia Commons',
         en: { h: 'A little comma-shaped oyster', t: 'The Côte des Bar’s Kimmeridgian rocks are packed with a small oyster shaped like a comma, <i>Exogyra virgula</i>, which lived in a warm, shallow sea about 155 million years ago. Growers there, and at Chablis, find them in their vineyards; this one is on show, set in resin, beside the bottles.' },
         fr: { h: 'Une petite huître en virgule', t: 'Les roches kimméridgiennes de la Côte des Bar sont remplies d’une petite huître en forme de virgule, l’<i>Exogyra virgula</i>, qui vivait dans une mer chaude et peu profonde il y a environ 155 millions d’années. Les vignerons, là-bas comme à Chablis, les trouvent dans leurs vignes ; celle-ci est exposée, prise dans la résine, à côté des bouteilles.' } },
+      /* v1.96: label the block diagram (the user, 5 Dec: "add an interactive learning item like drag and drop") */
+      { type: 'dragmap', plain: 'history/geo_saucers_paint.jpg',
+        targets: [
+          { name: { en: 'Paris', fr: 'Paris' }, at: [372, 318] },
+          { name: { en: 'Reims', fr: 'Reims' }, at: [1233, 300] },
+          { name: { en: 'Steep east face: the vines', fr: 'Front tourné vers l’est : la vigne' }, at: [930, 372] },
+          { name: { en: 'Chalk', fr: 'Craie' }, at: [560, 515] },
+          { name: { en: 'Jurassic limestone', fr: 'Calcaire jurassique' }, at: [700, 790] } ],
+        en: { h: 'Label the saucers', t: 'Drag each label onto its ring (or tap a label, then a ring).', ok: 'All five! The layers dip towards Paris, so going east you climb onto the rim of each saucer in turn, up its steep east-facing <b>cuesta</b>, and onto older and older rock.' },
+        fr: { h: 'Légendez les soucoupes', t: 'Faites glisser chaque étiquette sur son cercle (ou touchez une étiquette, puis un cercle).', ok: 'Les cinq ! Les couches plongent vers Paris : en allant vers l’est, on monte tour à tour sur le rebord de chaque soucoupe, par son front de <b>cuesta</b> tourné vers l’est, sur des roches de plus en plus anciennes.' } },
       { type: 'read', plain: 'history/geo_coccolith_photo.jpg', credit: 'Micrograph: Haunost et al. 2021 · CC BY 4.0 · Wikimedia Commons',
         en: { h: 'What chalk is made of', t: 'Under an electron microscope, chalk turns out to be made of <b>coccoliths</b>: tiny plates of calcite shed by microscopic algae like these, each a few thousandths of a millimetre across. In the warm Cretaceous sea, countless billions of them sank to the sea floor and, over millions of years, piled up into hundreds of metres of chalk.' },
         fr: { h: 'De quoi est faite la craie', t: 'Au microscope électronique, la craie se révèle faite de <b>coccolithes</b> : de minuscules plaques de calcite produites par des algues microscopiques comme celles-ci, chacune de quelques millièmes de millimètre. Dans la mer chaude du Crétacé, des milliards et des milliards d’entre elles sont tombées au fond et, en des millions d’années, ont formé des centaines de mètres de craie.' } },
@@ -249,21 +259,31 @@ const HISTORY = [
         fr: { h: 'Empilez les roches', t: 'Quelqu’un a déterré les couches et les a mélangées. Touchez-les pour les empiler dans l’ordre où la mer les a déposées : la première touchée va en bas. Touchez une couche empilée pour la retirer.',
           ok: 'La plus ancienne en bas, la plus jeune en haut : chaque couche s’est déposée sur la précédente. Les géologues appellent cela le <b>principe de superposition</b>.',
           no: 'La mer dépose chaque nouvelle couche sur la précédente : la roche la plus ancienne se retrouve donc en bas. Les couches bordées de rouge ne sont pas à leur place : touchez-en une pour la retirer.' } },
+    ],
+  },
+  /* v1.96 (5 Dec 2026): the second half of the old geo1 (the user: 10 pieces max, a timeline or section counts double; "add a bit more learning like [the frost pockets diagram] … an interactive learning item like drag and drop"). New: the witness-hill stages (drawn in code), its quiz, the four areas dragged onto the map. Core ideas the checks test: how a witness hill is left behind; where the four areas are and which is not on chalk. */
+  {
+    id: 'geo1b', icon: '⛰️', feature: '2027-01-26',
+    en: { title: 'Physical geography 2: landscapes', sub: 'Soils, witness hills and the four areas' },
+    fr: { title: 'Géographie physique 2 : les paysages', sub: 'Les sols, les buttes témoins et les quatre secteurs' },
+    chunks: [
       { type: 'read', photo: 'history/geo_soil_photo.jpg', paint: 'history/geo_soil_paint.jpg', credit: 'Photo: Maciej Szczepańczyk · CC BY-SA 4.0 · Wikimedia Commons',
         en: { h: 'A soil profile', t: 'Dig a pit in a Champagne vineyard and you find a thin, dark, stony soil, only a hand or two deep, lying straight on white chalk. Soil scientists call it a <b>rendzina</b>. (This one is in Poland, on the same kind of chalk.) The vine roots push on down through cracks in the chalk, searching for water.' },
         fr: { h: 'Un profil de sol', t: 'Creusez une fosse dans une vigne de Champagne et vous trouverez un sol mince, sombre et caillouteux, d’une ou deux mains d’épaisseur, posé directement sur la craie blanche. Les pédologues l’appellent une <b>rendzine</b>. (Celle-ci est en Pologne, sur le même genre de craie.) Les racines de la vigne descendent par les fissures de la craie, à la recherche de l’eau.' } },
       { type: 'read', photo: 'history/geo_saran_photo.jpg', paint: 'history/geo_saran_paint.jpg', credit: 'Photo: Emmanuel de Martonne · Licence Ouverte · MédiHAL / Wikimedia Commons',
         en: { h: 'Outliers: the witness hills', t: 'As a cuesta wears back, pieces of it can be left standing alone in front of it: <b>outliers</b>, or <i>buttes témoins</i>, « witness hills » that show where the escarpment once stood. The wooded butte de Saran above Cramant is one; the Mont Aimé, at the southern end of the Côte des Blancs, is another. This photograph was taken by <b>Emmanuel de Martonne</b>, one of the founders of French physical geography.' },
         fr: { h: 'Les buttes témoins', t: 'En reculant, une cuesta peut laisser derrière elle des morceaux isolés : des <b>buttes témoins</b>, qui montrent où se trouvait autrefois le front de côte. La butte boisée de Saran, au-dessus de Cramant, en est une ; le mont Aimé, au sud de la Côte des Blancs, en est une autre. Cette photographie a été prise par <b>Emmanuel de Martonne</b>, l’un des fondateurs de la géographie physique française.' } },
-      { type: 'quiz',
-        en: { q: 'Growers in the Côte des Bar find <i>Exogyra virgula</i> in their vineyards. What is it?', answer: 2, options: [
-          { t: 'A fossil sea urchin that gave one of the chalks its name', why: 'No, that’s <i>Micraster</i>, in the chalk further north.' },
-          { t: 'The bullet-shaped fossil of a squid-like animal', why: 'No, that’s a belemnite, in the chalk just under the vines of the Marne.' },
-          { t: 'A little comma-shaped fossil oyster', why: 'Yes! It lived in a warm, shallow Jurassic sea about 155 million years ago. (A comma is a « virgule » in French.)' } ] },
-        fr: { q: 'Les vignerons de la Côte des Bar trouvent des <i>Exogyra virgula</i> dans leurs vignes. Qu’est-ce que c’est ?', answer: 2, options: [
-          { t: 'Un oursin fossile qui a donné son nom à l’une des craies', why: 'Non, ça, c’est le <i>micraster</i>, dans la craie plus au nord.' },
-          { t: 'Le fossile en forme de balle d’un animal proche du calmar', why: 'Non, ça, c’est une bélemnite, dans la craie juste sous les vignes de la Marne.' },
-          { t: 'Une petite huître fossile en forme de virgule', why: 'Oui ! Elle vivait dans une mer chaude et peu profonde du Jurassique, il y a environ 155 millions d’années.' } ] } },
+      /* v1.96: how a witness hill is left behind, drawn in code (like the frost pockets, the user's favourite) */
+      { type: 'chart', credit: 'Diagram drawn for this chapter',
+        chart: { kind: 'stages', start: 0, panels: [
+          { en: { tag: 'A cuesta', h: '1. A cuesta', t: 'A hard capping layer (sands, clays and limestone) lies on softer chalk. Where it ends, the land drops in a steep slope: the escarpment, the <b>front</b> of the cuesta.' },
+            fr: { tag: 'Une cuesta', h: '1. Une cuesta', t: 'Une couche dure (sables, argiles et calcaires) repose sur une craie plus tendre. Là où elle s’arrête, le terrain plonge en pente raide : le front de la cuesta.' } },
+          { en: { tag: 'Cut by streams', h: '2. Streams cut into it', t: 'Rain and streams eat into the escarpment. Once they get through the hard cap, the soft chalk below wears away fast, and the front breaks up into spurs.' },
+            fr: { tag: 'Entaillée', h: '2. Les ruisseaux l’entaillent', t: 'La pluie et les ruisseaux rongent le front de côte. Une fois la couche dure percée, la craie tendre en dessous s’use vite, et le front se découpe en avancées.' } },
+          { en: { tag: 'A witness hill', h: '3. A witness hill', t: 'The escarpment has worn back to the west, but one piece, still protected by its hard cap, stands alone out on the plain: a <b>butte témoin</b>, a witness to where the front once stood. That is the butte de Saran, or the Mont Aimé.' },
+            fr: { tag: 'Une butte témoin', h: '3. Une butte témoin', t: 'Le front de côte a reculé vers l’ouest, mais un morceau, toujours protégé par sa couche dure, se dresse seul dans la plaine : une <b>butte témoin</b>, qui montre où passait autrefois le front. C’est la butte de Saran, ou le mont Aimé.' } } ] },
+        en: { h: 'How a witness hill is made', t: 'Tap each step. Millions of years, in three pictures.' },
+        fr: { h: 'Comment naît une butte témoin', t: 'Touchez chaque étape. Des millions d’années, en trois images.' } },
       { type: 'read', plain: 'history/geo_space_photo.jpg', credit: 'Sentinel-2 cloudless 2016 by EOX IT Services · modified Copernicus Sentinel data · CC BY 4.0',
         marks: [
           { k: 'outline', pts: [[-20, 560], [200, 470], [330, 380], [480, 300], [600, 280], [720, 370], [810, 470], [830, 620], [805, 720], [880, 920], [-20, 920]], at: [470, 640], en: 'Forest', fr: 'Forêt' },
@@ -277,6 +297,15 @@ const HISTORY = [
         ],
         en: { h: 'Seen from space', t: 'From a satellite, the Côte des Blancs is a set of stripes: dark <b>forest</b> on the hilltop, then the fine mesh of thousands of small <b>vine</b> plots on the chalk slope, then the big rectangles of the <b>fields</b> on the plain. The dark patch at the top is the butte de Saran.' },
         fr: { h: 'Vue de l’espace', t: 'Vue d’un satellite, la Côte des Blancs est faite de bandes : la <b>forêt</b> sombre sur le sommet, puis le fin maillage de milliers de petites parcelles de <b>vigne</b> sur le coteau de craie, puis les grands rectangles des <b>champs</b> de la plaine. La tache sombre en haut, c’est la butte de Saran.' } },
+      { type: 'quiz',
+        en: { q: 'Why does a witness hill like the butte de Saran still stand above the plain?', answer: 0, options: [
+          { t: 'Its hard capping layer protected it while the escarpment wore back', why: 'Yes! The cap shielded the soft chalk below, so this piece was left behind, a witness to where the escarpment once stood.' },
+          { t: 'It is an old volcano', why: 'No: there are no volcanoes here. It is made of the same layers as the escarpment.' },
+          { t: 'Growers piled up the earth to plant vines', why: 'No: it is a natural hill, millions of years old, and its top is left to forest.' } ] },
+        fr: { q: 'Pourquoi une butte témoin comme celle de Saran domine-t-elle encore la plaine ?', answer: 0, options: [
+          { t: 'Sa couche dure l’a protégée pendant que le front de côte reculait', why: 'Oui ! La couche dure a protégé la craie tendre en dessous : ce morceau est resté, témoin de l’endroit où passait le front de côte.' },
+          { t: 'C’est un ancien volcan', why: 'Non : il n’y a pas de volcans ici. Elle est faite des mêmes couches que le front de côte.' },
+          { t: 'Les vignerons ont entassé de la terre pour planter', why: 'Non : c’est une colline naturelle, vieille de millions d’années, et son sommet est laissé à la forêt.' } ] } },
       { type: 'timeline',
         en: { h: 'The four areas', t: 'Drag along the line to visit them.' },
         fr: { h: 'Les quatre grands secteurs', t: 'Faites glisser le long de la ligne pour les visiter.' },
@@ -297,6 +326,19 @@ const HISTORY = [
       { type: 'truth', truth: false,
         en: { claim: 'The Montagne de Reims is a real mountain.', why: 'Myth! Its highest point, the Mont Sinaï, is under 300 m. It looks like a mountain only from the flat plain below.' },
         fr: { claim: 'La Montagne de Reims est une vraie montagne.', why: 'Mythe ! Son point culminant, le mont Sinaï, ne dépasse pas 300 m. Elle n’a l’air d’une montagne que vue de la plaine, en contrebas.' } },
+      /* v1.96: drag the four areas onto the map (geo1b_areas_map.jpg = geo2_rivers_map.jpg cropped to x 420–1344, y 80–600, ×1.732) */
+      { type: 'dragmap', plain: 'history/geo1b_areas_map.jpg', credit: 'Map: EOX Terrain Light · © OpenStreetMap contributors',
+        dots: [
+          { at: [762, 99], en: 'Reims', fr: 'Reims', size: 40, anchor: 'end' },
+          { at: [727, 246], en: 'Épernay', fr: 'Épernay', size: 40, anchor: 'end' },
+          { at: [783, 764], en: 'Troyes', fr: 'Troyes', size: 40, anchor: 'end' } ],
+        targets: [
+          { name: { en: 'Montagne de Reims', fr: 'Montagne de Reims' }, at: [800, 172] },
+          { name: { en: 'Vallée de la Marne', fr: 'Vallée de la Marne' }, at: [430, 300] },
+          { name: { en: 'Côte des Blancs', fr: 'Côte des Blancs' }, at: [780, 340] },
+          { name: { en: 'Côte des Bar', fr: 'Côte des Bar' }, at: [990, 820] } ],
+        en: { h: 'Put the four areas on the map', t: 'Drag each name onto its ring (or tap a name, then a ring).', ok: 'All four! Three of them cluster around Épernay and Reims, on chalk; the Côte des Bar lies far to the south-east, on older Jurassic rock.' },
+        fr: { h: 'Placez les quatre secteurs', t: 'Faites glisser chaque nom sur son cercle (ou touchez un nom, puis un cercle).', ok: 'Les quatre ! Trois d’entre eux se serrent autour d’Épernay et de Reims, sur la craie ; la Côte des Bar est loin au sud-est, sur des roches jurassiques plus anciennes.' } },
       { type: 'quiz',
         en: { q: 'Which of Champagne’s four areas is NOT on chalk?', answer: 2, options: [
           { t: 'The Montagne de Reims', why: 'Its vine slopes are on chalk; only the hilltop is capped by sands and clays.' },
@@ -308,14 +350,15 @@ const HISTORY = [
           { t: 'La Côte des Bar', why: 'Oui ! Elle repose sur des calcaires et des marnes jurassiques bien plus anciens, comme à Chablis.' } ] } },
     ],
   },
+
   /* v1.80: Physical geography 2 (the user, 4 Dec 2026: "physical geography 1 and 2, then social geography 1 and 2").
      Hydrology + climate + a little biogeography. The river map is EOX terrain-light (rivers painted from OpenStreetMap);
      each river lights up from GEO2_RIVERS (OSM main stems, projected to the 1600×900 frame: x = (lon − 0.78) / 6.05 × 1600,
      y = (49.6 − lat) / 2.25 × 900). Charts are drawn in code (type 'chart'). Plan: MENU_IDEAS.md § Geography chapters. */
   {
-    id: 'geo2', icon: '💧', feature: '2027-01-19',
-    en: { title: 'Physical geography 2: water and sky', sub: 'Rivers, rain, frost and a twisted forest' },
-    fr: { title: 'Géographie physique 2 : l’eau et le ciel', sub: 'Rivières, pluie, gel et une forêt tordue' },
+    id: 'geo2', icon: '💧', feature: '2027-02-09',
+    en: { title: 'Physical geography 3: water', sub: 'Rivers, rain and the chalk sponge' },
+    fr: { title: 'Géographie physique 3 : l’eau', sub: 'Les rivières, la pluie et l’éponge de craie' },
     chunks: [
       { type: 'timeline',
         en: { h: 'Where the water goes', t: 'Every drop of rain that falls on Champagne ends up in the Seine, and then in the English Channel. Drag along the line to follow each river from its source.' },
@@ -412,6 +455,16 @@ const HISTORY = [
         ],
         en: { h: 'Chalk, the great sponge', t: 'Rain on the chalk plain hardly runs off: it soaks straight in. Chalk is full of tiny pores and cracks, and lower down it is soaked with water; the top of that wet zone is the <b>water table</b>. The chalk lets the water out slowly, so chalk rivers like the Vesle are fed from below and keep flowing through dry summers. That is also why the plain has so few streams, and <b>dry valleys</b> that only run after very heavy rain. There are no high mountains and no snowfields here: Champagne’s rivers are <b>fed by rain</b>, much of it stored in the chalk and given back from below.' },
         fr: { h: 'La craie, une grande éponge', t: 'Sur la plaine de craie, la pluie ruisselle à peine : elle s’infiltre aussitôt. La craie est pleine de pores et de fissures minuscules, et plus bas elle est gorgée d’eau ; le haut de cette zone saturée, c’est la <b>nappe phréatique</b>. La craie rend l’eau lentement : les rivières de la craie, comme la Vesle, sont alimentées par en dessous et coulent même pendant les étés secs. C’est aussi pourquoi la plaine a si peu de ruisseaux, et des <b>vallées sèches</b> qui ne coulent qu’après de très fortes pluies. Ici, ni hautes montagnes ni neiges éternelles : les rivières de Champagne sont <b>alimentées par la pluie</b>, en grande partie stockée dans la craie et rendue par en dessous.' } },
+      /* v1.96: the Marne's highs and lows (a rain-fed river): Wikipedia FR « Marne (rivière) », Banque Hydro H5841020 */
+      { type: 'chart', credit: 'Data: Banque Hydro, the Marne at Gournay-sur-Marne, 1974–2008 (via Wikipedia)',
+        chart: { kind: 'bars', start: 0, unit: { en: 'm³/s', fr: 'm³/s' }, bars: [
+          { v: 183, color: '#6FA8D6', en: { tag: 'Winter (Dec–Apr)', h: 'Winter: up to 183 m³/s', t: 'From December to April the Marne carries 143 to 183 cubic metres a second: the season of rain, when the soaked chalk and soils overflow into the rivers. Not snow-melt: the high water comes in winter, not in late spring.' }, fr: { tag: 'Hiver (déc.–avr.)', h: 'L’hiver : jusqu’à 183 m³/s', t: 'De décembre à avril, la Marne débite de 143 à 183 mètres cubes par seconde : la saison des pluies, quand la craie et les sols gorgés d’eau débordent dans les rivières. Pas la fonte des neiges : les hautes eaux arrivent en hiver, pas à la fin du printemps.' } },
+          { v: 110, color: '#8DB8D8', en: { tag: 'Year’s average', h: 'On average: 110 m³/s', t: 'The average flow over the year, near Paris: 110 cubic metres every second, from a catchment of 12,660 km².' }, fr: { tag: 'Moyenne', h: 'En moyenne : 110 m³/s', t: 'Le débit moyen sur l’année, près de Paris : 110 mètres cubes à chaque seconde, pour un bassin de 12 660 km².' } },
+          { v: 56, color: '#E8C872', en: { tag: 'August', h: 'August: 56 m³/s', t: 'The lowest month. The plants drink most of the summer rain, but the chalk keeps giving back its stored water, so the river never dries up (and the Lac du Der adds more).' }, fr: { tag: 'Août', h: 'Août : 56 m³/s', t: 'Le mois le plus bas. Les plantes boivent l’essentiel de la pluie d’été, mais la craie continue de rendre son eau : la rivière ne s’assèche jamais (et le lac du Der en ajoute).' } },
+          { v: 20, color: '#F08A6C', en: { tag: 'A dry spell', h: 'A dry spell: down to 20 m³/s', t: 'In a dry year (one in five), the flow can drop to about 20 m³/s for a few days.' }, fr: { tag: 'Sécheresse', h: 'Une sécheresse : jusqu’à 20 m³/s', t: 'Une année sèche (une sur cinq), le débit peut tomber vers 20 m³/s pendant quelques jours.' } },
+          { v: 550, color: '#2E6E9E', en: { tag: 'Flood, April 1983', h: 'A flood: 550 m³/s', t: 'The record at Gournay: 550 m³/s on 1 April 1983, five times the average. Winter and spring floods like this are why the Lac du Der was built.' }, fr: { tag: 'Crue, avril 1983', h: 'Une crue : 550 m³/s', t: 'Le record à Gournay : 550 m³/s le 1<sup>er</sup> avril 1983, cinq fois la moyenne. Ce sont ces crues d’hiver et de printemps qui ont fait construire le lac du Der.' } } ] },
+        en: { h: 'The Marne’s highs and lows', t: 'Tap a bar. How much water the Marne carries near Paris, in cubic metres a second.' },
+        fr: { h: 'Les hautes et basses eaux de la Marne', t: 'Touchez une barre. Combien d’eau la Marne porte près de Paris, en mètres cubes par seconde.' } },
       { type: 'read', photo: 'history/geo2_der_photo.jpg', paint: 'history/geo2_der_paint.jpg', credit: 'Photo: Robin Chubret · CC BY-SA 4.0 · Wikimedia Commons',
         en: { h: 'Taming the Marne', t: 'Paris floods when the Marne and the Seine rise in winter. So in 1974 a huge reservoir was filled beside the Marne, near Saint-Dizier: the <b>Lac du Der-Chantecoq</b>, about 4,800 hectares of water. A canal fills it from the river during the winter floods, and it gives the water back in summer, when the Marne runs low. Three villages disappeared under it; the church of Champaubert, at the water’s edge, is what remains. Today it is also one of Europe’s great stopovers for migrating <b>cranes</b>: tens of thousands every autumn.' },
         fr: { h: 'Dompter la Marne', t: 'Paris est inondé quand la Marne et la Seine montent en hiver. Alors, en 1974, un immense réservoir a été mis en eau à côté de la Marne, près de Saint-Dizier : le <b>lac du Der-Chantecoq</b>, environ 4 800 hectares d’eau. Un canal le remplit avec l’eau de la rivière pendant les crues d’hiver, et il la rend en été, quand la Marne est basse. Trois villages ont disparu sous ses eaux ; l’église de Champaubert, au bord de l’eau, en est le souvenir. C’est aussi aujourd’hui l’une des grandes haltes d’Europe pour les <b>grues cendrées</b> en migration : des dizaines de milliers chaque automne.' } },
@@ -425,6 +478,23 @@ const HISTORY = [
           { t: 'De la fonte des neiges des Alpes', why: 'Non : il n’y a ni hautes montagnes ni neiges éternelles à proximité. Ça, c’est le Rhône ou le Rhin, pas les rivières de la Seine.' },
           { t: 'De la pluie, stockée dans la craie et rendue par en dessous', why: 'Oui ! La craie absorbe la pluie comme une éponge et la rend lentement : les rivières coulent même pendant un été sec.' },
           { t: 'De l’eau de mer pompée', why: 'Non : l’eau tombe du ciel, elle ne monte pas de la mer.' } ] } },
+      { type: 'quiz',
+        en: { q: 'A raindrop falls on Reims. Where does it reach the sea?', answer: 1, options: [
+          { t: 'The North Sea, via the Meuse', why: 'The Meuse flows further east, beyond the Argonne.' },
+          { t: 'The English Channel, via the Vesle, the Aisne, the Oise and the Seine', why: 'Yes! Four rivers, one sea, at Le Havre.' },
+          { t: 'The Mediterranean, via the Rhône', why: 'Too far south: that’s where the other side of the Langres plateau drains, through the Saône.' } ] },
+        fr: { q: 'Une goutte de pluie tombe sur Reims. Où rejoint-elle la mer ?', answer: 1, options: [
+          { t: 'La mer du Nord, par la Meuse', why: 'La Meuse coule plus à l’est, au-delà de l’Argonne.' },
+          { t: 'La Manche, par la Vesle, l’Aisne, l’Oise et la Seine', why: 'Oui ! Quatre rivières, une mer, au Havre.' },
+          { t: 'La Méditerranée, par le Rhône', why: 'Trop au sud : c’est là que s’écoule l’autre versant du plateau de Langres, par la Saône.' } ] } },
+    ],
+  },
+  /* v1.96 (5 Dec 2026): the second half of the old geo2. New: a climate-graph quiz, « where does everything go? » dragged onto the frost-pocket picture, and « sun on a slope » drawn in code. Core ideas the checks test: rain all year (no dry month); cold air pools in valley bottoms, vines on the slopes; slope and aspect matter, but not only the sun. */
+  {
+    id: 'geo2b', icon: '☀️', feature: '2027-02-23',
+    en: { title: 'Physical geography 4: sky and slopes', sub: 'Climate, frost, sun and a twisted forest' },
+    fr: { title: 'Géographie physique 4 : le ciel et les coteaux', sub: 'Le climat, le gel, le soleil et une forêt tordue' },
+    chunks: [
       { type: 'chart', credit: 'Météo-France normals 1991–2020 · Reims-Prunay',
         chart: { kind: 'climo', T: [3.5, 4.2, 7.2, 10.1, 13.7, 16.8, 19.1, 18.9, 15.3, 11.6, 7.0, 4.2], P: [49.5, 44.2, 44.1, 39.8, 56.1, 56.4, 59.2, 57.2, 45.4, 52.1, 53.7, 63.7], start: 6,
           notes: { 3: { en: 'The driest month.', fr: 'Le mois le plus sec.' }, 6: { en: 'The warmest month.', fr: 'Le mois le plus chaud.' }, 11: { en: 'The wettest month.', fr: 'Le mois le plus pluvieux.' }, 0: { en: 'The coldest month.', fr: 'Le mois le plus froid.' } } },
@@ -439,9 +509,39 @@ const HISTORY = [
         ],
         en: { h: 'Frost pockets', t: 'On clear, still spring nights, the ground loses its heat to the sky and the air just above it chills. Cold air is heavy: it slides down the slopes and pools in the valley bottoms, which can be several degrees colder than the middle of the slope. That is one reason the vines grow on the slopes, not down in the valleys. A frost after the buds open, in April or May, can ruin a year’s harvest, so on those nights growers light candles and heaters among the vines.' },
         fr: { h: 'Les poches de gel', t: 'Par les nuits de printemps claires et sans vent, le sol perd sa chaleur vers le ciel et l’air juste au-dessus se refroidit. L’air froid est lourd : il glisse le long des pentes et s’accumule au fond des vallées, qui peuvent être plus froids de plusieurs degrés que le milieu du coteau. C’est l’une des raisons pour lesquelles la vigne pousse sur les coteaux et non au fond des vallées. Une gelée après le débourrement, en avril ou en mai, peut ruiner une récolte : ces nuits-là, les vignerons allument des bougies et des chaufferettes entre les rangs.' } },
+      { type: 'quiz',
+        en: { q: 'On Reims’s climate graph, how many months are dry (the rain bar below the temperature line)?', answer: 0, options: [
+          { t: 'None: the rain is spread through the whole year', why: 'Yes! About 620 mm, a little every month. A cool, damp climate under the influence of the Atlantic.' },
+          { t: 'The three summer months', why: 'No: even in July the bar stays above the line. That would be a Mediterranean climate, like Provence.' },
+          { t: 'Half the year', why: 'No: not a single month in Reims is dry by the geographer’s rule.' } ] },
+        fr: { q: 'Sur le graphique du climat de Reims, combien de mois sont secs (la barre de pluie sous la ligne des températures) ?', answer: 0, options: [
+          { t: 'Aucun : la pluie est répartie sur toute l’année', why: 'Oui ! Environ 620 mm, un peu chaque mois. Un climat frais et humide, sous l’influence de l’Atlantique.' },
+          { t: 'Les trois mois d’été', why: 'Non : même en juillet, la barre reste au-dessus de la ligne. Ce serait un climat méditerranéen, comme en Provence.' },
+          { t: 'La moitié de l’année', why: 'Non : à Reims, pas un seul mois n’est sec selon la règle des géographes.' } ] } },
       { type: 'read', photo: 'history/geo2_grass_photo.jpg', paint: 'history/geo2_grass_paint.jpg', credit: 'Photo: Arn · CC BY 4.0 · Wikimedia Commons',
         en: { h: 'Grass between the rows', t: 'The vines grow on steep slopes, and a summer storm can wash the thin soil down the hill. More and more growers now let grass grow, or sow it, between the rows: its roots hold the soil, the rain soaks in instead of running off, and it gives a home to insects and birds. (This vineyard is in the Isère, but the idea is the same.)' },
         fr: { h: 'De l’herbe entre les rangs', t: 'Les vignes poussent sur des pentes raides, et un orage d’été peut emporter la terre mince jusqu’en bas. De plus en plus de vignerons laissent pousser l’herbe, ou la sèment, entre les rangs : ses racines retiennent le sol, la pluie s’infiltre au lieu de ruisseler, et elle abrite insectes et oiseaux. (Cette vigne est en Isère, mais l’idée est la même.)' } },
+      /* v1.96: where would you plant? drag onto the frost-pocket picture */
+      { type: 'dragmap', plain: 'history/geo2_frost_paint.jpg',
+        targets: [
+          { name: { en: 'Forest', fr: 'Forêt' }, at: [300, 262] },
+          { name: { en: 'Vines', fr: 'Vigne' }, at: [700, 430] },
+          { name: { en: 'Frost pocket', fr: 'Poche de gel' }, at: [1110, 480] },
+          { name: { en: 'Village', fr: 'Village' }, at: [1050, 612] },
+          { name: { en: 'Chalk', fr: 'Craie' }, at: [420, 820] } ],
+        en: { h: 'Where does everything go?', t: 'Drag each name onto its ring (or tap a name, then a ring).', ok: 'All five! Forest on the cold, heavy soils of the hilltop, vines on the slope where the cold air drains away, and the frost pocket down in the valley bottom, where the cold air pools.' },
+        fr: { h: 'Chaque chose à sa place', t: 'Faites glisser chaque nom sur son cercle (ou touchez un nom, puis un cercle).', ok: 'Les cinq ! La forêt sur les sols froids et lourds du sommet, la vigne sur le coteau d’où l’air froid s’écoule, et la poche de gel au fond de la vallée, où l’air froid s’accumule.' } },
+      /* v1.96: one beam of sunlight on three slopes, drawn in code */
+      { type: 'chart', credit: 'Diagram drawn for this chapter: noon sun at 49° N at the equinoxes, 41° above the horizon',
+        chart: { kind: 'sun', start: 0, panels: [
+          { en: { tag: 'Facing the sun', h: 'A slope turned to the sun', t: 'Tilted 20° towards the sun, the slope meets the rays more squarely: the same beam lands on a short stripe of ground and warms it more. Flat ground spreads that beam over about a third more ground.' },
+            fr: { tag: 'Face au soleil', h: 'Un coteau tourné vers le soleil', t: 'Incliné de 20° vers le soleil, le coteau reçoit les rayons plus en face : le même faisceau tombe sur une courte bande de terre et la chauffe davantage. Un sol plat étale ce faisceau sur environ un tiers de terre en plus.' } },
+          { en: { tag: 'Flat ground', h: 'Flat ground', t: 'At about 49° north, the noon sun in spring and autumn is only about 41° above the horizon. Its rays strike flat ground at a slant, and spread out.' },
+            fr: { tag: 'Sol plat', h: 'Un sol plat', t: 'Vers 49° de latitude nord, le soleil de midi, au printemps et en automne, n’est qu’à environ 41° au-dessus de l’horizon. Ses rayons frappent le sol plat en biais, et s’étalent.' } },
+          { en: { tag: 'Turned away', h: 'A slope turned away', t: 'Tilted 20° away from the sun, the slope catches the rays at a grazing angle: the same beam is spread over more than twice as much ground as on the sunny slope. Yet some north-facing villages, like Verzenay, are grands crus: chalk, drainage and the cold air flowing off the hill count too.' },
+            fr: { tag: 'À l’ombre', h: 'Un coteau tourné de l’autre côté', t: 'Incliné de 20° à l’opposé du soleil, le coteau reçoit les rayons en rasant : le même faisceau s’étale sur plus de deux fois plus de terre que sur le coteau ensoleillé. Pourtant, des villages tournés vers le nord, comme Verzenay, sont grands crus : la craie, le drainage et l’air froid qui descend de la colline comptent aussi.' } } ] },
+        en: { h: 'Sun on a slope', t: 'Tap each slope. The same beam of sunlight, five rays wide, lands on three kinds of ground.' },
+        fr: { h: 'Le soleil sur un coteau', t: 'Touchez chaque pente. Le même faisceau de soleil, large de cinq rayons, tombe sur trois sortes de terrain.' } },
       { type: 'quiz',
         en: { q: 'The Côte des Blancs is one long slope. Which way do its vines mostly face?', answer: 1, options: [
           { t: 'North', why: 'That’s the Montagne de Reims’ surprise: grand cru villages like Verzenay face north!' },
@@ -472,17 +572,9 @@ const HISTORY = [
       { type: 'truth', truth: false,
         en: { claim: 'The best vines always face south.', why: 'Myth! In Champagne the Côte des Blancs faces east, and some grand cru villages of the Montagne de Reims, like Verzenay and Verzy, face north. The chalk, the slope, the drainage and the cold air flowing off the hill matter as much as the sun.' },
         fr: { claim: 'Les meilleures vignes regardent toujours le sud.', why: 'Mythe ! En Champagne, la Côte des Blancs regarde l’est, et des villages grands crus de la Montagne de Reims, comme Verzenay et Verzy, regardent le nord. La craie, la pente, le drainage et l’air froid qui descend de la colline comptent autant que le soleil.' } },
-      { type: 'quiz',
-        en: { q: 'A raindrop falls on Reims. Where does it reach the sea?', answer: 1, options: [
-          { t: 'The North Sea, via the Meuse', why: 'The Meuse flows further east, beyond the Argonne.' },
-          { t: 'The English Channel, via the Vesle, the Aisne, the Oise and the Seine', why: 'Yes! Four rivers, one sea, at Le Havre.' },
-          { t: 'The Mediterranean, via the Rhône', why: 'Too far south: that’s where the other side of the Langres plateau drains, through the Saône.' } ] },
-        fr: { q: 'Une goutte de pluie tombe sur Reims. Où rejoint-elle la mer ?', answer: 1, options: [
-          { t: 'La mer du Nord, par la Meuse', why: 'La Meuse coule plus à l’est, au-delà de l’Argonne.' },
-          { t: 'La Manche, par la Vesle, l’Aisne, l’Oise et la Seine', why: 'Oui ! Quatre rivières, une mer, au Havre.' },
-          { t: 'La Méditerranée, par le Rhône', why: 'Trop au sud : c’est là que s’écoule l’autre versant du plateau de Langres, par la Saône.' } ] } },
     ],
   },
+
   /* v1.89 (4 Dec 2026): Social geography 1, « Vignerons et maisons ». Growers vs houses, the people of the year's work,
      the label, the cru map, land prices, how the rules came about. The user's picks (4 Dec): ~14 pieces, week 3, Commons
      photos repainted by Gemini (ART_PROMPTS_v2 § MM). Figures checked 4 Dec: Comité Champagne key-figure sheets (16,200–16,460
@@ -492,7 +584,7 @@ const HISTORY = [
      / 0.6 × 906, y = (49.305 − lat) / 0.39 × 900), villages from OpenStreetMap (Nominatim). The label is made up.
      v1.93: cut to the year's work (10 pieces); the label, cru map, land prices and rules moved to sg2 below. */
   {
-    id: 'sg1', icon: '🧑‍🌾', feature: '2027-01-12',
+    id: 'sg1', icon: '🧑‍🌾', feature: '2027-01-19',
     en: { title: 'Social geography 1: growers and houses', sub: 'Who grows it, who makes it, who sells it' },
     fr: { title: 'Géographie sociale 1 : vignerons et maisons', sub: 'Qui la cultive, qui l’élabore, qui la vend' },
     chunks: [
@@ -554,7 +646,7 @@ const HISTORY = [
      where (grand cru flip, RM quiz); growers and houses share the rules (kilos quiz); more than half the bottles go abroad
      (myth). Shipments: Comité Champagne 2025 (266 M = France 114 M + export 152 M; USA 26.5, UK 22.7, Japan 13.3). */
   {
-    id: 'sg2', icon: '⚖️', feature: '2027-01-26',
+    id: 'sg2', icon: '⚖️', feature: '2027-02-02',
     en: { title: 'Social geography 2: rules and value', sub: 'The label, the crus, the price of land and the market' },
     fr: { title: 'Géographie sociale 2 : les règles et la valeur', sub: 'L’étiquette, les crus, le prix de la terre et le marché' },
     chunks: [
@@ -587,7 +679,7 @@ const HISTORY = [
             { at: [560, 548], en: 'Vallée de la Marne', fr: 'Vallée de la Marne' },
             { at: [900, 742], anchor: 'start', en: 'Côte des Blancs', fr: 'Côte des Blancs' } ] },
         items: [
-          { x: 1018, y: 336, en: { tag: 'Verzenay', h: 'Verzenay', t: 'A grand cru of pinot noir on the Montagne de Reims, facing north: the surprise of physical geography 2. Its lighthouse stands among the vines.' }, fr: { tag: 'Verzenay', h: 'Verzenay', t: 'Un grand cru de pinot noir sur la Montagne de Reims, tourné vers le nord : la surprise de la géographie physique 2. Son phare se dresse au milieu des vignes.' } },
+          { x: 1018, y: 336, en: { tag: 'Verzenay', h: 'Verzenay', t: 'A grand cru of pinot noir on the Montagne de Reims, facing north: the surprise of physical geography 4. Its lighthouse stands among the vines.' }, fr: { tag: 'Verzenay', h: 'Verzenay', t: 'Un grand cru de pinot noir sur la Montagne de Reims, tourné vers le nord : la surprise de la géographie physique 4. Son phare se dresse au milieu des vignes.' } },
           { x: 1023, y: 516, lab: 'down', en: { tag: 'Bouzy', h: 'Bouzy', t: 'Pinot noir again, on the Montagne’s south side. Bouzy is also known for a rare still red wine, <i>Bouzy rouge</i>.' }, fr: { tag: 'Bouzy', h: 'Bouzy', t: 'Encore du pinot noir, sur le versant sud de la Montagne. Bouzy est aussi connu pour un rare vin rouge tranquille, le <i>Bouzy rouge</i>.' } },
           { x: 823, y: 575, en: { tag: 'Aÿ', h: 'Aÿ', t: 'The grand cru of the Marne valley, famous for its pinot noir, and full of champagne houses: the town of the hiring postcard in Social geography 1, and of the 1911 riots.' }, fr: { tag: 'Aÿ', h: 'Aÿ', t: 'Le grand cru de la vallée de la Marne, célèbre pour son pinot noir et plein de maisons de champagne : la ville de la carte postale de l’embauche de la Géographie sociale 1, et des émeutes de 1911.' } },
           { x: 788, y: 732, anchor: 'end', en: { tag: 'Cramant', h: 'Cramant', t: 'Chardonnay country, on the Côte des Blancs, like its neighbours Avize, Oger and Le Mesnil. Our made-up label comes from here.' }, fr: { tag: 'Cramant', h: 'Cramant', t: 'Le pays du chardonnay, sur la Côte des Blancs, comme ses voisins Avize, Oger et Le Mesnil. Notre étiquette inventée vient d’ici.' } },
@@ -663,7 +755,7 @@ const HISTORY = [
      Bazancourt-Pomacle ~1,000 direct jobs; UNESCO 2015 three parts; BIVB 2024 ~32,300 ha, ~200 M bottles; BNIC ~88,000 ha,
      166 M bottles in 2024. Paintings: ART_PROMPTS_v2 § NN. No house is named (the map pins uncork houses later). */
   {
-    id: 'sg3', icon: '🏙️', feature: '2027-02-09',
+    id: 'sg3', icon: '🏙️', feature: '2027-02-16',
     en: { title: 'Social geography 3: towns, work and landscapes', sub: 'Two towns, a plain of beet, a world of bottles' },
     fr: { title: 'Géographie sociale 3 : villes, travail et paysages', sub: 'Deux villes, une plaine de betteraves, un monde de bouteilles' },
     chunks: [
