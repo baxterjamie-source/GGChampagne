@@ -435,6 +435,8 @@ html, body {
 .sun-foot { stroke: var(--gold-hi); stroke-width: 16; stroke-linecap: round; filter: drop-shadow(0 0 10px rgba(242,169,0,.8)); }
 .mk-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mk-path.river { stroke: var(--orange); stroke-width: 11; filter: drop-shadow(0 0 6px rgba(242,169,0,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+/* v1.98: War years 1, the 1915–18 front line on the map */
+.mk-path.front { stroke: #C0392B; stroke-width: 12; stroke-dasharray: 26 12; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
 .ch-grid { stroke: rgba(232,200,114,.16); stroke-width: 2; }
 .ch-axis { stroke: rgba(232,200,114,.7); stroke-width: 3; }
 .ch-tick { font: 600 30px var(--sans); fill: #E8C872; opacity: .85; }
