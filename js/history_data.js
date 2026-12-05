@@ -489,7 +489,8 @@ const HISTORY = [
      growers own and farm 90 % of the vineyard; houses ship 72 % of the volume, three-year average), SAFER 2024 land prices,
      the 4,000 kg marc (2,050 L cuvée + 500 L taille), ~120,000 pickers, CIVC law of 12 April 1941, 17 grand cru villages.
      The cru map is La carte's painted region map (images/map/region_painted.jpg, same projection: x = 347 + (lon − 3.70)
-     / 0.6 × 906, y = (49.305 − lat) / 0.39 × 900), villages from OpenStreetMap (Nominatim). The label is made up. */
+     / 0.6 × 906, y = (49.305 − lat) / 0.39 × 900), villages from OpenStreetMap (Nominatim). The label is made up.
+     v1.93: cut to the year's work (10 pieces); the label, cru map, land prices and rules moved to sg2 below. */
   {
     id: 'sg1', icon: '🧑‍🌾', feature: '2027-01-12',
     en: { title: 'Social geography 1: growers and houses', sub: 'Who grows it, who makes it, who sells it' },
@@ -543,6 +544,20 @@ const HISTORY = [
       { type: 'read', photo: 'history/sg1_riddle_photo.jpg', paint: 'history/sg1_riddle_paint.jpg', credit: 'Photo: Comité Champagne · CC BY-SA 3.0 · Wikimedia Commons',
         en: { h: 'The riddlers', t: 'Down in the chalk cellars, the <i>remueurs</i> (riddlers) gave each bottle a quick twist every day for weeks, tilting it a little further each time, until the yeast slid down into the neck. A good riddler turned tens of thousands of bottles a day. Today machines called <i>gyropalettes</i> do most of it, but a few houses still riddle their finest bottles by hand.' },
         fr: { h: 'Les remueurs', t: 'Au fond des caves de craie, les remueurs donnaient chaque jour, pendant des semaines, un petit tour à chaque bouteille, en l’inclinant un peu plus à chaque fois, jusqu’à ce que le dépôt glisse dans le goulot. Un bon remueur tournait des dizaines de milliers de bouteilles par jour. Aujourd’hui, des machines, les gyropalettes, font l’essentiel, mais quelques maisons remuent encore à la main leurs plus belles cuvées.' } },
+      { type: 'truth', truth: false,
+        en: { claim: 'These days most champagne grapes are picked by machine.', why: 'Myth! The rules require whole, undamaged bunches, so every grape in Champagne is still picked by hand: hence the 120,000 pickers.' },
+        fr: { claim: 'Aujourd’hui, la plupart des raisins de champagne sont vendangés à la machine.', why: 'Mythe ! Le règlement exige des grappes entières et intactes : en Champagne, chaque raisin est encore cueilli à la main. D’où les 120 000 vendangeurs.' } },
+    ],
+  },
+  /* v1.93 (5 Dec 2026): Social geography 2, « Les règles et la valeur », the second half of the old sg1 (the user's re-plan:
+     10 pieces max a chapter, split sg1 when Gemini ran out). Core ideas the checks test: the label says who made it and
+     where (grand cru flip, RM quiz); growers and houses share the rules (kilos quiz); more than half the bottles go abroad
+     (myth). Shipments: Comité Champagne 2025 (266 M = France 114 M + export 152 M; USA 26.5, UK 22.7, Japan 13.3). */
+  {
+    id: 'sg2', icon: '⚖️', feature: '2027-01-26',
+    en: { title: 'Social geography 2: rules and value', sub: 'The label, the crus, the price of land and the market' },
+    fr: { title: 'Géographie sociale 2 : les règles et la valeur', sub: 'L’étiquette, les crus, le prix de la terre et le marché' },
+    chunks: [
       { type: 'chart', credit: 'A made-up label · codes from the French rules on champagne labels',
         chart: { kind: 'label', start: 4,
           lines: [
@@ -574,11 +589,14 @@ const HISTORY = [
         items: [
           { x: 1018, y: 336, en: { tag: 'Verzenay', h: 'Verzenay', t: 'A grand cru of pinot noir on the Montagne de Reims, facing north: the surprise of physical geography 2. Its lighthouse stands among the vines.' }, fr: { tag: 'Verzenay', h: 'Verzenay', t: 'Un grand cru de pinot noir sur la Montagne de Reims, tourné vers le nord : la surprise de la géographie physique 2. Son phare se dresse au milieu des vignes.' } },
           { x: 1023, y: 516, lab: 'down', en: { tag: 'Bouzy', h: 'Bouzy', t: 'Pinot noir again, on the Montagne’s south side. Bouzy is also known for a rare still red wine, <i>Bouzy rouge</i>.' }, fr: { tag: 'Bouzy', h: 'Bouzy', t: 'Encore du pinot noir, sur le versant sud de la Montagne. Bouzy est aussi connu pour un rare vin rouge tranquille, le <i>Bouzy rouge</i>.' } },
-          { x: 823, y: 575, en: { tag: 'Aÿ', h: 'Aÿ', t: 'The grand cru of the Marne valley, famous for its pinot noir, and full of champagne houses: the town of the hiring postcard, and of the 1911 riots.' }, fr: { tag: 'Aÿ', h: 'Aÿ', t: 'Le grand cru de la vallée de la Marne, célèbre pour son pinot noir et plein de maisons de champagne : la ville de la carte postale de l’embauche, et des émeutes de 1911.' } },
+          { x: 823, y: 575, en: { tag: 'Aÿ', h: 'Aÿ', t: 'The grand cru of the Marne valley, famous for its pinot noir, and full of champagne houses: the town of the hiring postcard in Social geography 1, and of the 1911 riots.' }, fr: { tag: 'Aÿ', h: 'Aÿ', t: 'Le grand cru de la vallée de la Marne, célèbre pour son pinot noir et plein de maisons de champagne : la ville de la carte postale de l’embauche de la Géographie sociale 1, et des émeutes de 1911.' } },
           { x: 788, y: 732, anchor: 'end', en: { tag: 'Cramant', h: 'Cramant', t: 'Chardonnay country, on the Côte des Blancs, like its neighbours Avize, Oger and Le Mesnil. Our made-up label comes from here.' }, fr: { tag: 'Cramant', h: 'Cramant', t: 'Le pays du chardonnay, sur la Côte des Blancs, comme ses voisins Avize, Oger et Le Mesnil. Notre étiquette inventée vient d’ici.' } },
           { x: 832, y: 828, lab: 'down', anchor: 'start', en: { tag: 'Le Mesnil-sur-Oger', h: 'Le Mesnil-sur-Oger', t: 'The southernmost grand cru of the Côte des Blancs, and some of the most sought-after chardonnay in the world.' }, fr: { tag: 'Le Mesnil-sur-Oger', h: 'Le Mesnil-sur-Oger', t: 'Le grand cru le plus au sud de la Côte des Blancs, et l’un des chardonnays les plus recherchés au monde.' } } ],
         en: { h: 'The échelle des crus', t: 'Tap a village. For most of the 20th century the price of grapes was set village by village on a scale, the <i>échelle des crus</i>: 100 % for the best villages, the <b>grands crus</b> (the 17 dots), 90 to 99 % for about forty <b>premiers crus</b>. The scale no longer sets prices, but the names stayed on the labels.' },
         fr: { h: 'L’échelle des crus', t: 'Touchez un village. Pendant la plus grande partie du XX<sup>e</sup> siècle, le prix du raisin était fixé village par village sur une échelle, l’<i>échelle des crus</i> : 100 % pour les meilleurs villages, les <b>grands crus</b> (les 17 points), de 90 à 99 % pour une quarantaine de <b>premiers crus</b>. L’échelle ne fixe plus les prix, mais les noms sont restés sur les étiquettes.' } },
+      { type: 'flip', emoji: '🏷️',
+        en: { q: '« Grand cru » on a champagne label means…', a: 'All the grapes come from the 17 grand cru villages: the ones rated 100 % on the old échelle des crus.' },
+        fr: { q: '« Grand cru » sur une étiquette de champagne, ça veut dire…', a: 'Tous les raisins viennent des 17 villages grands crus : ceux notés 100 % sur l’ancienne échelle des crus.' } },
       { type: 'chart', credit: 'Data: SAFER, 2024 average prices',
         chart: { kind: 'bars', start: 0, unit: { en: '€/ha', fr: '€/ha' }, bars: [
           { v: 1121800, color: '#F2A900', en: { tag: 'Champagne vines', h: 'A hectare of Champagne: €1.1 million', t: 'The average price of a hectare of vines in Champagne in 2024, and much more in a grand cru. That is about the size of a rugby pitch. Few growers ever sell, and land usually passes down through families.' }, fr: { tag: 'Vignes de Champagne', h: 'Un hectare de Champagne : 1,1 million d’euros', t: 'Le prix moyen d’un hectare de vignes en Champagne en 2024, et bien davantage en grand cru. C’est à peu près la taille d’un terrain de rugby. Peu de vignerons vendent : la terre se transmet le plus souvent en famille.' } },
@@ -586,6 +604,15 @@ const HISTORY = [
           { v: 6400, color: '#8DB86B', en: { tag: 'French farmland', h: 'Ordinary farmland: €6,400', t: 'A hectare of fields and meadows in France: about 175 times less than a hectare of Champagne vines. Just over the edge of the appellation, the same chalk grows wheat and sugar beet.' }, fr: { tag: 'Terres agricoles', h: 'Une terre agricole ordinaire : 6 400 €', t: 'Un hectare de terres et prés en France : environ 175 fois moins qu’un hectare de vignes de Champagne. Juste au-delà de la limite de l’appellation, la même craie porte du blé et de la betterave.' } } ] },
         en: { h: 'What a hectare is worth', t: 'Tap a bar. The price of one hectare (10,000 m²), on the same scale.' },
         fr: { h: 'Ce que vaut un hectare', t: 'Touchez une barre. Le prix d’un hectare (10 000 m²), à la même échelle.' } },
+      { type: 'chart', credit: 'Data: Comité Champagne, 2025 shipments',
+        chart: { kind: 'bars', start: 0, unit: { en: 'million bottles', fr: 'millions de bouteilles' }, bars: [
+          { v: 114, color: '#F2A900', en: { tag: 'France', h: 'France: 114 million bottles', t: 'France is still the biggest single market: about 43 % of the 266 million bottles shipped in 2025. But more than half of all champagne now goes abroad.' }, fr: { tag: 'France', h: 'La France : 114 millions de bouteilles', t: 'La France reste le premier marché : environ 43 % des 266 millions de bouteilles expédiées en 2025. Mais plus de la moitié du champagne part désormais à l’étranger.' } },
+          { v: 26.5, color: '#F3C6C0', en: { tag: 'United States', h: 'The United States: 26.5 million', t: 'The first market abroad, ahead of the United Kingdom.' }, fr: { tag: 'États-Unis', h: 'Les États-Unis : 26,5 millions', t: 'Le premier marché à l’étranger, devant le Royaume-Uni.' } },
+          { v: 22.7, color: '#F3C6C0', en: { tag: 'United Kingdom', h: 'The United Kingdom: 22.7 million', t: 'The British have been faithful customers since the 18th century, and their taste for drier wines helped make <i>brut</i> the classic.' }, fr: { tag: 'Royaume-Uni', h: 'Le Royaume-Uni : 22,7 millions', t: 'Les Britanniques sont des clients fidèles depuis le XVIII<sup>e</sup> siècle, et leur goût pour les vins plus secs a aidé le <i>brut</i> à devenir le classique.' } },
+          { v: 13.3, color: '#F3C6C0', en: { tag: 'Japan', h: 'Japan: 13.3 million', t: 'The third market abroad, and the first in Asia.' }, fr: { tag: 'Japon', h: 'Le Japon : 13,3 millions', t: 'Le troisième marché à l’étranger, et le premier en Asie.' } },
+          { v: 89.5, color: '#8DB86B', en: { tag: 'Everywhere else', h: 'Everywhere else: 89.5 million', t: 'Well over a hundred other countries share the rest: Germany, Belgium, Italy, Australia… In all, 152 million bottles, 57 %, were shipped abroad in 2025.' }, fr: { tag: 'Ailleurs', h: 'Partout ailleurs : 89,5 millions', t: 'Bien plus d’une centaine d’autres pays se partagent le reste : l’Allemagne, la Belgique, l’Italie, l’Australie… En tout, 152 millions de bouteilles, 57 %, sont parties à l’étranger en 2025.' } } ] },
+        en: { h: 'Where the bottles go', t: 'Tap a bar. The 266 million bottles shipped in 2025, by country.' },
+        fr: { h: 'Où vont les bouteilles', t: 'Touchez une barre. Les 266 millions de bouteilles expédiées en 2025, par pays.' } },
       { type: 'timeline',
         en: { h: 'How the rules came about', t: 'Drag along the line. Growers and houses spent a century learning to share the region.' },
         fr: { h: 'Comment les règles sont nées', t: 'Faites glisser le long de la ligne. Vignerons et maisons ont mis un siècle à apprendre à partager la région.' },
@@ -605,9 +632,18 @@ const HISTORY = [
           { year: '2025', photo: 'history/harvest_photo.jpg', paint: 'history/harvest_paint.jpg', credit: 'Photo: Perguillaume · CC BY-SA 4.0 · Wikimedia Commons',
             en: { h: 'Today: sharing the harvest', t: 'Every summer, growers and houses agree in the Comité how many kilos of grapes per hectare may be sold that year, to match the bottles to the market: 9,000 kg in 2025, less when sales are slow.' },
             fr: { h: 'Aujourd’hui : partager la récolte', t: 'Chaque été, vignerons et maisons décident ensemble, au Comité, combien de kilos de raisins par hectare pourront être vendus cette année-là, pour ajuster les bouteilles au marché : 9 000 kg en 2025, moins quand les ventes ralentissent.' } } ] },
+      { type: 'quiz',
+        en: { q: 'Who decides each year how many kilos of grapes per hectare may be sold?', answer: 2, options: [
+          { t: 'The biggest champagne house', why: 'No single house decides: the houses must agree with the growers.' },
+          { t: 'The French government, on its own', why: 'The state signs it off, but the figure is agreed in Champagne itself.' },
+          { t: 'Growers and houses together, in the Comité Champagne', why: 'Yes! Since 1941 they sit around one table, and every summer they set the figure to match the bottles to the market.' } ] },
+        fr: { q: 'Qui décide chaque année combien de kilos de raisins par hectare pourront être vendus ?', answer: 2, options: [
+          { t: 'La plus grande maison de champagne', why: 'Aucune maison ne décide seule : les maisons doivent s’entendre avec les vignerons.' },
+          { t: 'L’État français, tout seul', why: 'L’État l’entérine, mais le chiffre se décide en Champagne même.' },
+          { t: 'Vignerons et maisons ensemble, au Comité Champagne', why: 'Oui ! Depuis 1941, ils siègent autour d’une même table, et chaque été ils fixent le chiffre pour ajuster les bouteilles au marché.' } ] } },
       { type: 'truth', truth: false,
-        en: { claim: 'These days most champagne grapes are picked by machine.', why: 'Myth! The rules require whole, undamaged bunches, so every grape in Champagne is still picked by hand: hence the 120,000 pickers.' },
-        fr: { claim: 'Aujourd’hui, la plupart des raisins de champagne sont vendangés à la machine.', why: 'Mythe ! Le règlement exige des grappes entières et intactes : en Champagne, chaque raisin est encore cueilli à la main. D’où les 120 000 vendangeurs.' } },
+        en: { claim: 'Most champagne is drunk in France.', why: 'Myth! France is the biggest single market, but in 2025 more than half the bottles, 152 million out of 266, were shipped abroad.' },
+        fr: { claim: 'La plupart du champagne se boit en France.', why: 'Mythe ! La France est le premier marché, mais en 2025 plus de la moitié des bouteilles, 152 millions sur 266, sont parties à l’étranger.' } },
       { type: 'quiz',
         en: { q: 'A label says « RM ». Who made this champagne?', answer: 2, options: [
           { t: 'A big house that buys its grapes', why: 'That would be NM, négociant-manipulant.' },
