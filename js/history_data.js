@@ -22,6 +22,9 @@
        kind 'profile' (pts [[km, m]], xMax, yMax, xStep, yStep, xLabel, yLabel): a river's long profile;
        kind 'trend' (x0, x1 years, y0, y1 days of the year, yTicks, yLabel, pts [[year, day]]): a line over the years;
        kind 'climo' (T[12] °C, P[12] mm, notes { month: { en, fr } }): a climate chart, one tappable item per month.
+       v1.89 (sg1): kind 'pies' (pies: [{ en, fr, slices: [{ v %, color, en: { tag, h, t }, fr }] }]), 'bars' (bars: [{ v,
+       color, en, fr }], unit), 'label' (lines, spots: a label drawn in code with tappable boxes), 'map' (img: a 1600×900
+       picture, dots: plain [x, y], labels, items = tappable villages). See history.js chart().
    Extras on read / timeline events: `plain` (a picture shown as it is, never painted), `diagram: true` (a painting with
    no photo), `marks` (labels, dots, arrows, outlines, lines and svg paths drawn in code over the picture, in a
    1600×900 frame; kinds label, dot, arrow, outline, line, path).
@@ -453,6 +456,142 @@ const HISTORY = [
           { t: 'La mer du Nord, par la Meuse', why: 'La Meuse coule plus à l’est, au-delà de l’Argonne.' },
           { t: 'La Manche, par la Vesle, l’Aisne, l’Oise et la Seine', why: 'Oui ! Quatre rivières, une mer, au Havre.' },
           { t: 'La Méditerranée, par le Rhône', why: 'Trop au sud : c’est là que s’écoule l’autre versant du plateau de Langres, par la Saône.' } ] } },
+    ],
+  },
+  /* v1.89 (4 Dec 2026): Social geography 1, « Vignerons et maisons ». Growers vs houses, the people of the year's work,
+     the label, the cru map, land prices, how the rules came about. The user's picks (4 Dec): ~14 pieces, week 3, Commons
+     photos repainted by Gemini (ART_PROMPTS_v2 § MM). Figures checked 4 Dec: Comité Champagne key-figure sheets (16,200–16,460
+     growers own and farm 90 % of the vineyard; houses ship 72 % of the volume, three-year average), SAFER 2024 land prices,
+     the 4,000 kg marc (2,050 L cuvée + 500 L taille), ~120,000 pickers, CIVC law of 12 April 1941, 17 grand cru villages.
+     The cru map is La carte's painted region map (images/map/region_painted.jpg, same projection: x = 347 + (lon − 3.70)
+     / 0.6 × 906, y = (49.305 − lat) / 0.39 × 900), villages from OpenStreetMap (Nominatim). The label is made up. */
+  {
+    id: 'sg1', icon: '🧑‍🌾', feature: '2027-01-12',
+    en: { title: 'Social geography 1: growers and houses', sub: 'Who grows it, who makes it, who sells it' },
+    fr: { title: 'Géographie sociale 1 : vignerons et maisons', sub: 'Qui la cultive, qui l’élabore, qui la vend' },
+    chunks: [
+      { type: 'chart', credit: 'Data: Comité Champagne, key figures (three-year average)',
+        chart: { kind: 'pies', start: 0, pies: [
+          { en: 'Who owns the vines', fr: 'À qui sont les vignes', slices: [
+            { v: 90, color: '#8DB86B',
+              en: { tag: 'Growers', h: 'The growers: 90 % of the vines', t: 'About 16,000 families of growers, the <i>vignerons</i>, own and farm nine-tenths of Champagne’s 34,000 hectares of vines. Most have only a few hectares, often in several small plots.' },
+              fr: { tag: 'Vignerons', h: 'Les vignerons : 90 % des vignes', t: 'Environ 16 000 familles de vignerons possèdent et cultivent les neuf dixièmes des 34 000 hectares de vignes de la Champagne. La plupart n’ont que quelques hectares, souvent en plusieurs petites parcelles.' } },
+            { v: 10, color: '#F2A900',
+              en: { tag: 'Houses', h: 'The houses: 10 % of the vines', t: 'The champagne houses, the <i>maisons</i>, about 400 of them, own only a tenth of the vineyard. So they must buy most of their grapes from the growers.' },
+              fr: { tag: 'Maisons', h: 'Les maisons : 10 % des vignes', t: 'Les maisons de champagne, environ 400, ne possèdent qu’un dixième du vignoble. Elles doivent donc acheter l’essentiel de leurs raisins aux vignerons.' } } ] },
+          { en: 'Who ships the bottles', fr: 'Qui expédie les bouteilles', slices: [
+            { v: 72, color: '#F2A900',
+              en: { tag: 'Houses', h: 'The houses: 72 % of the bottles', t: 'Turn the picture round: the houses ship almost three bottles in four, and most of the champagne sold abroad. That is the paradox: the land belongs to the growers, the market to the houses.' },
+              fr: { tag: 'Maisons', h: 'Les maisons : 72 % des bouteilles', t: 'Retournez le tableau : les maisons expédient près de trois bouteilles sur quatre, et l’essentiel du champagne vendu à l’étranger. C’est le paradoxe : la terre appartient aux vignerons, le marché aux maisons.' } },
+            { v: 28, color: '#8DB86B',
+              en: { tag: 'Growers & co-ops', h: 'Growers and co-ops: 28 %', t: 'Some growers make and sell their own champagne, and many belong to one of about 120 village co-operatives, which press, make and sell wine for their members.' },
+              fr: { tag: 'Vignerons et coopératives', h: 'Vignerons et coopératives : 28 %', t: 'Certains vignerons élaborent et vendent leur propre champagne, et beaucoup adhèrent à l’une des quelque 120 coopératives de village, qui pressent, élaborent et vendent le vin de leurs membres.' } } ] } ] },
+        en: { h: 'Two pies, one paradox', t: 'Tap a slice. On the left, who owns Champagne’s vines; on the right, who ships its bottles.' },
+        fr: { h: 'Deux camemberts, un paradoxe', t: 'Touchez une part. À gauche, à qui sont les vignes de Champagne ; à droite, qui expédie ses bouteilles.' } },
+      { type: 'read', photo: 'history/sg1_prune_photo.jpg', paint: 'history/sg1_prune_paint.jpg', credit: 'Photo: Deuxtroy · CC BY-SA 3.0 · Wikimedia Commons',
+        en: { h: 'The grower’s year starts in winter', t: 'From December to March, in the cold, every single vine is pruned by hand with secateurs: a grower may cut more than ten thousand vines a hectare. The rules allow only four ways of pruning, and the pruning decides how many bunches each vine will carry. Then come tying, trimming, spraying and mowing, all year round, until the harvest.' },
+        fr: { h: 'L’année du vigneron commence en hiver', t: 'De décembre à mars, dans le froid, chaque pied de vigne est taillé à la main, au sécateur : un vigneron peut tailler plus de dix mille pieds par hectare. Le règlement n’autorise que quatre façons de tailler, et la taille décide du nombre de grappes que portera chaque pied. Viennent ensuite le liage, le rognage, les traitements et la tonte, toute l’année, jusqu’aux vendanges.' } },
+      { type: 'quiz',
+        en: { q: 'About how many growers own vines in Champagne?', answer: 1, options: [
+          { t: 'About 1,600', why: 'Ten times more than that!' },
+          { t: 'About 16,000', why: 'Yes! Around 16,000 families share 34,000 hectares: about two hectares each, on average.' },
+          { t: 'About 160,000', why: 'Too many: that’s more like the number of pickers who come at harvest time.' } ] },
+        fr: { q: 'Combien de vignerons possèdent des vignes en Champagne, environ ?', answer: 1, options: [
+          { t: 'Environ 1 600', why: 'Dix fois plus que ça !' },
+          { t: 'Environ 16 000', why: 'Oui ! Quelque 16 000 familles se partagent 34 000 hectares : environ deux hectares chacune, en moyenne.' },
+          { t: 'Environ 160 000', why: 'Trop : c’est plutôt l’ordre de grandeur des vendangeurs qui arrivent au moment de la récolte.' } ] } },
+      { type: 'read', photo: 'history/sg1_hiring_photo.jpg', paint: 'history/sg1_hiring_paint.jpg', credit: 'Postcard, early 1900s · G. Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'Pickers wanted!', t: '« Singing and shivering with cold on the square, the pickers wait to be hired »: that is the caption of this old postcard from Aÿ, around 1900. Champagne is still picked entirely by hand, so every September about <b>120,000 seasonal pickers</b> arrive for two or three weeks: students, families, regulars who come back every year, workers from all over France and from abroad. Finding them all a bed is one of the region’s great headaches.' },
+        fr: { h: 'On cherche des vendangeurs !', t: '« Chantant et grelottant de froid sur la place, les vendangeurs attendent l’embauche » : c’est la légende de cette vieille carte postale d’Aÿ, vers 1900. Le champagne est encore entièrement vendangé à la main : chaque année, environ <b>120 000 saisonniers</b> arrivent pour deux ou trois semaines : étudiants, familles, habitués qui reviennent chaque année, travailleurs de toute la France et de l’étranger. Les loger tous est l’un des grands casse-têtes de la région.' } },
+      { type: 'flip', emoji: '🧺',
+        en: { q: 'In Champagne, a « hordon » is…', a: 'A team of pickers working one plot together: the cutters, and the porters who carry the full baskets to the end of the row.' },
+        fr: { q: 'En Champagne, un « hordon », c’est…', a: 'Une équipe de vendangeurs qui travaille ensemble une parcelle : les cueilleurs, et les porteurs qui emportent les paniers pleins au bout du rang.' } },
+      { type: 'read', photo: 'history/sg1_press_photo.jpg', paint: 'history/sg1_press_paint.jpg', credit: 'Postcard, E. Mulot, Reims, early 1900s · G. Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'The press house', t: 'The grapes go straight to a press house near the vines, to be pressed whole and fast, so that even the black pinot grapes give a clear juice. The traditional square wooden press, often called a <i>Coquard</i> after its maker, takes one load of exactly <b>4,000 kg</b>. Many growers bring their grapes here to sell them to a house, by the kilo.' },
+        fr: { h: 'Le pressoir', t: 'Les raisins partent aussitôt vers un pressoir près des vignes, pour être pressés entiers et vite : ainsi, même les raisins noirs du pinot donnent un jus clair. Le pressoir traditionnel, carré et en bois, souvent appelé <i>Coquard</i> du nom de son fabricant, prend une charge d’exactement <b>4 000 kg</b>. Beaucoup de vignerons y apportent leurs raisins pour les vendre à une maison, au kilo.' } },
+      { type: 'flip', emoji: '🍇',
+        en: { q: 'A « marc » of 4,000 kg of grapes gives…', a: '2,550 litres of juice, no more: the first 2,050 litres are the « cuvée », the finest; the last 500 litres are the « taille ».' },
+        fr: { q: 'Un « marc » de 4 000 kg de raisins donne…', a: '2 550 litres de jus, pas plus : les 2 050 premiers litres sont la « cuvée », la plus fine ; les 500 derniers, la « taille ».' } },
+      { type: 'read', photo: 'history/sg1_blend_photo.jpg', paint: 'history/sg1_blend_paint.jpg', credit: 'Postcard, about 1906 · G. Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'The art of the blend', t: 'In the houses’ cellars, the winter after the harvest, the <i>chef de cave</i> (cellar master) tastes the still new wines from dozens of villages, grapes and years, and blends them, the <i>assemblage</i>, so that each year’s bottle tastes like the house. Blending grapes from many growers is exactly why the houses buy from all over the region.' },
+        fr: { h: 'L’art de l’assemblage', t: 'Dans les caves des maisons, l’hiver qui suit les vendanges, le chef de cave goûte les vins clairs de dizaines de villages, de cépages et d’années, et les assemble pour que chaque année la bouteille ait le goût de la maison. Assembler les raisins de nombreux vignerons, c’est justement pourquoi les maisons achètent dans toute la région.' } },
+      { type: 'read', photo: 'history/sg1_riddle_photo.jpg', paint: 'history/sg1_riddle_paint.jpg', credit: 'Photo: Comité Champagne · CC BY-SA 3.0 · Wikimedia Commons',
+        en: { h: 'The riddlers', t: 'Down in the chalk cellars, the <i>remueurs</i> (riddlers) gave each bottle a quick twist every day for weeks, tilting it a little further each time, until the yeast slid down into the neck. A good riddler turned tens of thousands of bottles a day. Today machines called <i>gyropalettes</i> do most of it, but a few houses still riddle their finest bottles by hand.' },
+        fr: { h: 'Les remueurs', t: 'Au fond des caves de craie, les remueurs donnaient chaque jour, pendant des semaines, un petit tour à chaque bouteille, en l’inclinant un peu plus à chaque fois, jusqu’à ce que le dépôt glisse dans le goulot. Un bon remueur tournait des dizaines de milliers de bouteilles par jour. Aujourd’hui, des machines, les gyropalettes, font l’essentiel, mais quelques maisons remuent encore à la main leurs plus belles cuvées.' } },
+      { type: 'chart', credit: 'A made-up label · codes from the French rules on champagne labels',
+        chart: { kind: 'label', start: 4,
+          lines: [
+            { y: 225, s: 'CHAMPAGNE', cls: 'big' },
+            { y: 330, s: 'Famille B-W', cls: 'name' },
+            { y: 428, s: 'GRAND CRU', cls: 'mid' },
+            { y: 500, s: 'Blanc de Blancs' },
+            { y: 575, s: 'BRUT', cls: 'mid' },
+            { y: 665, s: 'RM 51234-001', cls: 'small' },
+            { y: 712, s: 'Élaboré par Famille B-W à Cramant · France', cls: 'small' },
+            { y: 760, s: '12 % vol · 75 cl', cls: 'small' } ],
+          spots: [
+            { x: 470, y: 270, w: 660, h: 82, en: { tag: 'The name', h: 'Whose champagne?', t: 'The brand: a house, a grower or a co-operative. This one is made up.' }, fr: { tag: 'Le nom', h: 'Le champagne de qui ?', t: 'La marque : une maison, un vigneron ou une coopérative. Celle-ci est inventée.' } },
+            { x: 580, y: 378, w: 440, h: 66, en: { tag: 'Grand cru', h: '« Grand cru »', t: 'All the grapes come from one or more of the 17 grand cru villages: see the map further on.' }, fr: { tag: 'Grand cru', h: '« Grand cru »', t: 'Tous les raisins viennent d’un ou plusieurs des 17 villages grands crus : voir la carte plus loin.' } },
+            { x: 690, y: 530, w: 220, h: 62, en: { tag: 'Brut', h: '« Brut »', t: 'How sweet it is: a little sugar, the <i>dosage</i>, is added at the end. Brut nature and extra brut are drier, brut is the classic, demi-sec is sweet.' }, fr: { tag: 'Brut', h: '« Brut »', t: 'Son degré de sucre : on ajoute à la fin un peu de sucre, le dosage. Brut nature et extra brut sont plus secs, le brut est le classique, le demi-sec est doux.' } },
+            { x: 395, y: 465, w: 810, h: 52, en: { tag: 'Blanc de blancs', h: '« Blanc de blancs »', t: 'Made only from white grapes, chardonnay: just what you would expect from Cramant, on the Côte des Blancs.' }, fr: { tag: 'Blanc de blancs', h: '« Blanc de blancs »', t: 'Fait uniquement de raisins blancs, le chardonnay : rien d’étonnant à Cramant, sur la Côte des Blancs.' } },
+            { x: 610, y: 630, w: 380, h: 50, en: { tag: 'RM', h: 'The two little letters', t: 'The key to who made it. <b>RM</b> (récoltant-manipulant): a grower who makes champagne from their own grapes. <b>NM</b> (négociant-manipulant): a house, which may buy its grapes. <b>CM</b> (coopérative de manipulation): a co-operative. <b>RC</b>: a grower selling champagne made by their co-op. <b>MA</b>: a buyer’s own brand, for a shop or a restaurant.' }, fr: { tag: 'RM', h: 'Les deux petites lettres', t: 'La clé de qui l’a fait. <b>RM</b> (récoltant-manipulant) : un vigneron qui élabore son champagne avec ses propres raisins. <b>NM</b> (négociant-manipulant) : une maison, qui peut acheter ses raisins. <b>CM</b> (coopérative de manipulation) : une coopérative. <b>RC</b> : un vigneron qui vend le champagne élaboré par sa coopérative. <b>MA</b> : une marque d’acheteur, pour un caviste ou un restaurant.' } } ] },
+        en: { h: 'Read the label', t: 'Tap the dotted boxes. The smallest print on a champagne label tells you the most.' },
+        fr: { h: 'Lire l’étiquette', t: 'Touchez les cadres en pointillés. Les plus petits caractères d’une étiquette de champagne en disent le plus.' } },
+      { type: 'chart', credit: 'Base: the painted map of La carte · © OpenStreetMap contributors',
+        chart: { kind: 'map', img: 'history/sg1_crus_map.jpg', start: 0,
+          dots: [[1060, 525], [815, 768], [1079, 304], [814, 644], [988, 441], [968, 340], [813, 809], [871, 650], [972, 258], [997, 249], [982, 592], [1047, 364]],
+          labels: [
+            { at: [848, 178], en: 'Reims', fr: 'Reims' },
+            { at: [700, 668], anchor: 'end', en: 'Épernay', fr: 'Épernay' },
+            { at: [860, 480], en: 'Montagne de Reims', fr: 'Montagne de Reims' },
+            { at: [560, 548], en: 'Vallée de la Marne', fr: 'Vallée de la Marne' },
+            { at: [900, 742], anchor: 'start', en: 'Côte des Blancs', fr: 'Côte des Blancs' } ] },
+        items: [
+          { x: 1018, y: 336, en: { tag: 'Verzenay', h: 'Verzenay', t: 'A grand cru of pinot noir on the Montagne de Reims, facing north: the surprise of physical geography 2. Its lighthouse stands among the vines.' }, fr: { tag: 'Verzenay', h: 'Verzenay', t: 'Un grand cru de pinot noir sur la Montagne de Reims, tourné vers le nord : la surprise de la géographie physique 2. Son phare se dresse au milieu des vignes.' } },
+          { x: 1023, y: 516, lab: 'down', en: { tag: 'Bouzy', h: 'Bouzy', t: 'Pinot noir again, on the Montagne’s south side. Bouzy is also known for a rare still red wine, <i>Bouzy rouge</i>.' }, fr: { tag: 'Bouzy', h: 'Bouzy', t: 'Encore du pinot noir, sur le versant sud de la Montagne. Bouzy est aussi connu pour un rare vin rouge tranquille, le <i>Bouzy rouge</i>.' } },
+          { x: 823, y: 575, en: { tag: 'Aÿ', h: 'Aÿ', t: 'The grand cru of the Marne valley, famous for its pinot noir, and full of champagne houses: the town of the hiring postcard, and of the 1911 riots.' }, fr: { tag: 'Aÿ', h: 'Aÿ', t: 'Le grand cru de la vallée de la Marne, célèbre pour son pinot noir et plein de maisons de champagne : la ville de la carte postale de l’embauche, et des émeutes de 1911.' } },
+          { x: 788, y: 732, anchor: 'end', en: { tag: 'Cramant', h: 'Cramant', t: 'Chardonnay country, on the Côte des Blancs, like its neighbours Avize, Oger and Le Mesnil. Our made-up label comes from here.' }, fr: { tag: 'Cramant', h: 'Cramant', t: 'Le pays du chardonnay, sur la Côte des Blancs, comme ses voisins Avize, Oger et Le Mesnil. Notre étiquette inventée vient d’ici.' } },
+          { x: 832, y: 828, lab: 'down', anchor: 'start', en: { tag: 'Le Mesnil-sur-Oger', h: 'Le Mesnil-sur-Oger', t: 'The southernmost grand cru of the Côte des Blancs, and some of the most sought-after chardonnay in the world.' }, fr: { tag: 'Le Mesnil-sur-Oger', h: 'Le Mesnil-sur-Oger', t: 'Le grand cru le plus au sud de la Côte des Blancs, et l’un des chardonnays les plus recherchés au monde.' } } ],
+        en: { h: 'The échelle des crus', t: 'Tap a village. For most of the 20th century the price of grapes was set village by village on a scale, the <i>échelle des crus</i>: 100 % for the best villages, the <b>grands crus</b> (the 17 dots), 90 to 99 % for about forty <b>premiers crus</b>. The scale no longer sets prices, but the names stayed on the labels.' },
+        fr: { h: 'L’échelle des crus', t: 'Touchez un village. Pendant la plus grande partie du XX<sup>e</sup> siècle, le prix du raisin était fixé village par village sur une échelle, l’<i>échelle des crus</i> : 100 % pour les meilleurs villages, les <b>grands crus</b> (les 17 points), de 90 à 99 % pour une quarantaine de <b>premiers crus</b>. L’échelle ne fixe plus les prix, mais les noms sont restés sur les étiquettes.' } },
+      { type: 'chart', credit: 'Data: SAFER, 2024 average prices',
+        chart: { kind: 'bars', start: 0, unit: { en: '€/ha', fr: '€/ha' }, bars: [
+          { v: 1121800, color: '#F2A900', en: { tag: 'Champagne vines', h: 'A hectare of Champagne: €1.1 million', t: 'The average price of a hectare of vines in Champagne in 2024, and much more in a grand cru. That is about the size of a rugby pitch. Few growers ever sell, and land usually passes down through families.' }, fr: { tag: 'Vignes de Champagne', h: 'Un hectare de Champagne : 1,1 million d’euros', t: 'Le prix moyen d’un hectare de vignes en Champagne en 2024, et bien davantage en grand cru. C’est à peu près la taille d’un terrain de rugby. Peu de vignerons vendent : la terre se transmet le plus souvent en famille.' } },
+          { v: 93800, color: '#F3C6C0', en: { tag: 'Other French AOP vines', h: 'Other appellation vines: €94,000', t: 'The average for all the other appellation vineyards of France: twelve times cheaper than Champagne.' }, fr: { tag: 'Autres vignes AOP', h: 'Les autres vignes d’appellation : 94 000 €', t: 'La moyenne de tous les autres vignobles d’appellation de France : douze fois moins cher que la Champagne.' } },
+          { v: 6400, color: '#8DB86B', en: { tag: 'French farmland', h: 'Ordinary farmland: €6,400', t: 'A hectare of fields and meadows in France: about 175 times less than a hectare of Champagne vines. Just over the edge of the appellation, the same chalk grows wheat and sugar beet.' }, fr: { tag: 'Terres agricoles', h: 'Une terre agricole ordinaire : 6 400 €', t: 'Un hectare de terres et prés en France : environ 175 fois moins qu’un hectare de vignes de Champagne. Juste au-delà de la limite de l’appellation, la même craie porte du blé et de la betterave.' } } ] },
+        en: { h: 'What a hectare is worth', t: 'Tap a bar. The price of one hectare (10,000 m²), on the same scale.' },
+        fr: { h: 'Ce que vaut un hectare', t: 'Touchez une barre. Le prix d’un hectare (10 000 m²), à la même échelle.' } },
+      { type: 'timeline',
+        en: { h: 'How the rules came about', t: 'Drag along the line. Growers and houses spent a century learning to share the region.' },
+        fr: { h: 'Comment les règles sont nées', t: 'Faites glisser le long de la ligne. Vignerons et maisons ont mis un siècle à apprendre à partager la région.' },
+        events: [
+          { year: '1902', plain: 'history/sg1_1902_poster.jpg', credit: 'Poster: Leonetto Cappiello, 1902 · public domain · Wikimedia Commons',
+            en: { h: 'Growers band together', t: '« Pur champagne »: a poster by Leonetto Cappiello for an association of growers from Damery and Épernay. Growers were organising to sell their own wine, and to fight fake champagne made from grapes brought in from elsewhere.' },
+            fr: { h: 'Les vignerons s’unissent', t: '« Pur champagne » : une affiche de Leonetto Cappiello pour une association de vignerons de Damery et d’Épernay. Les vignerons s’organisaient pour vendre leur propre vin, et contre le faux champagne fait de raisins venus d’ailleurs.' } },
+          { year: '1911', photo: 'history/sg1_1911_photo.jpg', paint: 'history/sg1_1911_paint.jpg', credit: 'Photo, 1911 · public domain · Wikimedia Commons',
+            en: { h: 'The revolt', t: 'A 1908 decree drew Champagne’s borders around the Marne and the Aisne, but left out the Aube. In 1911 the Marne growers rioted against fraud, and against letting the Aube in; in April, cellars in Aÿ were burnt. Meanwhile the women and men of the Aube, here, marched to be included.' },
+            fr: { h: 'La révolte', t: 'Un décret de 1908 trace les limites de la Champagne autour de la Marne et de l’Aisne, mais laisse l’Aube dehors. En 1911, les vignerons de la Marne se révoltent contre la fraude, et contre l’entrée de l’Aube ; en avril, des caves brûlent à Aÿ. Pendant ce temps, les vigneronnes et vignerons de l’Aube, ici, défilent pour en faire partie.' } },
+          { year: '1927', photo: 'history/tl_1927_photo.jpg', paint: 'history/tl_1927_paint.jpg', credit: 'Photo: Pline · CC BY-SA 3.0 · Wikimedia Commons',
+            en: { h: 'One map for everyone', t: 'A law fixes the Champagne area for good, the Aube included: about 320 villages, the same map as today.' },
+            fr: { h: 'Une carte pour tous', t: 'Une loi fixe pour de bon l’aire de la Champagne, Aube comprise : environ 320 villages, la même carte qu’aujourd’hui.' } },
+          { year: '1941', photo: 'history/sg1_press_photo.jpg', paint: 'history/sg1_press_paint.jpg', credit: 'Postcard, E. Mulot, Reims · G. Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+            en: { h: 'Around one table', t: 'On 12 April 1941, in the middle of the war, growers and houses set up a joint committee, the <b>CIVC</b>, today’s Comité Champagne: the first body of its kind in France, with Maurice Doyard for the growers and Robert-Jean de Vogüé for the houses.' },
+            fr: { h: 'Autour d’une même table', t: 'Le 12 avril 1941, en pleine guerre, vignerons et maisons créent un comité commun, le <b>CIVC</b>, l’actuel Comité Champagne : le premier organisme de ce genre en France, avec Maurice Doyard pour les vignerons et Robert-Jean de Vogüé pour les maisons.' } },
+          { year: '2025', photo: 'history/harvest_photo.jpg', paint: 'history/harvest_paint.jpg', credit: 'Photo: Perguillaume · CC BY-SA 4.0 · Wikimedia Commons',
+            en: { h: 'Today: sharing the harvest', t: 'Every summer, growers and houses agree in the Comité how many kilos of grapes per hectare may be sold that year, to match the bottles to the market: 9,000 kg in 2025, less when sales are slow.' },
+            fr: { h: 'Aujourd’hui : partager la récolte', t: 'Chaque été, vignerons et maisons décident ensemble, au Comité, combien de kilos de raisins par hectare pourront être vendus cette année-là, pour ajuster les bouteilles au marché : 9 000 kg en 2025, moins quand les ventes ralentissent.' } } ] },
+      { type: 'truth', truth: false,
+        en: { claim: 'These days most champagne grapes are picked by machine.', why: 'Myth! The rules require whole, undamaged bunches, so every grape in Champagne is still picked by hand: hence the 120,000 pickers.' },
+        fr: { claim: 'Aujourd’hui, la plupart des raisins de champagne sont vendangés à la machine.', why: 'Mythe ! Le règlement exige des grappes entières et intactes : en Champagne, chaque raisin est encore cueilli à la main. D’où les 120 000 vendangeurs.' } },
+      { type: 'quiz',
+        en: { q: 'A label says « RM ». Who made this champagne?', answer: 2, options: [
+          { t: 'A big house that buys its grapes', why: 'That would be NM, négociant-manipulant.' },
+          { t: 'A village co-operative', why: 'That would be CM, coopérative de manipulation.' },
+          { t: 'A grower, from their own grapes', why: 'Yes! Récoltant-manipulant: grown and made by the same family.' } ] },
+        fr: { q: 'Une étiquette porte « RM ». Qui a élaboré ce champagne ?', answer: 2, options: [
+          { t: 'Une grande maison qui achète ses raisins', why: 'Ce serait NM, négociant-manipulant.' },
+          { t: 'Une coopérative de village', why: 'Ce serait CM, coopérative de manipulation.' },
+          { t: 'Un vigneron, avec ses propres raisins', why: 'Oui ! Récoltant-manipulant : cultivé et élaboré par la même famille.' } ] } },
     ],
   },
 ];

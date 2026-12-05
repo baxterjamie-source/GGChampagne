@@ -421,6 +421,28 @@ html, body {
 .ch-item:focus-visible .ch-dot { stroke: var(--gold-hi); }
 .ch-tag { font: 700 32px var(--sans); fill: #FBF5E9; paint-order: stroke; stroke: rgba(20,20,16,.9); stroke-width: 7px; }
 .ch-item.on .ch-tag { fill: var(--gold-hi); }
+/* v1.89 (sg1): pies, bars, a champagne label, a map of villages */
+.ch-pietitle { font: 700 40px var(--serif); fill: var(--gold-hi); opacity: 1; }
+.ch-slice { stroke: #141410; stroke-width: 6; transition: transform .25s, filter .25s; transform-box: fill-box; transform-origin: center; }
+.ch-slicegrp.on .ch-slice { filter: drop-shadow(0 0 14px rgba(242,169,0,.75)); stroke: var(--gold-hi); }
+.ch-slicegrp:not(.on) .ch-slice { opacity: .8; }
+.ch-pct { font: 800 40px var(--sans); fill: #141410; pointer-events: none; }
+.ch-rowlab { font: 700 34px var(--sans); fill: #FBF5E9; }
+.ch-rowgrp.on .ch-rowlab { fill: var(--gold-hi); }
+.ch-hbar { opacity: .82; transition: opacity .2s; }
+.ch-rowgrp.on .ch-hbar { opacity: 1; filter: drop-shadow(0 0 12px rgba(242,169,0,.7)); }
+.ch-val { font: 700 32px var(--sans); fill: #E8C872; } .ch-val.in { fill: #141410; }
+.lb-card { fill: #FBF5E9; stroke: var(--gold); stroke-width: 10; }
+.lb-rule { fill: none; stroke: var(--gold); stroke-width: 3; }
+.lb-text { font: 600 34px var(--serif); fill: #1E3B2C; }
+.lb-text.big { font: 700 92px var(--serif); letter-spacing: 6px; fill: #141410; }
+.lb-text.name { font: italic 700 62px var(--serif); fill: #8A2B3A; }
+.lb-text.mid { font: 700 46px var(--serif); letter-spacing: 3px; }
+.lb-text.small { font: 500 26px var(--sans); fill: #3a3a30; }
+.lb-hot { fill: rgba(242,169,0,.06); stroke: var(--orange); stroke-width: 4; stroke-dasharray: 12 10; opacity: .55; transition: all .2s; }
+.lb-spot.on .lb-hot { fill: rgba(242,169,0,.18); opacity: 1; stroke-dasharray: none; }
+.ch-mdot { fill: var(--gold-hi); stroke: #3a2c18; stroke-width: 3; }
+.ch-maplab { font: italic 700 30px var(--serif); fill: #3a2c18; paint-order: stroke; stroke: rgba(251,245,233,.85); stroke-width: 7px; }
 .hist-flip { min-height: 230px; }
 .hist-flip .back .fr { font-size: 1.35rem; }
 .hist-flip .face .say-pair { margin: 8px 0 0; }

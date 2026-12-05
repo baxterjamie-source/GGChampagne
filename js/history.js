@@ -497,7 +497,9 @@ const History = (() => {
          'profile' a river's long profile: { pts: [[km, m], …], xMax, yMax, xStep, yStep, xLabel: { en, fr }, yLabel: { en, fr } }
          'climo'   a climograph: { T: [12 × °C], P: [12 × mm], place: { en, fr } } (rain at twice the temperature scale, as
                    geographers draw them); every month is tappable, items not needed (notes?: { monthIndex: { en, fr } })
-         'trend'   a dated line: { pts: [[year, dayOfYear], …], x0, x1, y0, y1 (days of year), yTicks: [doy, …], yLabel } */
+         'trend'   a dated line: { pts: [[year, dayOfYear], …], x0, x1, y0, y1 (days of year), yTicks: [doy, …], yLabel }
+         v1.89 (sg1): 'pies' (donuts, tap a slice), 'bars' (horizontal bars, tap a row), 'label' (a champagne label drawn in
+         code, tap its parts), 'map' (a map picture with tappable villages): see each branch below */
     chart(c, box, l) {
       const t = c[l], C = c.chart, fr = l === 'fr';
       box.append(el('h2', '', nb(t.h)), el('p', 'en small', nb(t.t)));
@@ -509,7 +511,7 @@ const History = (() => {
       const MONL = fr ? ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       const num = v => fr ? String(v).replace('.', ',') : String(v);
       const doyLabel = d => { const dt = new Date(Date.UTC(2001, 0, d)); return fr ? `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}` : `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}`; };
-      let svg = '', items = c.items || [];
+      let svg = '', items = c.items || [], custom = false;   // custom: the kind draws its own tappable items (v1.89)
       const axisX = (x) => `<line class="ch-axis" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/>`;
       if (C.kind === 'profile') {
         const sx = v => X0 + v / C.xMax * (X1 - X0), sy = v => Y0 - v / C.yMax * (Y0 - Y1);
@@ -535,8 +537,58 @@ const History = (() => {
         svg += `<path class="ch-temp" d="M${C.T.map((v, k) => `${(X0 + k * w + w / 2).toFixed(1)},${sT(v).toFixed(1)}`).join(' L')}"/>` + axisX();
         items = C.T.map((v, k) => ({ px: X0 + k * w + w / 2, py: sT(v), month: k,
           [l]: { h: MONL[k][0].toUpperCase() + MONL[k].slice(1), t: (fr ? `${num(v)} °C en moyenne · ${num(C.P[k])} mm de pluie` : `${v} °C on average · ${C.P[k]} mm of rain`) + ((C.notes || {})[k] ? ' ' + C.notes[k][l] : '') } }));
+      } else if (C.kind === 'pies') {
+        /* v1.89 (sg1): side-by-side donuts. pies: [{ en, fr (titles), slices: [{ v (%), color, en: { tag, h, t }, fr }] }];
+           every slice is tappable (items come from the slices, in order) */
+        custom = true; items = [];
+        const n = C.pies.length, R = 255, r0 = 120, cy = 480;
+        C.pies.forEach((pie, pi) => {
+          const cx = 1600 * (pi + 0.5) / n;
+          svg += `<text class="ch-label ch-pietitle" x="${cx}" y="120" text-anchor="middle">${esc(pie[l])}</text>`;
+          let a = -Math.PI / 2;
+          for (const s of pie.slices) {
+            const a1 = a + s.v / 100 * Math.PI * 2, big = a1 - a > Math.PI ? 1 : 0, P = (rr, t) => `${(cx + rr * Math.cos(t)).toFixed(1)},${(cy + rr * Math.sin(t)).toFixed(1)}`;
+            const mid = (a + a1) / 2, k = items.length;
+            const d = `M${P(R, a)} A${R},${R} 0 ${big} 1 ${P(R, a1)} L${P(r0, a1)} A${r0},${r0} 0 ${big} 0 ${P(r0, a)} Z`;
+            const [tx, ty] = P((R + r0) / 2, mid).split(',');
+            svg += `<g class="ch-item ch-slicegrp" data-k="${k}" tabindex="0"><path class="ch-slice" d="${d}" style="fill:${s.color}"/>` +
+              `<text class="ch-pct" x="${tx}" y="${+ty + 14}" text-anchor="middle">${num(s.v)} %</text>` +
+              `<text class="ch-tag" x="${P(R + 60, mid).split(',')[0]}" y="${+P(R + 60, mid).split(',')[1] + 12}" text-anchor="${Math.cos(mid) > 0.25 ? 'start' : Math.cos(mid) < -0.25 ? 'end' : 'middle'}">${esc(s[l].tag)}</text></g>`;
+            items.push(s); a = a1;
+          }
+        });
+      } else if (C.kind === 'bars') {
+        /* v1.89 (sg1): horizontal bars on one scale. bars: [{ v, color?, en: { tag, h, t }, fr }], unit: { en, fr }, max?;
+           each row is tappable. The tiniest bar still shows as a sliver, on purpose */
+        custom = true; items = C.bars;
+        const max = C.max || Math.max(...C.bars.map(b => b.v)), BX0 = 600, BX1 = 1500, rowH = Math.min(190, 640 / C.bars.length);
+        const fmt = v => (fr ? v.toLocaleString('fr-FR') : v.toLocaleString('en-GB')).replace(/ | /g, fr ? ' ' : ',');
+        C.bars.forEach((b, k) => {
+          const y = 150 + k * rowH, w = Math.max(6, b.v / max * (BX1 - BX0)), h = rowH * 0.5;
+          svg += `<g class="ch-item ch-rowgrp" data-k="${k}" tabindex="0"><rect class="ch-hit" x="40" y="${y - 10}" width="1540" height="${rowH - 10}"/>` +
+            `<text class="ch-rowlab" x="${BX0 - 30}" y="${y + h / 2 + 12}" text-anchor="end">${esc(b[l].tag)}</text>` +
+            `<rect class="ch-hbar" x="${BX0}" y="${y}" width="${w}" height="${h}" rx="8" style="fill:${b.color || 'var(--gold-hi)'}"/>` +
+            (w > BX1 - BX0 - 360
+              ? `<text class="ch-val in" x="${BX0 + w - 24}" y="${y + h / 2 + 12}" text-anchor="end">${fmt(b.v)} ${esc(C.unit[l])}</text></g>`
+              : `<text class="ch-val" x="${BX0 + w + 20}" y="${y + h / 2 + 12}">${fmt(b.v)} ${esc(C.unit[l])}</text></g>`);
+        });
+        svg += `<line class="ch-axis" x1="${BX0}" y1="130" x2="${BX0}" y2="${150 + C.bars.length * rowH - 20}"/>`;
+      } else if (C.kind === 'label') {
+        /* v1.89 (sg1): a champagne label drawn in code (made-up grower), with tappable parts.
+           lines: [{ y, s (text, same in both languages: it is French on the label), cls }], spots: [{ x, y, w, h, en: { tag, h, t }, fr }] */
+        custom = true; items = C.spots;
+        svg += `<rect class="lb-card" x="300" y="90" width="1000" height="720" rx="40"/><rect class="lb-rule" x="330" y="120" width="940" height="660" rx="26"/>`;
+        svg += C.lines.map(t => `<text class="lb-text ${t.cls || ''}" x="800" y="${t.y}" text-anchor="middle">${esc(t.s)}</text>`).join('');
+        svg += C.spots.map((s, k) => `<g class="ch-item lb-spot" data-k="${k}" tabindex="0"><rect class="lb-hot" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="14"/>` +
+          `<circle class="ch-dot" cx="${s.x + s.w + 4}" cy="${s.y + 4}" r="13"/></g>`).join('');
+      } else if (C.kind === 'map') {
+        /* v1.89 (sg1): a map picture (images/…, 1600×900) with plain dots (no tap) and tappable items { x, y, en: { tag, h, t }, fr } */
+        svg += `<image href="${assetUrl('images/' + C.img)}" x="0" y="0" width="1600" height="900"/>`;
+        svg += (C.dots || []).map(d => `<circle class="ch-mdot" cx="${d[0]}" cy="${d[1]}" r="10"/>`).join('');
+        svg += (C.labels || []).map(t => `<text class="ch-maplab" x="${t.at[0]}" y="${t.at[1]}" text-anchor="${t.anchor || 'middle'}">${esc(t[l])}</text>`).join('');
+        items = items.map(it => ({ ...it, px: it.x, py: it.y }));
       }
-      svg += items.map((it, k) => {
+      if (!custom) svg += items.map((it, k) => {
         const tag = it.month != null ? '' : esc((it[l] || {}).tag || ''), up = it.lab !== 'down';
         return `<g class="ch-item" data-k="${k}" tabindex="0"><circle class="ch-hit" cx="${it.px}" cy="${it.py}" r="${it.month != null ? 46 : 34}"/><circle class="ch-dot" cx="${it.px}" cy="${it.py}" r="13"/>` +
           (tag ? `<text class="ch-tag" x="${it.px}" y="${it.py + (up ? -30 : 58)}" text-anchor="${it.anchor || 'middle'}">${tag}</text>` : '') + '</g>';
