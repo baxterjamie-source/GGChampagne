@@ -663,7 +663,7 @@ const HISTORY = [
      Bazancourt-Pomacle ~1,000 direct jobs; UNESCO 2015 three parts; BIVB 2024 ~32,300 ha, ~200 M bottles; BNIC ~88,000 ha,
      166 M bottles in 2024. Paintings: ART_PROMPTS_v2 § NN. No house is named (the map pins uncork houses later). */
   {
-    id: 'sg3', icon: '🏙️', feature: '2027-02-02',
+    id: 'sg3', icon: '🏙️', feature: '2027-02-09',
     en: { title: 'Social geography 3: towns, work and landscapes', sub: 'Two towns, a plain of beet, a world of bottles' },
     fr: { title: 'Géographie sociale 3 : villes, travail et paysages', sub: 'Deux villes, une plaine de betteraves, un monde de bouteilles' },
     chunks: [
