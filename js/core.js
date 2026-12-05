@@ -84,6 +84,7 @@ const ASSET_FILES = {
   chairBackSide: 'props/bistro_chair_back_rotated.jfif', // from behind, three-quarter, facing right (side shots)
   // (props/bistro_chair_front.jfif, straight from the front, is kept for later; not loaded yet)
   table: 'props/bistro_table.jpg',
+  tableOpen: 'props/bistro_table_open.jpg',            // v1.91: the menu scene (bottle open, cork beside it, no glasses)
   // painted scenery for the side-on vineyard drive (shot 0 and friends)
   scSky: 'scenery/shot0/sky.jfif',
   scFar: 'scenery/shot0/far_hills.jfif',
@@ -220,17 +221,23 @@ function keyMagenta(img, tight = false) {
 }
 
 /* Crop a keyed canvas to the box around its visible pixels. */
-function trimAlpha(src, min = 24) {
+function alphaBox(src, min = 24) {
   const w = src.width, h = src.height, p = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   let x0 = w, y0 = h, x1 = 0, y1 = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (p[(y * w + x) * 4 + 3] < min) continue;
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
-  if (x1 < x0) return src;
-  const c = makeCanvas(x1 - x0 + 1, y1 - y0 + 1);
-  c.getContext('2d').drawImage(src, -x0, -y0);
+  return x1 < x0 ? null : { x0, y0, x1, y1 };
+}
+function cropBox(src, b) {
+  const c = makeCanvas(b.x1 - b.x0 + 1, b.y1 - b.y0 + 1);
+  c.getContext('2d').drawImage(src, -b.x0, -b.y0);
   return c;
+}
+function trimAlpha(src, min = 24) {
+  const b = alphaBox(src, min);
+  return b ? cropBox(src, b) : src;
 }
 
 /* Make a strip tile seamlessly: cross-fade its right end over its left end. */
@@ -362,7 +369,18 @@ function finishAssets() {
   A.chair = trimAlpha(keyMagenta(RAW.chair));
   A.chairBack = trimAlpha(keyMagenta(RAW.chairBack));
   A.chairBackSide = trimAlpha(keyMagenta(RAW.chairBackSide));
-  A.table = trimAlpha(keyMagenta(RAW.table));
+  { // v1.91: the menu scene's table has the OPENED bottle, its cork beside it and no glasses (S & J hold them).
+    // Same painting edited by Gemini (pixel-aligned), so it's cut with the closed table's box, taller only by the
+    // vapour above the neck; tableOpenK keeps the table itself the same size when drawn.
+    const tk = keyMagenta(RAW.table), tb = alphaBox(tk);
+    A.table = tb ? cropBox(tk, tb) : tk;
+    if (RAW.tableOpen && tb) {
+      const ok = keyMagenta(RAW.tableOpen), ob = alphaBox(ok) || tb;
+      const box = { x0: tb.x0, x1: tb.x1, y1: tb.y1, y0: Math.min(tb.y0, ob.y0) };
+      A.tableOpen = cropBox(ok, box);
+      A.tableOpenK = (box.y1 - box.y0 + 1) / (tb.y1 - tb.y0 + 1);
+    }
+  }
 
   // painted scenery layers
   A.scSky = RAW.scSky;

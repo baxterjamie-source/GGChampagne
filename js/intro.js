@@ -1034,7 +1034,7 @@ const SHOTS = [
       // (user: same place across the frame, 15% smaller, dropped by a quarter of its height;
       //  then 27 Nov: another 20% smaller and dropped straight down a bit more, the feet well out of sight)
       const m = h * 0.595 * 0.8, cx = 1330, gy = VIEW.bottom + h * 0.2;
-      drawSetTable(ctx, cx, gy - 0.12 * m, m * 0.9);                         // 0.75 m further: a touch higher, smaller
+      drawSetTable(ctx, cx, gy - 0.12 * m, m * 0.9, true);                   // 0.75 m further: a touch higher, smaller; v1.91: bottle open, no glasses
       drawSetChair(ctx, cx - SET.chairZ * m * 1.15, gy, m, 1, 'back');
       drawSetChair(ctx, cx + SET.chairZ * m * 1.15, gy, m, 1, 'back');
       const intro = U.easeOut(U.clamp(t / 0.9));

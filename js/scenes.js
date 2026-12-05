@@ -687,8 +687,8 @@ function drawChair(ctx, x, y, s, flip = 1, tip = 0, view = 'front3q') {
   ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
 }
-function drawTable(ctx, x, y, s) {
-  const img = A.table, h = TABLE_H, w = img.width * h / img.height;
+function drawTable(ctx, x, y, s, open = false) {
+  const o = open && A.tableOpen, img = o ? A.tableOpen : A.table, h = TABLE_H * (o ? A.tableOpenK : 1), w = img.width * h / img.height;
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
@@ -792,9 +792,9 @@ function drawChairProfile(ctx, x, y, s) {
   for (const [rx, ry] of [[-73, -284], [-67, -236]]) { ctx.beginPath(); ctx.arc(rx, ry, 2.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
-function drawSetTable(ctx, x, y, pxPerM) {
+function drawSetTable(ctx, x, y, pxPerM, open = false) {
   groundShadow(ctx, x, y, 0.42 * pxPerM, 0.4);
-  drawTable(ctx, x, y, SET.tableM * pxPerM / TABLE_H);
+  drawTable(ctx, x, y, SET.tableM * pxPerM / TABLE_H, open);
 }
 // From the back seat, looking ahead (+x). `dist` = metres from the camera to the chairs. The horizon in
 // the clearing picture sits at y 294; the camera is 1.15 m up. Chairs show their backs; the table is beyond.
