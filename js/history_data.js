@@ -813,7 +813,7 @@ const HISTORY = [
      (Smithsonian), Rockefeller money for the roof. Paintings: ART_PROMPTS_v2 § PP. Front line drawn by hand from the
      1915–18 positions (Chemin des Dames → Berry-au-Bac → Brimont → Berru → Prunay → Auberive → Tahure → Argonne), approximate. */
   {
-    id: 'ww1', icon: '🕊️', feature: '2027-03-02',
+    id: 'ww1', icon: '🕊️', feature: '2027-04-20'   /* v1.100: moved from week 9 to week 16 (history chapters in date order, the user 6 Dec) */,
     en: { title: 'War years 1: the Great War, 1914–1918', sub: 'Reims on the front line' },
     fr: { title: 'Les années de guerre 1 : la Grande Guerre, 1914-1918', sub: 'Reims sur la ligne de front' },
     chunks: [
@@ -882,7 +882,7 @@ const HISTORY = [
      schoolhouse » is a press nickname (the museum) → « a red-brick school »; Berlin signing 8 May; Te Deum 8 July 1962.
      Paintings: ART_PROMPTS_v2 § QQ. Piece 6 has no picture of its own yet: it borrows the cellar painting of piece 2. */
   {
-    id: 'ww2', icon: '🔔', feature: '2027-03-09',
+    id: 'ww2', icon: '🔔', feature: '2027-04-27'   /* v1.100: week 17 (was 10) */,
     en: { title: 'War years 2: the Second World War, 1939–1945', sub: 'Occupied, resisting, and the end of the war in Reims' },
     fr: { title: 'Les années de guerre 2 : la Seconde Guerre mondiale, 1939-1945', sub: 'L’occupation, la résistance, et la fin de la guerre à Reims' },
     chunks: [
