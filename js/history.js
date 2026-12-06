@@ -259,6 +259,11 @@ const History = (() => {
         <pattern id="p-sand" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#e6c98a"/><circle cx="5" cy="6" r="2" fill="#a8823e"/><circle cx="16" cy="15" r="2" fill="#a8823e"/><circle cx="14" cy="4" r="1.3" fill="#a8823e"/></pattern>
         <pattern id="p-chalk" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#f7f4ec"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#d9d2c0" stroke-width="2" fill="none"/><path d="M12 6 l3 7" stroke="#8a6a3a" stroke-width="2.5"/></pattern>
         <pattern id="p-chalk2" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#ebe5d4"/><path d="M0 30H60M30 0V15M0 15H60M0 15V30" stroke="#cfc6b0" stroke-width="2" fill="none"/><path d="M41 19 a4 4 0 1 0 0.1 0" stroke="#8a6a3a" stroke-width="2" fill="none"/></pattern>
+        <pattern id="p-gold" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#E8C872"/></pattern>
+        <pattern id="p-rose" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#F3C6C0"/></pattern>
+        <pattern id="p-sage" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#B9D3A0"/></pattern>
+        <pattern id="p-apricot" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#F2B36B"/></pattern>
+        <pattern id="p-paper" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#F7F4EC"/></pattern>
         <pattern id="p-limestone" width="60" height="36" patternUnits="userSpaceOnUse"><rect width="60" height="36" fill="#d6c59c"/><path d="M0 18H60M0 36H60M20 0V18M50 18V36" stroke="#9d8a5f" stroke-width="2.5" fill="none"/><path d="M0 27H60" stroke="#b9a476" stroke-width="2" stroke-dasharray="7 6"/></pattern>
       </defs>`;
 
@@ -397,13 +402,16 @@ const History = (() => {
         let p; do { p = [...Array(n).keys()].sort(() => Math.random() - .5); } while (p.every((v, k) => v === RIGHT[k]));
         c._slot = p; c._stack = [];
       }
-      const W = 380, SC = 66, X0 = 880, BASE = 872;
+      // v1.99: optional c.w (piece width) and c.font (label size) for word pieces (ww2's events); the jumble's rows
+      // close up when there are more of them, so the last piece stays inside the frame
+      const W = c.w || 380, SC = 66, X0 = 880, BASE = 872;
       const H = L.map(x => x.h * SC);
-      const SLOT = k => [30 + (k % 2) * 410 + (k % 3) * 12, 60 + Math.floor(k / 2) * 390 + (k % 2) * 50];
+      const ROWS = Math.ceil(n / 2), STEP = Math.min(390, (820 - Math.max(...H) - 50) / Math.max(1, ROWS - 1));
+      const SLOT = k => [30 + (k % 2) * 410 + (k % 3) * 12, 60 + Math.floor(k / 2) * STEP + (k % 2) * 50];
       const ROT = [-6, 5, 3, -4, 6, -3];
       const lab = x => esc(x[l].short || x[l].h);
       fig.innerHTML = `<svg class="ord-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">${COL_PAT}` +
-        L.map((x, k) => `<g class="ord-piece" data-k="${k}" tabindex="0" role="button" aria-label="${lab(x)}"><rect width="${W}" height="${H[k]}" rx="8" fill="url(#p-${x.fill})"/><text class="ord-name" x="${W / 2}" y="${H[k] / 2 + 12}" text-anchor="middle">${lab(x)}</text></g>`).join('') +
+        L.map((x, k) => `<g class="ord-piece" data-k="${k}" tabindex="0" role="button" aria-label="${lab(x)}"><rect width="${W}" height="${H[k]}" rx="8" fill="url(#p-${x.fill})"/><text class="ord-name" x="${W / 2}" y="${H[k] / 2 + (c.font ? c.font * .36 : 12)}" text-anchor="middle"${c.font ? ` style="font-size:${c.font}px"` : ''}>${lab(x)}</text></g>`).join('') +
         `<g class="ord-ages"></g></svg>`;
       const G = [...fig.querySelectorAll('.ord-piece')];
       const layout = () => {

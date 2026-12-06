@@ -869,4 +869,69 @@ const HISTORY = [
         fr: { claim: 'Reims a été occupée par les Allemands pendant toute la guerre.', why: 'Mythe ! Les troupes allemandes n’ont tenu Reims qu’environ neuf jours, du 4 au 12 septembre 1914. Ensuite, la ville est restée française, mais a vécu quatre ans sur la ligne de front, sous les obus.' } },
     ],
   },
+  /* v1.99 (6 Dec 2026): War years 2, « La Seconde Guerre mondiale », 1939–1945 (outline approved as is, 5 Dec; facts
+     checked on the web 5 Dec, see MENU_IDEAS). Core ideas the checks test: (1) this time Reims and Épernay were occupied
+     for four years, June 1940 → August 1944, the opposite of 1914–18 (quiz 3); (2) the champagne world protected its wine
+     and resisted: false walls, poorer wine for the occupier, the Resistance in the cellars (flip 5); (3) the war in Europe
+     ended in Reims, 7 May 1945 (order 7, myth 10). Facts: Germans in Reims, Épernay, Châlons 11–14 June 1940 (Musée de la
+     Résistance en ligne); Klaebisch, a wine man before the war, sonderführer for champagne; quota « hundreds of thousands
+     of bottles a week » (sources give 400,000 or 500,000, no primary source); false walls and mislabelled bottles
+     (Kladstrup, Wine & War); de Vogüé arrested 24 Nov 1943 in Klaebisch's office, death sentence commuted, deported 1944,
+     freed 1945 (histoire-et-memoire51; UMC); Épernay freed 28 Aug, Reims 30 Aug 1944, US Third Army; surrender 7 May 1945,
+     2:41 am, Jodl, map room of the Collège moderne et technique (SHAEF), fighting to stop 8 May 23:01; « little red
+     schoolhouse » is a press nickname (the museum) → « a red-brick school »; Berlin signing 8 May; Te Deum 8 July 1962.
+     Paintings: ART_PROMPTS_v2 § QQ. Piece 6 has no picture of its own yet: it borrows the cellar painting of piece 2. */
+  {
+    id: 'ww2', icon: '🔔', feature: '2027-03-09',
+    en: { title: 'War years 2: the Second World War, 1939–1945', sub: 'Occupied, resisting, and the end of the war in Reims' },
+    fr: { title: 'Les années de guerre 2 : la Seconde Guerre mondiale, 1939-1945', sub: 'L’occupation, la résistance, et la fin de la guerre à Reims' },
+    chunks: [
+      { type: 'read', photo: 'history/ww2_exodus_photo.jpg', paint: 'history/ww2_exodus_paint.jpg', credit: 'Photo: Tritschler, 19 June 1940 · Bundesarchiv Bild 146-1971-083-01 · CC BY-SA 3.0 DE · Wikimedia Commons',
+        en: { h: 'The exodus, June 1940', t: 'In May 1940 the German army broke through the French lines, and in a few weeks <b>millions of people</b> fled south along the roads, by car, by cart, on bicycles and on foot, with whatever they could carry. Champagne’s towns and villages emptied. Between <b>11 and 14 June 1940</b> German troops entered Reims, Épernay and Châlons. This time there was no front line outside the city: Champagne was <b>occupied</b>, and would stay occupied for four years.' },
+        fr: { h: 'L’exode, juin 1940', t: 'En mai 1940, l’armée allemande perce les lignes françaises, et en quelques semaines des <b>millions de personnes</b> fuient vers le sud sur les routes, en voiture, en charrette, à vélo et à pied, avec ce qu’elles peuvent emporter. Les villes et les villages de Champagne se vident. Entre le <b>11 et le 14 juin 1940</b>, les troupes allemandes entrent à Reims, à Épernay et à Châlons. Cette fois, pas de ligne de front aux portes de la ville : la Champagne est <b>occupée</b>, et le restera quatre ans.' } },
+      { type: 'read', photo: 'history/ww2_hidden_photo.jpg', paint: 'history/ww2_hidden_paint.jpg', credit: 'Photo, 1930–60 · Rijksmuseum RP-F-F19890 · CC0 · Wikimedia Commons',
+        en: { h: 'Hiding the treasure', t: 'Before the Germans arrived, champagne makers and growers raced to save their best wine. Down in the chalk cellars they stacked their finest bottles at the end of a gallery and <b>built a new wall</b> in front of them, made to look as if it had always been there. Some of these false walls were so well done that the bottles behind them stayed hidden for the whole war.' },
+        fr: { h: 'Cacher le trésor', t: 'Avant l’arrivée des Allemands, maisons et vignerons se dépêchent de sauver leurs meilleurs vins. Au fond des caves de craie, ils empilent leurs plus belles bouteilles au bout d’une galerie et <b>montent un mur neuf</b> devant elles, fait pour avoir l’air d’avoir toujours été là. Certains de ces faux murs étaient si réussis que les bouteilles cachées derrière le sont restées toute la guerre.' } },
+      { type: 'quiz',
+        en: { q: 'How was this war different for Reims from 1914–1918?', answer: 2, options: [
+          { t: 'It was on the front line again, shelled for four years', why: 'That was the First World War. In 1940 the front swept past in a few weeks.' },
+          { t: 'The Germans never reached it', why: 'They did: German troops entered Reims in June 1940.' },
+          { t: 'It was occupied by the Germans for four years', why: 'Yes! In 1914–18 Reims stayed French but was shelled; in 1940–44 it was not shelled to ruins, but it was occupied.' } ] },
+        fr: { q: 'En quoi cette guerre a-t-elle été différente de 1914-1918 pour Reims ?', answer: 2, options: [
+          { t: 'Elle était de nouveau sur le front, bombardée pendant quatre ans', why: 'Ça, c’était la Première Guerre mondiale. En 1940, le front est passé en quelques semaines.' },
+          { t: 'Les Allemands ne l’ont jamais atteinte', why: 'Si : les troupes allemandes sont entrées dans Reims en juin 1940.' },
+          { t: 'Elle a été occupée par les Allemands pendant quatre ans', why: 'Oui ! En 1914-1918, Reims est restée française mais a été bombardée ; en 1940-1944, elle n’a pas été réduite en ruines, mais elle a été occupée.' } ] } },
+      { type: 'read', photo: 'history/ww2_quota_photo.jpg', paint: 'history/ww2_quota_paint.jpg', credit: 'Photo, 1930–60 · Rijksmuseum RP-F-F19887 · CC0 · Wikimedia Commons',
+        en: { h: 'The « Weinführer »', t: 'Berlin sent a wine merchant in uniform to Reims, <b>Otto Klaebisch</b>, to take champagne for the German army and its leaders. The champagne makers nicknamed him the « Weinführer ». His orders came to <b>hundreds of thousands of bottles a week</b>, carried off in crates from the cellars. The makers did what they could: they sent their <b>poorest wine</b>, and some slipped it into bottles labelled as something better.' },
+        fr: { h: 'Le « Weinführer »', t: 'Berlin envoie à Reims un marchand de vin en uniforme, <b>Otto Klaebisch</b>, chargé de prendre du champagne pour l’armée allemande et ses chefs. Les producteurs le surnomment le « Weinführer ». Ses commandes atteignent des <b>centaines de milliers de bouteilles par semaine</b>, emportées en caisses depuis les caves. Les producteurs font ce qu’ils peuvent : ils envoient leur <b>vin le moins bon</b>, et certains le glissent dans des bouteilles étiquetées comme un vin meilleur.' } },
+      { type: 'flip', emoji: '🧱',
+        en: { q: 'How did champagne makers keep their best wine from the occupiers?', a: 'They hid it behind false walls in the chalk cellars, and they filled the Germans’ orders with their poorest wine, sometimes under a better label.' },
+        fr: { q: 'Comment les producteurs ont-ils gardé leurs meilleurs vins hors de portée de l’occupant ?', a: 'Ils les ont cachés derrière de faux murs dans les caves de craie, et ils ont rempli les commandes allemandes avec leur vin le moins bon, parfois sous une meilleure étiquette.' } },
+      { type: 'read', plain: 'history/ww2_hidden_paint.jpg',
+        en: { h: 'Resistance in the cellars', t: 'Miles of galleries under Reims and Épernay made good hiding places, and the Resistance used them for weapons, radios and people on the run. At the head of the champagne makers’ committee was <b>Robert-Jean de Vogüé</b>, who stood up to Klaebisch. On <b>24 November 1943</b> he was arrested in Klaebisch’s own office. He was sentenced to death; the sentence was changed to prison and in 1944 he was sent to camps in Germany. He survived, and was freed in 1945.' },
+        fr: { h: 'La Résistance dans les caves', t: 'Les kilomètres de galeries sous Reims et Épernay font de bonnes cachettes, et la Résistance s’en sert pour des armes, des radios et des personnes en fuite. À la tête du comité des producteurs de champagne se trouve <b>Robert-Jean de Vogüé</b>, qui tient tête à Klaebisch. Le <b>24 novembre 1943</b>, il est arrêté dans le bureau même de Klaebisch. Condamné à mort, il voit sa peine commuée, puis il est déporté en 1944 dans des camps en Allemagne. Il survit et est libéré en 1945.' } },
+      { type: 'order', w: 440, font: 42,
+        layers: [
+          { h: 2, fill: 'gold', age: { en: '7 May 1945', fr: '7 mai 1945' }, en: { short: 'Reims surrender' }, fr: { short: 'Reddition à Reims' } },
+          { h: 2, fill: 'sage', age: { en: 'August 1944', fr: 'août 1944' }, en: { short: 'Liberation' }, fr: { short: 'La Libération' } },
+          { h: 2, fill: 'rose', age: { en: 'November 1943', fr: 'novembre 1943' }, en: { short: 'De Vogüé arrested' }, fr: { short: 'De Vogüé arrêté' } },
+          { h: 2, fill: 'apricot', age: { en: '1940–1944', fr: '1940-1944' }, en: { short: 'Bottle quotas' }, fr: { short: 'Les quotas' } },
+          { h: 2, fill: 'paper', age: { en: 'June 1940', fr: 'juin 1940' }, en: { short: 'The exodus' }, fr: { short: 'L’exode' } } ],
+        en: { h: 'Put the war in order', t: 'Five moments of the war in Champagne, jumbled. Tap them to stack them in the order they happened: the first one you tap goes at the bottom. Tap a stacked one to lift it off.',
+          ok: 'From the bottom up: the exodus of June 1940, four years of quotas, de Vogüé’s arrest in 1943, the Liberation in August 1944, and the end of the war in Europe, signed in Reims.',
+          no: 'The earliest goes at the bottom. The ones with a red edge are in the wrong place: tap one to lift it off.' },
+        fr: { h: 'Remettez la guerre dans l’ordre', t: 'Cinq moments de la guerre en Champagne, mélangés. Touchez-les pour les empiler dans l’ordre où ils se sont passés : le premier touché va en bas. Touchez un moment empilé pour le retirer.',
+          ok: 'De bas en haut : l’exode de juin 1940, quatre ans de quotas, l’arrestation de de Vogüé en 1943, la Libération en août 1944, et la fin de la guerre en Europe, signée à Reims.',
+          no: 'Le plus ancien va en bas. Ceux qui sont bordés de rouge ne sont pas à leur place : touchez-en un pour le retirer.' } },
+      { type: 'read', photo: 'history/ww2_liberation_photo.jpg', paint: 'history/ww2_liberation_paint.jpg', credit: 'Photo: 30 August 1944, Reims · photographer unknown · uploaded by G. Garitan · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'Liberation, August 1944', t: 'In the summer of 1944, after the landings in Normandy, General Patton’s <b>US Third Army</b> raced east towards the Marne. Épernay was freed on <b>28 August</b>, and two days later, on <b>30 August 1944</b>, American tanks like this one rolled into Reims. After four years, the occupation of Champagne was over.' },
+        fr: { h: 'La Libération, août 1944', t: 'À l’été 1944, après le débarquement de Normandie, la <b>3e armée américaine</b> du général Patton fonce vers l’est, jusqu’à la Marne. Épernay est libérée le <b>28 août</b>, et deux jours plus tard, le <b>30 août 1944</b>, des chars américains comme celui-ci entrent dans Reims. Après quatre ans, l’occupation de la Champagne est finie.' } },
+      { type: 'read', photo: 'history/ww2_surrender_photo.jpg', paint: 'history/ww2_surrender_paint.jpg', credit: 'Photo: US Army, 7 May 1945 · US National Archives 195338 · public domain · Wikimedia Commons',
+        en: { h: '7 May 1945, 2:41 am: the war in Europe ends in Reims', t: 'General Eisenhower had made his headquarters in a <b>red-brick technical school</b> near Reims station. There, in a classroom turned map room, at <b>2:41 in the morning of 7 May 1945</b>, General Jodl signed Germany’s <b>unconditional surrender</b>. The fighting was to stop at one minute past eleven on the night of 8 May. The room is kept just as it was: today it is the <b>Musée de la Reddition</b>, the Surrender Museum.' },
+        fr: { h: '7 mai 1945, 2 h 41 : la guerre en Europe s’achève à Reims', t: 'Le général Eisenhower avait installé son quartier général dans une <b>école technique en brique rouge</b>, près de la gare de Reims. C’est là, dans une salle de classe devenue salle des cartes, qu’à <b>2 h 41 du matin, le 7 mai 1945</b>, le général Jodl signe la <b>capitulation sans conditions</b> de l’Allemagne. Les combats doivent cesser le 8 mai à 23 h 01. La salle est restée telle quelle : c’est aujourd’hui le <b>musée de la Reddition</b>.' } },
+      { type: 'truth', truth: false,
+        en: { claim: 'The Second World War in Europe ended with a surrender signed in Berlin.', why: 'Myth, mostly! The surrender was first signed in Reims, on 7 May 1945. Stalin wanted a ceremony of his own, so it was signed again in Berlin on 8 May, the date most of Europe remembers. Reims has a last chapter too: on 8 July 1962, de Gaulle and the German chancellor Adenauer attended a mass of reconciliation together in Reims cathedral.' },
+        fr: { claim: 'La Seconde Guerre mondiale en Europe s’est terminée par une capitulation signée à Berlin.', why: 'Plutôt un mythe ! La capitulation a d’abord été signée à Reims, le 7 mai 1945. Staline voulait sa propre cérémonie : elle a donc été signée une seconde fois à Berlin, le 8 mai, la date dont se souvient presque toute l’Europe. Reims a aussi un dernier chapitre : le 8 juillet 1962, de Gaulle et le chancelier allemand Adenauer assistent ensemble à une messe de réconciliation dans la cathédrale de Reims.' } },
+    ],
+  },
 ];
