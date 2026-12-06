@@ -226,7 +226,7 @@ const History = (() => {
     clearTimeout(paintTimer);
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const body = page.querySelector('.hist-body');
-    body.innerHTML = ''; body.className = 'hist-body ' + c.type;
+    body.innerHTML = ''; body.className = 'hist-body ' + (c.type === 'truth' && c.paint ? 'read truth-pic' : c.type);   // v1.101: a « true or myth » with a picture takes the read layout
     const side = el('div', 'hist-side');
     const text = el('div', 'hist-text');
     let lang = 'en';
@@ -238,7 +238,7 @@ const History = (() => {
     foot.querySelector('.next').onclick = () => go(i + 1);
     side.append(langSwitch(l => draw(l)), text, foot);   // v1.79: late-bound, so the marks wrapper below is used too
     let fig = null;
-    if (c.type === 'read' || c.type === 'section') fig = picture(c);
+    if (c.type === 'read' || c.type === 'section' || (c.type === 'truth' && c.paint)) fig = picture(c);
     if (c.type === 'timeline') fig = el('figure', 'hist-pic painted no-photo tl-pic');
     if (c.type === 'column') fig = el('figure', 'hist-pic painted no-photo col-pic');   // v1.79: drawn in code
     if (c.type === 'chart') fig = el('figure', 'hist-pic painted no-photo col-pic ch-pic');   // v1.80: a chart, drawn in code
