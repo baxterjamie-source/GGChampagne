@@ -864,6 +864,82 @@ const HISTORY = [
         fr: { h: 'Le pont vers les rois', t: 'L’Empire romain d’Occident prend fin au Ve siècle, et les Francs s’installent dans le nord de la Gaule. À Noël, en <b>496</b> selon la tradition, l’évêque de Reims, <b>Remi</b>, baptise le roi franc <b>Clovis</b> dans son église de Reims. Ce moment relie la Reims romaine aux rois de France : pendant plus de mille ans, ils viendront se faire sacrer à Reims. C’est l’histoire du prochain chapitre.' } },
     ],
   },
+  /* v1.102 (6 Dec 2026): Medieval 1, « Le sacre », the kings of Reims, ~496–1825 (sketch v2 approved 6 Dec, MENU_IDEAS).
+     Week 10. Core ideas the checks test: (1) Reims became the city where French kings were made, because Clovis was baptised
+     there (quiz 3, flip 8); (2) the anointing, the « sacre », was the heart of the rite (order 5, flip 8); (3) not every king
+     was crowned there (myth 10). Facts checked 6 Dec (web): the dove legend first told by Hincmar, 9th c. (« legend »);
+     ampulla smashed 1793, a new one for 1825 (Wikipedia « Coronation of the French monarch »); cathedral begun 1211 after the
+     1210 fire, ~2,300 statues (France.fr), Smiling Angel ~1236–45; order of the rite: night at the Palace of Tau, oath,
+     anointing, crown, feast (Wikipedia; Jackson, Vive le Roi!, 1984, to read); Joan of Arc beside the altar 17 July 1429
+     (Britannica); Louis the Pious crowned emperor in Reims 816; Reims fixed from Henri I (1027); Louis VIII 1223 first in the
+     new cathedral; Louis XIV 7 June 1654; Charles X 29 May 1825, the last; « about 30 » kings (33/29/25 by who counts);
+     Louis VI at Orléans 1108, Henri IV at Chartres 27 Feb 1594; champagne wine at the coronations at least from 1575 (UMC).
+     Paintings ART_PROMPTS_v2 § SS1–SS4; the timeline (9) reuses them. Map (2) = PG2's rivers map. */
+  {
+    id: 'sac', icon: '👑', feature: '2027-03-09',
+    en: { title: 'Medieval 1: the coronation, the kings of Reims', sub: 'Why the kings of France were made in Reims' },
+    fr: { title: 'Le Moyen Âge 1 : le sacre des rois à Reims', sub: 'Pourquoi les rois de France étaient faits à Reims' },
+    chunks: [
+      { type: 'read', photo: 'history/sac_ampulla_photo.jpg', paint: 'history/sac_ampulla_paint.jpg', credit: 'Photo: Tangopaso · public domain · Wikimedia Commons',
+        en: { h: 'The Holy Ampulla', t: 'The Romans chapter ended with Bishop Remi baptising King Clovis in Reims, around <b>496</b>. A <b>legend</b>, first written down by Archbishop Hincmar about 350 years later, adds that there was no holy oil to hand, so <b>a dove flew down from heaven</b> with a little flask of it: the <b>Holy Ampulla</b>. For centuries the kings of France were anointed with a drop of that oil. The flask was smashed in the Revolution, in 1793; this golden reliquary, with its little dove on top, holds the one made for the last coronation, in 1825.' },
+        fr: { h: 'La Sainte Ampoule', t: 'Le chapitre des Romains se terminait sur le baptême du roi Clovis par l’évêque Remi, à Reims, vers <b>496</b>. Une <b>légende</b>, écrite pour la première fois par l’archevêque Hincmar quelque 350 ans plus tard, raconte qu’il n’y avait pas d’huile sainte sous la main : <b>une colombe descendit du ciel</b> avec une petite fiole, la <b>Sainte Ampoule</b>. Pendant des siècles, les rois de France ont été oints d’une goutte de cette huile. La fiole a été brisée à la Révolution, en 1793 ; ce reliquaire doré, avec sa petite colombe, abrite celle faite pour le dernier sacre, en 1825.' } },
+      { type: 'chart', credit: 'Base: OpenStreetMap contributors (ODbL) · rivers in blue',
+        chart: { kind: 'map', img: 'history/geo2_rivers_map.jpg', start: 0,
+          labels: [ { at: [650, 515], en: 'Seine', fr: 'Seine' }, { at: [700, 262], en: 'Marne', fr: 'Marne' } ] },
+        items: [
+          { x: 860, y: 140, en: { tag: 'Reims', h: 'Reims: where kings were made', t: 'The city of Clovis’s baptism. From the 11th century almost every king of France came here to be anointed and crowned, in the cathedral.' }, fr: { tag: 'Reims', h: 'Reims : là où l’on faisait les rois', t: 'La ville du baptême de Clovis. À partir du XI<sup>e</sup> siècle, presque tous les rois de France viennent y être sacrés et couronnés, dans la cathédrale.' } },
+          { x: 418, y: 272, anchor: 'end', en: { tag: 'Saint-Denis', h: 'Saint-Denis: where kings were buried', t: 'Just north of Paris, the abbey of Saint-Denis was the kings’ burial place. Its abbot also kept other treasures for the coronation and brought them to Reims.' }, fr: { tag: 'Saint-Denis', h: 'Saint-Denis : là où l’on enterrait les rois', t: 'Juste au nord de Paris, l’abbaye de Saint-Denis était la nécropole des rois. Son abbé gardait aussi d’autres objets du sacre et les apportait à Reims.' } },
+          { x: 415, y: 306, lab: 'down', en: { tag: 'Paris', h: 'Paris: where kings lived', t: 'The capital, where the king held court. About 130 km from Reims: a journey of several days for a royal procession.' }, fr: { tag: 'Paris', h: 'Paris : là où vivaient les rois', t: 'La capitale, où le roi tenait sa cour. À environ 130 km de Reims : plusieurs jours de voyage pour un cortège royal.' } } ],
+        en: { h: 'Crowned in Reims, buried at Saint-Denis', t: 'Tap a town. A king of France lived in Paris, was crowned in Reims, and was buried at Saint-Denis.' },
+        fr: { h: 'Sacré à Reims, enterré à Saint-Denis', t: 'Touchez une ville. Un roi de France vivait à Paris, était sacré à Reims et enterré à Saint-Denis.' } },
+      { type: 'quiz',
+        en: { q: 'Why were the kings of France crowned in Reims?', answer: 0, options: [
+          { t: 'Because Clovis, the first Christian king of the Franks, was baptised there', why: 'Yes! Reims was where the line of Christian kings began, and the Holy Ampulla was kept there.' },
+          { t: 'Because Reims was the capital', why: 'No: the kings lived mostly in Paris. Reims was where they were made, not where they ruled.' },
+          { t: 'Because it had the biggest cathedral in France', why: 'The coronations came first: the great cathedral was built for them, from 1211.' } ] },
+        fr: { q: 'Pourquoi les rois de France étaient-ils sacrés à Reims ?', answer: 0, options: [
+          { t: 'Parce que Clovis, premier roi chrétien des Francs, y avait été baptisé', why: 'Oui ! C’est à Reims que commençait la lignée des rois chrétiens, et la Sainte Ampoule y était gardée.' },
+          { t: 'Parce que Reims était la capitale', why: 'Non : les rois vivaient surtout à Paris. Reims, c’est là où on les faisait rois, pas là où ils régnaient.' },
+          { t: 'Parce qu’elle avait la plus grande cathédrale de France', why: 'Les sacres sont venus d’abord : la grande cathédrale a été construite pour eux, à partir de 1211.' } ] } },
+      { type: 'read', photo: 'history/sac_cathedral_photo.jpg', paint: 'history/sac_cathedral_paint.jpg', credit: 'Photo: The Crazy Tourist · CC BY-SA 4.0 · Wikimedia Commons',
+        en: { h: 'A cathedral built for kings', t: 'In 1210 a fire destroyed the old cathedral of Reims. The first stone of a new one was laid in <b>May 1211</b>, and it was built for the coronations: a long nave for the processions, and a west front covered with saints and kings. It has about <b>2,300 statues</b>. Look for the <b>Smiling Angel</b> by the left-hand doorway, carved in the 1230s or 1240s: it has become the symbol of Reims.' },
+        fr: { h: 'Une cathédrale bâtie pour les rois', t: 'En 1210, un incendie détruit l’ancienne cathédrale de Reims. La première pierre d’une nouvelle est posée en <b>mai 1211</b>, et elle est construite pour les sacres : une longue nef pour les processions, et une façade couverte de saints et de rois. Elle compte environ <b>2 300 statues</b>. Cherchez l’<b>Ange au sourire</b> près du portail de gauche, sculpté dans les années 1230 ou 1240 : il est devenu le symbole de Reims.' } },
+      { type: 'order', w: 460, font: 40,
+        layers: [
+          { h: 2, fill: 'gold', age: { en: 'step 5', fr: 'étape 5' }, en: { short: 'The great feast' }, fr: { short: 'Le grand festin' } },
+          { h: 2, fill: 'apricot', age: { en: 'step 4', fr: 'étape 4' }, en: { short: 'The crown' }, fr: { short: 'La couronne' } },
+          { h: 2, fill: 'rose', age: { en: 'step 3', fr: 'étape 3' }, en: { short: 'The anointing' }, fr: { short: 'L’onction' } },
+          { h: 2, fill: 'sage', age: { en: 'step 2', fr: 'étape 2' }, en: { short: 'The oath' }, fr: { short: 'Le serment' } },
+          { h: 2, fill: 'paper', age: { en: 'step 1', fr: 'étape 1' }, en: { short: 'A night at the palace' }, fr: { short: 'Une nuit au palais' } } ],
+        en: { h: 'The coronation, step by step', t: 'A coronation could last five hours. Here are five of its moments, jumbled. Tap them to stack them in order: the first one you tap goes at the bottom.',
+          ok: 'From the bottom up: the king slept at the archbishop’s palace; in the cathedral he swore to protect the Church and his people; he was anointed with oil from the Holy Ampulla, the « sacre » itself, the moment that made him king; then he was crowned; and the day ended with a great feast at the palace.',
+          no: 'The first moment goes at the bottom. The ones with a red edge are out of place: tap one to lift it off.' },
+        fr: { h: 'Le sacre, étape par étape', t: 'Un sacre pouvait durer cinq heures. Voici cinq de ses moments, mélangés. Touchez-les pour les empiler dans l’ordre : le premier touché va en bas.',
+          ok: 'De bas en haut : le roi dort au palais de l’archevêque ; dans la cathédrale, il jure de protéger l’Église et son peuple ; il est oint avec l’huile de la Sainte Ampoule, le « sacre » lui-même, le moment qui le fait roi ; puis il est couronné ; et la journée se termine par un grand festin au palais.',
+          no: 'Le premier moment va en bas. Ceux bordés de rouge ne sont pas à leur place : touchez-en un pour le retirer.' } },
+      { type: 'read', photo: 'history/sac_joan_photo.jpg', paint: 'history/sac_joan_paint.jpg', credit: 'Painting: Jean-Auguste-Dominique Ingres, 1854 · Louvre · public domain · Wikimedia Commons',
+        en: { h: 'Joan of Arc, 17 July 1429', t: 'In the Hundred Years’ War the English and their Burgundian allies held Reims, and Charles VII was still not truly king: he had never been anointed. In 1429 a young woman from Lorraine, <b>Joan of Arc</b>, raised the siege of Orléans and then led him all the way to Reims. On <b>17 July 1429</b> Charles was crowned in the cathedral, with Joan standing near the altar holding her banner. From then on, everyone could see he was the true king. Her statue on horseback stands by the cathedral today.' },
+        fr: { h: 'Jeanne d’Arc, 17 juillet 1429', t: 'Pendant la guerre de Cent Ans, les Anglais et leurs alliés bourguignons tiennent Reims, et Charles VII n’est toujours pas vraiment roi : il n’a jamais été sacré. En 1429, une jeune Lorraine, <b>Jeanne d’Arc</b>, délivre Orléans, puis le conduit jusqu’à Reims. Le <b>17 juillet 1429</b>, Charles est sacré dans la cathédrale, Jeanne debout près de l’autel avec son étendard. Désormais, tout le monde voit en lui le vrai roi. Sa statue équestre se dresse aujourd’hui près de la cathédrale.' } },
+      { type: 'read', photo: 'history/sac_tau_photo.jpg', paint: 'history/sac_tau_paint.jpg', credit: 'Photo: DXR · CC BY-SA 3.0 · Wikimedia Commons',
+        en: { h: 'The Palace of Tau', t: 'Beside the cathedral stands the archbishops’ palace, the <b>Palace of Tau</b>. The king slept here the night before his coronation, and afterwards the court sat down to the great feast in its banqueting hall. Champagne’s own wine was served at the coronations, at least from 1575. Today the palace is a museum: its treasures include the <b>reliquary of the Holy Ampulla</b> and a jewel said to have belonged to Charlemagne, the « Talisman of Charlemagne ».' },
+        fr: { h: 'Le palais du Tau', t: 'À côté de la cathédrale se trouve le palais des archevêques, le <b>palais du Tau</b>. Le roi y dormait la veille du sacre, et la cour s’y retrouvait ensuite pour le grand festin, dans la salle du Festin. Le vin de Champagne était servi aux sacres, au moins depuis 1575. Aujourd’hui, le palais est un musée : parmi ses trésors, le <b>reliquaire de la Sainte Ampoule</b> et un bijou qu’on dit avoir appartenu à Charlemagne, le « talisman de Charlemagne ».' } },
+      { type: 'flip', emoji: '👑',
+        en: { q: 'What made a medieval king of France truly king?', a: 'Being anointed in Reims with oil from the Holy Ampulla: the « sacre ». That is why Joan of Arc led Charles VII all the way to Reims in 1429.' },
+        fr: { q: 'Qu’est-ce qui faisait vraiment d’un roi de France médiéval un roi ?', a: 'Être oint à Reims avec l’huile de la Sainte Ampoule : le « sacre ». C’est pour cela que Jeanne d’Arc a conduit Charles VII jusqu’à Reims en 1429.' } },
+      { type: 'timeline',
+        en: { h: 'A thousand years of coronations', t: 'Slide or tap the years. About 30 kings were crowned in Reims, from 816 to 1825.' },
+        fr: { h: 'Mille ans de sacres', t: 'Faites glisser ou touchez les années. Une trentaine de rois ont été sacrés à Reims, de 816 à 1825.' },
+        events: [
+          { year: '816', plain: 'history/sac_ampulla_paint.jpg', en: { h: 'An emperor in Reims', t: 'The pope came to Reims to crown Louis the Pious, Charlemagne’s son, as emperor: the first of the great coronations here.' }, fr: { h: 'Un empereur à Reims', t: 'Le pape vient à Reims couronner Louis le Pieux, fils de Charlemagne, empereur : le premier des grands sacres rémois.' } },
+          { year: '1027', plain: 'history/sac_tau_paint.jpg', en: { h: 'Reims for good', t: 'Henri I was crowned in Reims, and from then on Reims was the place, with very few exceptions.' }, fr: { h: 'Reims, pour de bon', t: 'Henri I<sup>er</sup> est sacré à Reims, et à partir de là c’est toujours Reims, à de rares exceptions près.' } },
+          { year: '1223', plain: 'history/sac_cathedral_paint.jpg', en: { h: 'The new cathedral', t: 'Louis VIII was the first king crowned in the new Gothic cathedral, still being built around him.' }, fr: { h: 'La nouvelle cathédrale', t: 'Louis VIII est le premier roi sacré dans la nouvelle cathédrale gothique, encore en chantier autour de lui.' } },
+          { year: '1654', plain: 'history/sac_tau_paint.jpg', en: { h: 'The Sun King', t: 'On 7 June 1654 the young Louis XIV, aged 15, was anointed and crowned in Reims.' }, fr: { h: 'Le Roi-Soleil', t: 'Le 7 juin 1654, le jeune Louis XIV, 15 ans, est sacré à Reims.' } },
+          { year: '1825', plain: 'history/sac_ampulla_paint.jpg', en: { h: 'The very last', t: 'On 29 May 1825 Charles X was the last king of France crowned in Reims, with a new Holy Ampulla made for the day.' }, fr: { h: 'Le tout dernier', t: 'Le 29 mai 1825, Charles X est le dernier roi de France sacré à Reims, avec une nouvelle Sainte Ampoule faite pour l’occasion.' } } ] },
+      { type: 'truth', truth: false,
+        en: { claim: 'Every king of France was crowned in Reims.', why: 'Myth! Almost all of them, but not quite. Louis VI was crowned at Orléans in 1108, and Henri IV at Chartres in 1594, because his enemies held Reims. Napoleon, an emperor rather than a king, was crowned in Notre-Dame de Paris in 1804, and two of the last kings, Louis XVIII and Louis-Philippe, were never crowned at all.' },
+        fr: { claim: 'Tous les rois de France ont été sacrés à Reims.', why: 'Mythe ! Presque tous, mais pas tout à fait. Louis VI a été sacré à Orléans en 1108, et Henri IV à Chartres en 1594, car ses ennemis tenaient Reims. Napoléon, empereur et non roi, a été sacré à Notre-Dame de Paris en 1804, et deux des derniers rois, Louis XVIII et Louis-Philippe, n’ont jamais été sacrés.' } },
+    ],
+  },
   /* v1.98 (5 Dec 2026): War years 1, « La Grande Guerre », 1914–1918 (outline in MENU_IDEAS). Core ideas the checks test:
      (1) for four years the front ran just north and east of Reims: the city was shelled but never taken again after
      September 1914 (drag-and-drop 1, quiz 3, myth 10); (2) life went on underground, in the chalk cellars (flip 6, linking
