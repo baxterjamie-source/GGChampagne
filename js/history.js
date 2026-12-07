@@ -248,7 +248,7 @@ const History = (() => {
     if (fig) body.append(fig);
     // v1.79: the marks follow the language switch
     const draw0 = draw;
-    draw = l => { draw0(l); if (c.marks && fig) { fig.querySelector('.hist-marks')?.remove(); fig.append(marksSvg(c.marks, l)); } };
+    draw = l => { draw0(l); if (c.marks && fig && c.type !== 'dragmap') {   /* v1.104: a dragmap draws its own marks under its rings */ fig.querySelector('.hist-marks')?.remove(); fig.append(marksSvg(c.marks, l)); } };
     body.append(side);
     draw(lang);
     body.scrollTop = 0;
@@ -466,7 +466,7 @@ const History = (() => {
     /* v1.92: « name the rivers » (the user, 5 Dec: "a drag and drop the river names onto the rivers quiz"). A plain map
        (1600×900 frame, like marks); each name chip is dragged onto its ring on the map, or tapped, then its ring tapped.
        A ring sits on its river: `near` is snapped to the closest point of `d` (an svg path in the frame).
-       { type: 'dragmap', plain, credit?, dots?: [{ at, en, fr, anchor? }], en: { h, t, ok }, fr: { … },
+       { type: 'dragmap', plain, credit?, dots?: [{ at, en, fr, anchor? }], marks?: [marksSvg items], en: { h, t, ok }, fr: { … },
          targets: [{ name: { en, fr }, d, near: [x, y] }] } */
     dragmap(c, box, l) {
       const t = c[l], T = c.targets, n = T.length;
@@ -481,7 +481,8 @@ const History = (() => {
       const name = k => T[k].name[l] || T[k].name.en;
       // the overlay: towns for orientation, then a ring per river
       fig.querySelector('.dm-svg')?.remove();
-      const svg = marksSvg((c.dots || []).map(d => ({ k: 'dot', ...d })), l, 'hist-marks dm-svg');
+      // v1.104: `marks` (arrows, labels… as in marksSvg) drawn under the towns, e.g. armies on the 1814 map
+      const svg = marksSvg([...(c.marks || []), ...(c.dots || []).map(d => ({ k: 'dot', ...d }))], l, 'hist-marks dm-svg');
       fig.append(svg);
       const NS = MK_NS, ring = [];
       T.forEach((x, k) => {
