@@ -495,7 +495,8 @@ const History = (() => {
         }
         const g = document.createElementNS(NS, 'g');
         g.setAttribute('class', 'dm-t'); g.dataset.k = k; g.setAttribute('transform', `translate(${best[0]},${best[1]})`);
-        g.innerHTML = `<circle class="dm-hit" r="70"/><circle class="dm-ring" r="30"/><text class="dm-name" y="-46" text-anchor="middle"></text>`;
+        // v1.103: `lab: 'down'` puts the name under the ring (two rings close together)
+        g.innerHTML = `<circle class="dm-hit" r="70"/><circle class="dm-ring" r="30"/><text class="dm-name" y="${x.lab === 'down' ? 78 : -46}" text-anchor="middle"></text>`;
         svg.append(g); ring[k] = { g, at: best };
       });
       const say = (ok, k) => {
