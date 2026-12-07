@@ -641,7 +641,7 @@ const HISTORY = [
      where (grand cru flip, RM quiz); growers and houses share the rules (kilos quiz); more than half the bottles go abroad
      (myth). Shipments: Comité Champagne 2025 (266 M = France 114 M + export 152 M; USA 26.5, UK 22.7, Japan 13.3). */
   {
-    id: 'sg2', icon: '⚖️', feature: '2027-02-02',
+    id: 'sg2', icon: '⚖️', feature: '2027-02-02', thumb: 'history/sg1_press_paint.jpg',   // v1.105: list thumbnail (1941, « around one table »)
     en: { title: 'Social geography 2: rules and value', sub: 'The label, the crus, the price of land and the market' },
     fr: { title: 'Géographie sociale 2 : les règles et la valeur', sub: 'L’étiquette, les crus, le prix de la terre et le marché' },
     chunks: [

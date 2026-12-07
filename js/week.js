@@ -128,7 +128,8 @@ const Weekly = (() => {
 
   // one category row: the item's name, a ▶ to start it, a gold ✓ once it's finished
   // v1.75: a little picture beside each name. Lessons: images/thumbs/lesson_N.jpg, captured from the lesson's opening
-  // scene (a missing one just hides). Chapters: the chapter's first painting.
+  // scene (a missing one just hides). Chapters: the chapter's first painting, or its own `thumb` (v1.105: sg2, whose
+  // paintings all sit inside its timeline).
   const thumb = src => src ? `<span class="wk-thumb"><img src="${assetUrl('images/' + src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '';
   function itemCells(V, id, r) {
     if (V.item === 'lesson') {
@@ -138,7 +139,7 @@ const Weekly = (() => {
     }
     const ch = typeof HISTORY !== 'undefined' ? HISTORY.find(c => c.id === id) : null;
     const name = ch ? `${ch.icon} ${esc(ch.en.title)}<br><i>${esc(nb(ch.fr.title))}</i>` : `🍇 <i>${esc(r?.historyTitle || id)}</i>`;
-    const pic = ch ? (ch.chunks.find(c => c.paint) || {}).paint : null;
+    const pic = ch ? ch.thumb || (ch.chunks.find(c => c.paint) || {}).paint : null;
     return { name: `<button class="wk-link wk-item" data-go="history" data-id="${esc(id)}">${thumb(pic)}<span>${name}</span></button>`,
       play: `<button class="wk-play" data-go="history" data-id="${esc(id)}" aria-label="Lire · read" title="Lire · read">▶</button>` };
   }
