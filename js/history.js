@@ -430,7 +430,9 @@ const History = (() => {
         const ages = fig.querySelector('.ord-ages'); ages.innerHTML = '';
         card.hidden = true; fig.classList.remove('solved');
         if (c._stack.length < n) return;
-        const good = c._stack.every((k, j) => k === RIGHT[j]);
+        // v1.108: pieces sharing a `tie` key (fm's two films rated 6.3 on IMDb) may swap places
+        const fits = (k, j) => k === RIGHT[j] || (L[k].tie != null && L[k].tie === L[RIGHT[j]].tie);
+        const good = c._stack.every(fits);
         card.hidden = false; card.innerHTML = '';
         const hh = el('h3', '', good ? (l === 'fr' ? 'Bravo !' : 'Well done!') : (l === 'fr' ? 'Pas tout à fait…' : 'Not quite…'));
         const p = el('p', 'hist-p', nb(good ? t.ok : t.no));
@@ -446,7 +448,7 @@ const History = (() => {
             return `<text class="ord-age" x="${X0 + W + 24}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}">${lines.map((w, j) => `<tspan x="${X0 + W + 24}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
           }).join('') + `<path class="col-time" d="M${X0 - 40} ${BASE} V${BASE - c._stack.reduce((s, k) => s + H[k], 0)}" marker-end="url(#ord-head)"/>`;
           G.forEach(g => g.classList.add('ok'));
-        } else c._stack.forEach((k, j) => { if (k !== RIGHT[j]) G[k].classList.add('wrong'); });
+        } else c._stack.forEach((k, j) => { if (!fits(k, j)) G[k].classList.add('wrong'); });
       };
       const tap = k => {
         if (fig.classList.contains('solved')) return;
@@ -516,7 +518,8 @@ const History = (() => {
         T.forEach((x, k) => {
           const on = c._placed.includes(k);
           ring[k].g.classList.toggle('done', on);
-          ring[k].g.querySelector('.dm-name').textContent = on ? name(k) : '';
+          // v1.108: an optional `short` name for the map once placed (bk: the chip is a whole sentence)
+          ring[k].g.querySelector('.dm-name').textContent = on ? (x.short ? x.short[l] || x.short.en : name(k)) : '';
         });
         if (c._placed.length === n) {
           card.hidden = false; card.innerHTML = '';
