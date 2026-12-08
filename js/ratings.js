@@ -28,8 +28,9 @@ const Ratings = (() => {
   };
   const SDK = 'https://www.gstatic.com/firebasejs/10.13.2/';
   const ITEMS = 'champagneTrip_items', SLOTS = 'champagneTrip_slots', RATES = 'champagneTrip_ratings';
-  const KINDS = { house: '🍾', wine: '🍷', restaurant: '🍽️', hotel: '🏰', sight: '⛪', activity: '✨', other: '📍' };
-  const KIND_LABEL = { house: 'Maison', wine: 'Vin', restaurant: 'Restaurant', hotel: 'Hôtel', sight: 'Visite', activity: 'Activité', other: 'Autre' };
+  // v1.106: flights (Jun 17 out, Jun 23 home)
+  const KINDS = { house: '🍾', wine: '🍷', restaurant: '🍽️', hotel: '🏰', sight: '⛪', activity: '✨', flight: '✈️', other: '📍' };
+  const KIND_LABEL = { house: 'Maison', wine: 'Vin', restaurant: 'Restaurant', hotel: 'Hôtel', sight: 'Visite', activity: 'Activité', flight: 'Vol', other: 'Autre' };
   const STYLES = ['Brut', 'Rosé', 'Blanc de blancs', 'Blanc de noirs', 'Extra brut', 'Brut nature', 'Demi-sec'];
   const DAYS = ['2027-06-17', '2027-06-18', '2027-06-19', '2027-06-20', '2027-06-21', '2027-06-22', '2027-06-23'];
   const WHO = { S: 'Stephanie', J: 'Jamie' };
@@ -204,7 +205,7 @@ const Ratings = (() => {
     if (!trip) {
       const n = items.filter(i => !i.custom).length, all = n + slots.length;
       list.append(el('p', 'voy-intro', all
-        ? `🍾 <b>${n}</b> of ${all} uncorked so far. One pops most Fridays; the corked ones are still a surprise.`
+        ? `🍾 <b>${n}</b> of ${all} uncorked so far. One pops every Friday; the corked ones are still a surprise.`
         : '🍾 Our days in Champagne, uncorking one by one between now and June.'));
     }
     // top three so far (both of us), a little souvenir as it fills in
@@ -248,7 +249,8 @@ const Ratings = (() => {
   function details(it) {
     const box = el('div', 'voy-details');
     const addr = it.address || it.place;
-    if (addr) {
+    if (it.kind === 'flight') { if (it.place) box.append(el('p', 'voy-link', `✈️ ${esc(it.place)}`)); }   // a route, not an address
+    else if (addr) {
       const a = el('a', 'voy-link', `📍 ${esc(addr)}`);
       a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.address || `${it.name}, ${it.place}`);
       a.target = '_blank'; a.rel = 'noopener';
