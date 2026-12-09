@@ -437,8 +437,8 @@ const History = (() => {
         // the empty places under a pre-slotted piece show as dashed outlines; with c.holes, every empty place does
         // (v1.113, the user: "make it clearer … where the stack starts and stops")
         const top = c.holes ? n : c._stack.reduce((m, k, j) => (k != null ? j : m), -1);
-        fig.querySelector('.ord-holes').innerHTML = FIX.length || c.holes ? c._stack.map((k, j) => (k == null && j < top
-          ? `<rect class="ord-hole" x="${X0}" y="${TOP[j] + 3}" width="${W}" height="${H[RIGHT[j]] - 6}" rx="8"/>` : '')).join('') : '';
+        fig.querySelector('.ord-holes').innerHTML = c._stack.map((k, j) => (k == null && j < top
+          ? `<rect class="ord-hole" x="${X0}" y="${TOP[j] + 3}" width="${W}" height="${H[RIGHT[j]] - 6}" rx="8"/>` : '')).join('');
         // the stack's last-placed piece is drawn on top of the jumble
         c._stack.forEach(k => { if (k != null) G[k].parentNode.appendChild(G[k]); });
         const ages = fig.querySelector('.ord-ages'); ages.innerHTML = '';
@@ -478,8 +478,9 @@ const History = (() => {
       const tap = k => {
         if (fig.classList.contains('solved') || FIX.includes(k)) return;
         const j = c._stack.indexOf(k);
-        // a stacked piece lifts off with every loose piece above it; a loose one fills the lowest free place
-        if (j >= 0) c._stack = c._stack.map((v, i) => (i >= j && !FIX.includes(v) ? null : v));
+        // v1.114 (the user, 9 Dec): a stacked piece lifts off ON ITS OWN, leaving a dotted gap (it used to take every loose
+        // piece above it, so right ones fell off too); a loose one fills the lowest free place
+        if (j >= 0) c._stack[j] = null;
         else c._stack[c._stack.indexOf(null)] = k;
         layout();
       };
