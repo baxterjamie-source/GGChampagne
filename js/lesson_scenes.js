@@ -158,6 +158,32 @@ const LESSON_ART = {
     s_verse: 'lessons/maison/sommeliere_verse.jpg',
     s_coffret: 'lessons/maison/sommeliere_coffret.jpg',
   },
+  cafe: {
+    bg: 'lessons/cafe/cafe_bg.jpg',
+    sj_commande: 'lessons/cafe/sj_cafe.jpg',
+    sj_cremes: 'lessons/cafe/sj_cafe_cremes.jpg',
+    sj_ecoute: 'lessons/boulangerie/sj_monnaie.jpg',      // reused: J's hand behind his ear (same outfit)
+    k_hello: 'lessons/cafe/barman.jpg',
+    k_machine: 'lessons/cafe/barman_machine.jpg',
+    k_cremes: 'lessons/cafe/barman_cremes.jpg',
+  },
+  bavarde: {
+    bg: 'lessons/terrasse/terrace_bg.jpg',
+    sj_table: 'lessons/terrasse/sj_table.jpg',
+    sj_bavarde: 'lessons/terrasse/sj_table_bavarde.jpg',
+    sj_cheers: 'lessons/terrasse/sj_table_cheers.jpg',
+    v_hello: 'lessons/terrasse/voisins.jpg',
+    v_chat: 'lessons/terrasse/voisins_chat.jpg',
+    v_noms: 'lessons/terrasse/voisins_noms.jpg',
+  },
+  concierge: {
+    bg: 'lessons/concierge/concierge_bg.jpg',
+    sj_demande: 'lessons/hotel/sj_checkin.jfif',          // reused: asking at the desk (same outfit)
+    sj_merci: 'lessons/concierge/sj_concierge.jpg',
+    j_hello: 'lessons/concierge/concierge.jpg',
+    j_tel: 'lessons/concierge/concierge_telephone.jpg',
+    j_carte: 'lessons/concierge/concierge_carte.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1726,11 +1752,12 @@ ${extras([
 
 /* Lessons 16-17 (v1.29): a shop with someone behind a counter, the bakery's framing exactly (S & J 864x1152 centred
    x 320, feet 612; the person + counter 832x1248, counter centred x 830, feet 600). `who` is the layer name the
-   dialogue poses use; `poses` = [[layer, artKey, pose, on?]…]. */
-function counterScene({ art, label, who, start, poses, paint, taps }) {
+   dialogue poses use; `poses` = [[layer, artKey, pose, on?]…]. v1.110: `sjX` / `pX` move S & J or the person (the
+   centres, default 320 / 830) when the background has something to keep clear. */
+function counterScene({ art, label, who, start, poses, paint, taps, sjX = 320, pX = 830 }) {
   const ART = LESSON_ART[art], bg = assetUrl('images/' + ART.bg);
-  const sj = { s: 0.4 }; sj.x = 320 - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
-  const p = { s: 0.35 }; p.x = 830 - 412 * p.s; p.y = 600 - 1205 * p.s;
+  const sj = { s: 0.4 }; sj.x = sjX - 420 * sj.s; sj.y = 612 - 1071 * sj.s;
+  const p = { s: 0.35 }; p.x = pX - 412 * p.s; p.y = 600 - 1205 * p.s;
   const img = (o, w, h) => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(w * o.s).toFixed(1)}" height="${(h * o.s).toFixed(1)}"/>`;
   const sjImg = img(sj, 864, 1152), pImg = img(p, 832, 1248);
   const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
@@ -1877,6 +1904,179 @@ ${extras([
   ['chaussures', [['r', 312, 572, 92, 42]]],
 ])}`;
 }
+
+/* Lesson 18 (v1.110): a village café-bar in the morning, S & J in the bakery outfit. The slate board is on the right
+   of the background (x 808-948), so Karim and his zinc counter stand at x 590, between S & J and the board, and the
+   prices stay readable. « Monsieur »: café staff don't give their name. */
+LESSON_SCENES.cafe = () => counterScene({
+  art: 'cafe', label: 'A village café-bar in the morning', who: 'barman', pX: 590,
+  start: { sj: 'commande', barman: 'hello' },
+  poses: [['barman', 'k_hello', 'hello', true], ['barman', 'k_machine', 'machine'], ['barman', 'k_cremes', 'cremes'],
+    ['sj', 'sj_commande', 'commande', true], ['sj', 'sj_ecoute', 'ecoute'], ['sj', 'sj_cremes', 'cremes']],
+  paint: CAFE_PAINT, taps: CAFE_TAPS,
+});
+/* The blank slate (inside x 815-942, y 140-318, from the grid of cafe_bg): counter and terrace prices side by side,
+   as the law asks (arrêté of 27 March 1987). The dialogue's bill is at the counter: grand crème 3,40 + crème 2,60
+   + 2 croissants 3,40 = 9,40 €. */
+function CAFE_PAINT() {
+  const serif = `font-family="'Playfair Display', Georgia, serif"`;
+  const row = (y, what, c, t) => `<text x="822" y="${y}" font-size="9">${what}</text><text x="895" y="${y}" font-size="9" text-anchor="end">${c}</text><text x="936" y="${y}" font-size="9" text-anchor="end">${t}</text>`;
+  return `<g ${serif} fill="#F4EFE2" fill-opacity=".9">
+    <text x="878" y="165" font-size="13" text-anchor="middle" font-weight="700" font-style="italic">Les prix</text>
+    <line x1="840" y1="171" x2="916" y2="171" stroke="#F4EFE2" stroke-opacity=".5" stroke-width=".7"/>
+    <text x="895" y="188" font-size="6.4" text-anchor="end" font-style="italic">comptoir</text><text x="936" y="188" font-size="6.4" text-anchor="end" font-style="italic">terrasse</text>
+    ${row(207, 'Café', '1,30', '2,50')}${row(228, 'Crème', '2,60', '3,80')}${row(249, 'Grand crème', '3,40', '4,60')}${row(270, 'Chocolat', '3,20', '4,40')}${row(291, 'Croissant', '1,70', '1,70')}
+    <text x="878" y="310" font-size="6.4" text-anchor="middle" font-style="italic">prix en euros, service compris</text>
+  </g>`;
+}
+function CAFE_TAPS({ rP, eP, obj, extras }) {
+  return `${extras([
+  ['plafond', [['r', 0, 0, 1000, 60]]],
+  ['ventilateur', [['r', 515, 18, 220, 105]]],
+  ['boiseries', [['r', 720, 340, 280, 115]]],
+  ['carrelage', [['r', 0, 455, 1000, 170]]],
+  ['fenetre', [['r', 180, 60, 170, 260]]],
+  ['porte', [['r', 15, 110, 140, 430]]],
+  ['portemanteau', [['r', 725, 195, 65, 285]]],
+  ['etagere', [['r', 423, 160, 80, 95]]],
+])}
+${obj('terrasse', [['r', 20, 318, 330, 92]])}
+${obj('ardoise', [['r', 806, 130, 146, 196]])}
+${obj('journal', [['r', 667, 203, 56, 114]])}
+${obj('comptoir', [rP(50, 700, 775, 1200)])}
+${obj('barman', [rP(160, 95, 640, 640)])}
+${obj('machine', [rP(90, 495, 300, 695)])}
+${obj('tasse', [rP(285, 612, 385, 705)])}
+${obj('sucre', [rP(540, 675, 620, 732)])}
+${obj('croissant', [rP(580, 560, 740, 715)])}
+${extras([
+  ['tablier', [rP(340, 540, 560, 660)]],
+  ['serviette', [rP(455, 300, 570, 470)]],
+  ['gilet', [rP(330, 330, 460, 540)]],
+  ['cheveux', [['e', 272, 292, 46, 50]]],
+  ['cheveux', [['e', 352, 250, 32, 18]]],
+  ['lunettes', [['r', 318, 262, 58, 22]]],
+  ['mariniere', [['r', 225, 330, 92, 92]]],
+  ['sac', [['r', 216, 413, 48, 52]]],
+  ['pantalon', [['r', 232, 430, 80, 140]]],
+  ['ballerines', [['r', 226, 572, 82, 38]]],
+  ['chemise', [['r', 318, 300, 100, 150]]],
+  ['short', [['r', 322, 440, 80, 60]]],
+  ['mocassins', [['r', 312, 572, 92, 42]]],
+])}`;
+}
+
+/* Lesson 20 (v1.110): the concierge's corner of an elegant, generic hotel lobby (no real hotel: no name or crest).
+   S & J in the hotel-arrival outfit, moved right to x 480 so the brochure rack (x 265-383) and the taxi through the
+   door stay in view; the map (x 390-580, y 168-315) shows above their heads. Julien gives his first name. */
+LESSON_SCENES.concierge = () => counterScene({
+  art: 'concierge', label: 'The concierge desk in an elegant hotel lobby', who: 'concierge', sjX: 480,
+  start: { sj: 'demande', concierge: 'hello' },
+  poses: [['concierge', 'j_hello', 'hello', true], ['concierge', 'j_tel', 'tel'], ['concierge', 'j_carte', 'carte'],
+    ['sj', 'sj_demande', 'demande', true], ['sj', 'sj_merci', 'merci']],
+  paint: () => '', taps: CONCIERGE_TAPS,
+});
+function CONCIERGE_TAPS({ rP, eP, rS, eS, obj, extras }) {
+  return `${extras([
+  ['plafond', [['r', 0, 0, 1000, 60]]],
+  ['tapis', [['r', 115, 490, 515, 85]]],
+  ['sol', [['r', 0, 575, 1000, 50]]],
+  ['lampe', [['r', 268, 195, 58, 62], ['r', 728, 195, 58, 62]]],
+  ['fleurs', [['r', 400, 280, 110, 115]]],
+  ['porte', [['r', 145, 165, 100, 320]]],
+])}
+${obj('taxi', [['r', 18, 312, 108, 62]])}
+${obj('depliants', [['r', 265, 290, 118, 185]])}
+${obj('plan', [['r', 390, 168, 190, 147]])}
+${obj('horloge', [['r', 593, 160, 77, 315]])}
+${obj('concierge', [rP(180, 105, 650, 640)])}
+${obj('clesor', [eP(380, 375, 34, 26), eP(498, 378, 34, 26)])}
+${obj('agenda', [rP(210, 645, 440, 712)])}
+${obj('sonnette', [rP(498, 668, 568, 728)])}
+${obj('telephone', [rP(588, 630, 732, 712)])}
+${extras([
+  ['bureau', [rP(55, 740, 770, 1200)]],
+  ['carte', [rP(565, 702, 652, 748)]],
+  ['stylo', [rP(420, 678, 497, 717)]],
+  ['costume', [rP(230, 330, 650, 640)]],
+  ['cravate', [rP(405, 330, 455, 500)]],
+  ['barbe', [eP(445, 270, 45, 30)]],
+  ['cheveux', [eS(300, 280, 120, 135)]],
+  ['trench', [rS(180, 400, 300, 760)]],
+  ['robe', [rS(225, 600, 425, 900)]],
+  ['bottines', [rS(185, 950, 395, 1070)]],
+  ['lunettes', [rS(425, 205, 570, 268)]],
+  ['pull', [rS(410, 320, 670, 630)]],
+  ['pantalon', [rS(425, 640, 605, 990)]],
+  ['chaussures', [rS(400, 985, 605, 1070)]],
+])}`;
+}
+
+/* Lesson 19 (v1.110): small talk on Lesson 0's terrace at sunset. S & J at their table on the left (the evening
+   outfit), Monique and Bernard at the next table on the right, facing them; both cut-outs at 0.44, feet on y 600.
+   S & J: 1152x864, content x 163-988, feet 832, centred x 260. The neighbours: 1152x864, content x 76-988, feet 830,
+   centred x 745. No waiter here. */
+LESSON_SCENES.bavarde = function () {
+  const ART = LESSON_ART.bavarde, bg = assetUrl('images/' + ART.bg);
+  const sj = { s: 0.44 }; sj.x = 260 - 575.5 * sj.s; sj.y = 600 - 832 * sj.s;
+  const v = { s: 0.44 }; v.x = 745 - 532 * v.s; v.y = 600 - 830 * v.s;
+  const img = o => (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${(1152 * o.s).toFixed(1)}" height="${(864 * o.s).toFixed(1)}"/>`;
+  const sjImg = img(sj), vImg = img(v);
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const rS = rIn(sj), eS = eIn(sj), rV = rIn(v), eV = eIn(v);
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  // the string of bulbs painted in the background (as in Lesson 0's terrace)
+  const BULBS = [[30, 207], [95, 212], [165, 208], [232, 195], [293, 175], [353, 148], [422, 165], [484, 184], [553, 196], [625, 203],
+    [698, 198], [770, 188], [836, 172], [915, 147], [972, 175], [1037, 193], [1105, 208], [1177, 212], [1244, 207]]
+    .map(([x, y]) => [+(x * .78125).toFixed(1), +(y * .78125).toFixed(1)]);
+  const bulbs = BULBS.map(([x, y], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="9" fill="url(#t-bulb)" style="animation-delay:${(i % 5) * .4}s"/>`).join('');
+  const wire = 'M' + BULBS.map(([x, y]) => `${x} ${y - 6}`).join(' L');
+
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A café terrace among the vines at sunset, with a friendly older couple at the next table" data-pose='{"sj":"table","voisins":"hello"}'>
+<defs>
+  <radialGradient id="t-bulb"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".9"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
+${bulbs}
+<g class="layer-voisins">${vImg('v_hello', 'hello', true)}${vImg('v_chat', 'chat')}${vImg('v_noms', 'noms')}</g>
+<g class="layer-sj">${sjImg('sj_table', 'table', true)}${sjImg('sj_bavarde', 'bavarde')}${sjImg('sj_cheers', 'cheers')}</g>
+${extras([
+  ['ciel', [['r', 0, 104, 1000, 150]]],
+  ['vignes', [['r', 0, 262, 1000, 130]]],
+  ['muret', [['r', 0, 400, 80, 84], ['r', 950, 400, 50, 84]]],
+  ['maison', [['r', 385, 300, 145, 45]]],
+  ['store', [['r', 0, 0, 1000, 104]]],
+])}
+<g class="obj" data-id="guirlande">
+  ${BULBS.map(([x, y]) => `<circle class="hl" cx="${x}" cy="${y}" r="20"/>`).join('')}
+  <path d="${wire}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="44" stroke-linejoin="round"/>
+</g>
+${obj('lune', [['e', 750, 205, 34, 34]])}
+${obj('voisins', [rV(195, 80, 520, 560), rV(620, 90, 910, 560)])}
+${obj('tablevoisine', [rV(440, 450, 740, 760)])}
+${obj('verres', [eV(525, 392, 26, 50), eV(640, 392, 26, 50)])}
+${obj('olives', [rV(552, 392, 618, 438)])}
+${obj('casquette', [rV(312, 78, 468, 162)])}
+${obj('chien', [rV(75, 510, 300, 812)])}
+${extras([
+  ['moustache', [eV(380, 212, 40, 14)]],
+  ['collier', [eV(787, 283, 44, 32)]],
+  ['lunettes', [rV(695, 160, 810, 200)]],
+  ['cheveux', [eS(361, 157, 105, 98)]],
+  ['lunettes', [rS(606, 114, 742, 166)]],
+  ['trench', [rS(243, 273, 505, 600)]],
+  ['pull', [rS(646, 229, 908, 491)]],
+])}
+</svg>`;
+};
 
 /* What the code writes into the tourist office, all of it matching Lesson 12's dialogue (viewBox units, from the grid
    snapshot build/snaps/to_grid.jpg). The tours are invented and generic (checked against REVEAL_SCHEDULE.md: no
