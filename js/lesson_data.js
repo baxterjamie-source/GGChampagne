@@ -240,7 +240,7 @@ const LESSONS = [
   },
 
   {
-    week: 2, unlock: '2027-01-08T07:00:00', scene: 'marche', music: 'accordion',
+    week: 4, unlock: '2027-01-22T07:00:00', scene: 'marche', music: 'accordion',
     titleFr: 'Au marché', titleEn: 'Days, times and shopping',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
 
@@ -357,7 +357,7 @@ const LESSONS = [
      that we fly, while the draft schedule reveals "How we're getting there" in week 4: line the two up when the
      lessons and reveals are reordered. Nothing names the airport, the airline or the city. */
   {
-    week: 3, unlock: '2027-01-15T07:00:00', scene: 'aeroport', music: 'accordion',
+    week: 2, unlock: '2027-01-08T07:00:00', scene: 'aeroport', music: 'accordion',
     titleFr: "À l'aéroport", titleEn: 'Passport control, luggage and the way out',
     dialogueView: { x: 328, y: 195, w: 672, h: 420 },
 
@@ -471,7 +471,7 @@ const LESSONS = [
      train journey, which fits the week-4 "How we're getting there" reveal. SECRECY: no city of the trip is named. Their
      own train is « le train de neuf heures dix », and the departures board shows it as « Surprise ! ». */
   {
-    week: 4, unlock: '2027-01-22T07:00:00', scene: 'gare', music: 'accordion',
+    week: 14, unlock: '2027-04-02T07:00:00', scene: 'gare', music: 'accordion',
     titleFr: 'À la gare', titleEn: 'Tickets, platforms and times',
     dialogueView: { x: 285, y: 175, w: 700, h: 437.5 },
 
@@ -586,7 +586,7 @@ const LESSONS = [
      city or the journey's end; the name card says only « M. et Mme B-W ». (If the limo isn't booked after all, or the
      train isn't taken, revisit the order of Lessons 4 and 5.) */
   {
-    week: 5, unlock: '2027-01-29T07:00:00', scene: 'chauffeur', music: 'accordion',
+    week: 3, unlock: '2027-01-15T07:00:00', scene: 'chauffeur', music: 'accordion',
     titleFr: 'Le chauffeur', titleEn: 'Meeting the driver',
     dialogueView: { x: 300, y: 165, w: 700, h: 437.5 },
 
@@ -810,7 +810,7 @@ const LESSONS = [
   /* Lesson 7 « Dans la chambre »: the next morning, room service and asking for things. SECRECY: a generic room, no
      hotel name or real feature; nothing here is a real fact about the stay (the wake-up time is made up). */
   {
-    week: 7, unlock: '2027-02-12T07:00:00', scene: 'chambre', music: 'accordion',
+    week: 16, unlock: '2027-04-16T07:00:00', scene: 'chambre', music: 'accordion',
     titleFr: 'Dans la chambre', titleEn: 'In our room',
     dialogueView: { x: 140, y: 150, w: 760, h: 475 },
 
@@ -925,7 +925,7 @@ const LESSONS = [
      or logo; the figures (30 m, 12 °C, millions of bottles) are true of Champagne in general, not of one house.
      Check the unlock week against REVEAL_SCHEDULE's week-10 "champagne house visit" reveal. */
   {
-    week: 8, unlock: '2027-02-19T07:00:00', scene: 'cave', music: 'accordion',
+    week: 5, unlock: '2027-01-29T07:00:00', scene: 'cave', music: 'accordion',
     titleFr: 'À la cave', titleEn: 'In the champagne cellar',
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
@@ -1040,7 +1040,7 @@ const LESSONS = [
   /* Lesson 9 « À la fromagerie »: buying cheese, and small talk while it's wrapped. SECRECY: a generic village shop,
      no shop name or town. The week is a placeholder: the lessons get put in order later (the user, 29 Nov). */
   {
-    week: 9, unlock: '2027-02-26T07:00:00', scene: 'fromagerie', music: 'accordion',
+    week: 12, unlock: '2027-03-19T07:00:00', scene: 'fromagerie', music: 'accordion',
     titleFr: 'À la fromagerie', titleEn: 'At the cheese shop',
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
@@ -1155,7 +1155,7 @@ const LESSONS = [
     // v1.22 (the user, 30 Nov): back in Lesson 1's restaurant (same art) to order a whole meal, and to ask for a
     // quiet table because Jamie is hard of hearing: « Je n'entends pas très bien » and « Pourriez-vous répéter ? »
     // come back, just a little, in the later lessons too. Week 10 is a placeholder (the weeks get sorted later).
-    week: 10, unlock: '2027-03-05T07:00:00', scene: 'restaurant', music: 'accordion',
+    week: 7, unlock: '2027-02-12T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Une table au calme', titleEn: 'A quiet table, and ordering a meal',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
 
@@ -1274,7 +1274,7 @@ const LESSONS = [
     // v1.23: the first lesson of the new plan (reveal_app/CURRICULUM_CHECK.md): directions, the biggest gap the check
     // found. Lesson 2's market square again (same art); the notice board shows a little village map this time
     // (sceneOpts.board = 'plan'), and the dialogue's directions match it. First lesson with listening questions.
-    week: 11, unlock: '2027-03-12T07:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
+    week: 10, unlock: '2027-03-05T07:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
     titleFr: 'Dans le village', titleEn: 'Asking the way',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
 
@@ -1294,7 +1294,7 @@ const LESSONS = [
 
     // poses: sj browsing | asking | paying | tasting; marchande rest | hello | bag | clock (pointing up at the town hall)
     dialogue: [
-      { who: 'vous', fr: 'Bonjour, Josiane ! Excusez-moi, nous cherchons la boulangerie.', en: "Hello, Josiane! Excuse me, we're looking for the bakery.", pose: { sj: 'asking', marchande: 'rest' }, tip: 'Josiane from the market (Lesson 2): she gave you her first name, so now you use it. « Chercher » = to look for. « Nous cherchons… » works for anything: a street, a shop, a toilet.' },
+      { who: 'vous', fr: 'Bonjour, Josiane ! Excusez-moi, nous cherchons la boulangerie.', en: "Hello, Josiane! Excuse me, we're looking for the bakery.", pose: { sj: 'asking', marchande: 'rest' }, tip: 'Josiane from the market (Lesson 4): she gave you her first name, so now you use it. « Chercher » = to look for. « Nous cherchons… » works for anything: a street, a shop, a toilet.' },
       { who: 'marchande', fr: "La boulangerie ? C'est tout près ! Juste en face de la mairie.", en: "The bakery? It's very close! Right opposite the town hall.", pose: { marchande: 'clock' }, tip: '« Tout près » = very close. « En face de » = opposite.' },
       { who: 'vous', fr: "Merci ! Et la pharmacie, c'est loin ?", en: 'Thank you! And the pharmacy, is it far?', tip: '« C\'est loin ? » = is it far? Its opposite: « C\'est près ? »' },
       { who: 'marchande', fr: "Non, c'est à cinq minutes à pied. Allez tout droit, puis prenez la deuxième rue à gauche.", en: "No, it's five minutes on foot. Go straight on, then take the second street on the left.", pose: { marchande: 'hello' }, tip: 'Careful: « tout droit » (straight on) and « à droite » (on the right) sound alike. Listen for « tout ».' },
@@ -1380,7 +1380,7 @@ const LESSONS = [
     // v1.24: numbers, prices, times and days (CURRICULUM_CHECK.md, Lesson 12), in a new scene: the village tourist
     // office (art section X). Everything the adviser says matches what the code writes on the board, the clock (a
     // quarter to four) and the door sign. The phone number is in a block France reserves for fiction.
-    week: 12, unlock: '2027-03-19T07:00:00', scene: 'tourisme', music: 'accordion',
+    week: 9, unlock: '2027-02-26T07:00:00', scene: 'tourisme', music: 'accordion',
     titleFr: "À l'office de tourisme", titleEn: 'Numbers, prices and times',
     dialogueView: { x: 150, y: 94, w: 850, h: 531 },
 
@@ -1490,7 +1490,7 @@ const LESSONS = [
     // v1.25 (the user's idea, 30 Nov): reuse the opening film. Its 2CV and the local woman in the straw hat, on a new
     // country-lane background with a signpost (art section Y). Lost in the vines, asking the way by car. Her last line
     // is the one she says in the film (CHAT_LINE in intro.js), so Steph finally understands it word for word.
-    week: 13, unlock: '2027-03-26T07:00:00', scene: 'campagne', music: 'accordion',
+    week: 21, unlock: '2027-05-21T07:00:00', scene: 'campagne', music: 'accordion',
     titleFr: 'Sur la route des vignes', titleEn: 'Lost in the vines: asking the way',
     dialogueView: { x: 60, y: 130, w: 880, h: 550 },
 
@@ -1600,7 +1600,7 @@ const LESSONS = [
   {
     // v1.26 (the user's request, 30 Nov): picking up the rented 2CV. New garage art (section Z) + the empty 2CV and three
     // S & J poses reused from Lessons 12–13. « Garage du Moulin » joins up with Lesson 13's signpost (« Le Moulin · 2 km »).
-    week: 14, unlock: '2027-04-02T07:00:00', scene: 'location', music: 'accordion',
+    week: 19, unlock: '2027-05-07T07:00:00', scene: 'location', music: 'accordion',
     titleFr: 'Louer la deux-chevaux', titleEn: 'Picking up the rented 2CV',
     dialogueView: { x: 120, y: 120, w: 880, h: 550 },
 
@@ -1612,7 +1612,7 @@ const LESSONS = [
       { id: 'volant', fr: 'le volant', en: 'the steering wheel', hint: 'luh voh-LAHN', tip: 'The gears are « les vitesses ». On a 2CV the gear lever comes out of the dashboard: ask to be shown.', link: { fr: 'Vous pouvez me montrer les vitesses ?', en: 'Can you show me the gears?' } },
       { id: 'roue', fr: 'la roue', en: 'the wheel', hint: 'lah ROO', tip: 'The spare wheel is « la roue de secours ». A flat tyre: « un pneu crevé ».', link: { fr: 'Il y a une roue de secours ?', en: 'Is there a spare wheel?' } },
       { id: 'pompe', fr: 'la pompe à essence', en: 'the petrol pump', hint: 'lah POMP ah eh-SAHNS', tip: '« Faire le plein » = to fill up. Petrol is « l\'essence » or « le sans plomb ». Careful: « le gazole » is DIESEL, not gas!', link: { fr: 'Le plein est fait ?', en: 'Is the tank full?' } },
-      { id: 'panneau', fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Garage du Moulin: Le Moulin was on the signpost in the vines (Lesson 13)!', link: { fr: 'On rend la voiture ici ?', en: 'Do we bring the car back here?' } },
+      { id: 'panneau', fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Garage du Moulin: remember the name, Le Moulin turns up again on a signpost in the vines!', link: { fr: 'On rend la voiture ici ?', en: 'Do we bring the car back here?' } },
       { id: 'garage', fr: 'le garage', en: 'the garage (the workshop)', hint: 'luh gah-RAZH', tip: 'Said the French way, with a soft « zh » at the end. « Rendre » = to give back.', link: { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?' } },
       { id: 'outils', fr: 'les outils', g: 'm', en: 'the tools', hint: 'layz oo-TEE', tip: 'The l is silent. « Réparer » = to repair. A breakdown is « une panne ».', link: { fr: 'En cas de panne, on vous appelle ?', en: 'If it breaks down, do we call you?' } },
     ],
@@ -1711,7 +1711,7 @@ const LESSONS = [
     // v1.27: the morning bread run (CURRICULUM_CHECK.md), new art (section AA), S & J in a new summer outfit.
     // The baker is « Madame Roux » (the formal side of the naming lesson): the chalkboard says « Boulangerie Roux ».
     // The prices on the board add up to what she says: tradition 1,40 + 2 croissants 2,60 + 2 pains au chocolat 3,00 = 7 €.
-    week: 15, unlock: '2027-04-09T07:00:00', scene: 'boulangerie', music: 'accordion',
+    week: 20, unlock: '2027-05-14T07:00:00', scene: 'boulangerie', music: 'accordion',
     titleFr: 'À la boulangerie', titleEn: 'The morning bread run',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
@@ -1821,7 +1821,7 @@ const LESSONS = [
     // v1.29: at the chemist's (CURRICULUM_CHECK.md: health basics), new art (section BB). Same morning as the bakery,
     // same outfit. « Monsieur Haddad »: his badge says Dr, but customers say « Monsieur ». The poster lists France's
     // emergency numbers, including 114 (by text, chat or video) for deaf and hard-of-hearing people.
-    week: 16, unlock: '2027-04-16T07:00:00', scene: 'pharmacie', music: 'accordion',
+    week: 22, unlock: '2027-05-28T07:00:00', scene: 'pharmacie', music: 'accordion',
     titleFr: 'À la pharmacie', titleEn: 'At the chemist\'s',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
@@ -1930,7 +1930,7 @@ const LESSONS = [
     // v1.29: a champagne house's tasting room (section CC). FICTIONAL house: the visit is an unrevealed surprise
     // (REVEAL_SCHEDULE.md, week 10), so no name and no labels, and this lesson unlocks well after that reveal.
     // S & J in a dressier outfit. The sommelière « Camille » gives her first name, as hosts do.
-    week: 17, unlock: '2027-04-23T07:00:00', scene: 'maison', music: 'accordion',
+    week: 8, unlock: '2027-02-19T07:00:00', scene: 'maison', music: 'accordion',
     titleFr: 'La maison de champagne', titleEn: 'A champagne tasting',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
@@ -2040,7 +2040,7 @@ const LESSONS = [
     // Same morning outfit as the bakery. The barman is « Monsieur »: café staff don't give their name. The user likes
     // lattes and flat whites, so the lesson is about getting THEIR drinks in an old-style café.
     // The bill matches the slate (counter prices): grand crème 3,40 + crème 2,60 + 2 croissants 3,40 = 9,40 €.
-    week: 18, unlock: '2027-04-30T07:00:00', scene: 'cafe', music: 'accordion',
+    week: 15, unlock: '2027-04-09T07:00:00', scene: 'cafe', music: 'accordion',
     titleFr: 'Au café', titleEn: 'At the café',
     dialogueView: { x: 130, y: 81, w: 870, h: 544 },
 
@@ -2149,7 +2149,7 @@ const LESSONS = [
     // table; « Monique et Bernard », a retired couple from Reims, at the next table with their dog (section ZZ-B).
     // Family and work are kept GENERIC on purpose (the user, 8 Dec): « deux enfants », « professeur »: change freely.
     // Bernard softens the work question (« si ce n'est pas indiscret »): asking a near-stranger's job is personal in France.
-    week: 19, unlock: '2027-05-07T07:00:00', scene: 'bavarde', music: 'accordion',
+    week: 18, unlock: '2027-04-30T07:00:00', scene: 'bavarde', music: 'accordion',
     titleFr: 'On bavarde', titleEn: 'Small talk',
     dialogueView: { x: 30, y: 60, w: 960, h: 565 },
 
@@ -2260,7 +2260,7 @@ const LESSONS = [
     // v1.110: booking with the hotel concierge (CURRICULUM_CHECK.md § 3), new art (section ZZ-C: a generic lobby, no real
     // hotel). S & J in the hotel-arrival outfit. « Julien »: hotel staff give a first name. The crossed gold keys are Les
     // Clefs d'Or (founded in Paris in 1929, checked). The booking is for an unnamed restaurant and a taxi: no reveal.
-    week: 20, unlock: '2027-05-14T07:00:00', scene: 'concierge', music: 'accordion',
+    week: 11, unlock: '2027-03-12T07:00:00', scene: 'concierge', music: 'accordion',
     titleFr: 'Le concierge', titleEn: 'Booking with the concierge',
     dialogueView: { x: 280, y: 130, w: 720, h: 450 },
 
@@ -2363,7 +2363,125 @@ const LESSONS = [
       { fr: 'Merci beaucoup, vous êtes très gentil !', en: "Thank you so much, you're very kind!", hint: 'mair-SEE boh-KOO, vooz ET tray zhahn-TEE' },
     ],
   },
+
+  {
+    // v1.112: the birthday dinner (CURRICULUM_CHECK.md § 3, sketch v2, approved 9 Dec; art ART_PROMPTS_v2 § AB). SECRECY:
+    // the restaurant is never named here (this file is public and ships to her phone); the week-13 reveal names it.
+    // « Mathieu », the maître d'hôtel, is fictional. The compliment (the flame matches her hair) is the user's idea.
+    // The review cards only draw on lessons 0–12.
+    week: 13, unlock: '2027-03-26T07:00:00', scene: 'diner', music: 'accordion',
+    titleFr: 'Joyeux anniversaire !', titleEn: 'Happy birthday! (a special dinner)',
+    dialogueView: { x: 80, y: 100, w: 840, h: 525 },
+
+    objects: [
+      { id: 'maitre', fr: "le maître d'hôtel", en: 'the head waiter', hint: "luh METR doh-TEL", tip: 'He runs the dining room: greets you, seats you, looks after the evening. In a grand restaurant the staff give a first name only if you ask.', link: { fr: 'Bonsoir, nous avons réservé.', en: "Good evening, we've booked." } },
+      { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', tip: 'Also means "shine" or "prestige", as in English "lustre".', link: { fr: 'Regarde le lustre !', en: 'Look at the chandelier!' } },
+      { id: 'portrait', fr: 'le portrait', en: 'the portrait', hint: 'luh por-TRAY', tip: 'The final t is silent. A painting in general is « un tableau ».', link: { fr: 'Qui est-ce, sur le portrait ?', en: 'Who is that in the portrait?' } },
+      { id: 'fleurs', fr: 'les fleurs', g: 'f', en: 'the flowers', hint: 'lay FLUR', tip: 'A bunch of flowers is « un bouquet ». Roses: « des roses », peonies: « des pivoines ».', link: { fr: 'Les fleurs sont magnifiques.', en: 'The flowers are beautiful.' } },
+      { id: 'nappe', fr: 'la nappe', en: 'the tablecloth', hint: 'lah NAP', tip: 'English took "napkin" from it; a napkin in French is « une serviette ».', link: { fr: 'Une table pour deux, près de la fenêtre ?', en: 'A table for two, by the window?' } },
+      { id: 'flute', fr: 'la flûte', en: 'the champagne flute', hint: 'lah FLÜT', tip: 'Tall and slim to keep the bubbles. The wide, shallow glass is « une coupe ».', link: { fr: 'Je lève mon verre !', en: 'I raise my glass!' } },
+      { id: 'gateau', fr: 'le gâteau', en: 'the cake', hint: 'luh gah-TOH', tip: 'Plural « les gâteaux », with an x. A birthday cake: « un gâteau d\'anniversaire ».', link: { fr: 'Un petit gâteau, offert par la maison !', en: 'A little cake, on the house!' } },
+      { id: 'bougie', fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: 'To blow out the candles: « souffler les bougies ». The flame: « la flamme ».', link: { fr: 'Faites un vœu !', en: 'Make a wish!' } },
+    ],
+
+    // poses: sj diner (chatting at the table) | bougie (S blows out the candle, J raises his flute);
+    // maitre hello (with the menu) | gateau (brings the cake, gestures at her hair) | salut (a little bow)
+    dialogue: [
+      { who: 'maitre', fr: 'Bonsoir, madame, monsieur. Vous avez réservé ?', en: 'Good evening, madam, sir. Have you booked?', pose: { sj: 'diner', maitre: 'hello' }, tip: 'The first question in any restaurant that takes bookings.' },
+      { who: 'vous', fr: 'Oui, au nom de B-W, pour dix-neuf heures trente.', en: 'Yes, under the name B-W, for 7.30 pm.', tip: '« Au nom de » = under the name of. « Dix-neuf heures trente » = 7.30 pm: the 24-hour clock again.' },
+      { who: 'maitre', fr: "Parfait. Et je crois que c'est un jour spécial…", en: "Perfect. And I believe it's a special day…", tip: 'Mention a birthday when you book: the restaurant notes it on the booking.' },
+      { who: 'vous', fr: "Oui, c'est l'anniversaire de ma femme !", en: "Yes, it's my wife's birthday!", tip: 'Jamie says it. « Ma femme » = my wife; « mon mari » = my husband.' },
+      { who: 'vous', fr: 'Enfin… mon anniversaire est en août. On le fête en avance !', en: "Well… my birthday's in August. We're celebrating early!", tip: 'Stephanie says it. « En avance » = early; « en retard » = late. « On » = we, in everyday French.' },
+      { who: 'maitre', fr: 'Alors, joyeux anniversaire en avance, madame !', en: 'Then happy early birthday, madam!', tip: '« Joyeux anniversaire » or « bon anniversaire »: both are right. « Bonne fête » is a birthday in Québec, but in France it\'s your saint\'s day!' },
+      { who: 'vous', fr: "Pardon, vous pouvez parler un peu plus fort ? Je n'entends pas très bien.", en: "Sorry, could you speak a little louder? I don't hear very well.", tip: 'Grand dining rooms are hushed and staff speak softly. Asking once is completely normal: he\'ll smile and speak up all evening.' },
+      { who: 'maitre', fr: 'Bien sûr, monsieur. Voici la carte.', en: 'Of course, sir. Here is the menu.' },
+      { who: 'vous', fr: "Nous prenons le menu, avec l'accord champagne, s'il vous plaît.", en: "We'll have the tasting menu, with the champagne pairing, please.", tip: '« L\'accord mets et vins » = food and wine pairing; here, « l\'accord champagne ». « Le menu » is the set menu, « la carte » the list of dishes.' },
+      { who: 'maitre', fr: 'Et voici un petit gâteau, offert par la maison !', en: 'And here is a little cake, on the house!', pose: { maitre: 'gateau' }, tip: '« Offert par la maison » = a gift from the restaurant, free.' },
+      { who: 'maitre', fr: 'Regardez, madame : la flamme est assortie à vos cheveux !', en: 'Look, madam: the flame matches your hair!', tip: '« Assorti(e) à » = matching. « La flamme » is feminine, so « assortie ».' },
+      { who: 'vous', fr: "Ah, mes cheveux roux ! Merci, c'est très gentil.", en: "Ah, my red hair! Thank you, that's very kind.", tip: 'Red hair is « roux » (« une rousse », a redhead), never « rouge »; « orange » sounds dyed. « Auburn » doesn\'t change in the plural: « des cheveux auburn ».' },
+      { who: 'maitre', fr: 'Faites un vœu !', en: 'Make a wish!', pose: { sj: 'bougie', maitre: 'salut' }, tip: '« Faire un vœu » = to make a wish; « souffler les bougies » = to blow out the candles. The song is sung to the same tune as in English.' },
+      { who: 'vous', fr: 'Je lève mon verre à Stephanie ! Santé !', en: 'I raise my glass to Stephanie! Cheers!', tip: '« Je lève mon verre à… » = I raise my glass to… The answer to « Santé ! » is « À la vôtre ! » (or « À la tienne ! » between friends).' },
+      { who: 'vous', fr: "C'était magnifique, merci pour tout !", en: 'It was wonderful, thank you for everything!', pose: { sj: 'diner' }, tip: 'Service is included in the bill; a tip is a small, optional thank-you.' },
+      { who: 'maitre', fr: 'Avec plaisir. Bonne soirée, et encore joyeux anniversaire !', en: 'With pleasure. Have a lovely evening, and happy birthday again!', tip: '« Encore » here = again, once more.' },
+    ],
+
+    // review: « Les 8 phrases de la Champagne », the best of lessons 0–12 (exact wordings), plus the birthday one
+    cards: [
+      { emoji: '🎂', en: "We're celebrating early!", fr: 'On le fête en avance !', hint: 'ohn luh FET ahn ah-VAHNS', tip: 'New tonight. « En retard » = late.' },
+      { emoji: '🔁', en: 'Could you repeat that, please?', fr: "Pourriez-vous répéter, s'il vous plaît ?", hint: 'poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'Review: the quiet table.' },
+      { emoji: '👂', en: "I don't hear very well", fr: "Je n'entends pas très bien.", hint: 'zhuh nahn-TAHN pah tray BYAN', tip: 'Review: say it once at the start.' },
+      { emoji: '🧾', en: 'The bill, please', fr: "L'addition, s'il vous plaît.", hint: 'lah-dee-SYOHN, seel voo PLAY', tip: 'Review: the first restaurant.' },
+      { emoji: '🍓', en: "I'd like a kilo of strawberries, please", fr: "Je voudrais un kilo de fraises, s'il vous plaît.", hint: 'zhuh voo-DRAY uhn kee-LOH duh FREZ', tip: 'Review: the market. « Je voudrais » is the polite "I\'d like".' },
+      { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Review: the concierge.' },
+      { emoji: '📒', en: "It's booked", fr: "C'est noté.", hint: 'say noh-TAY', tip: 'Review: the concierge.' },
+      { emoji: '🍁', en: 'We come from Canada', fr: 'Nous venons du Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH', tip: 'Review: the cheese shop.' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'maitre', reply: true, line: 'Bonsoir, madame, monsieur. Vous avez réservé ?', lineEn: 'Good evening. Have you booked?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Oui, au nom de B-W.', why: 'Yes, under the name B-W: just what he needs.' },
+        { t: 'Pour deux, vers vingt heures.', why: 'That\'s what you say when you MAKE a booking.' },
+        { t: "C'était magnifique !", why: 'That\'s for the end of the evening.' },
+      ], answer: 'Oui, au nom de B-W.' },
+      { type: 'listen', who: 'vous', line: 'Pour dix-neuf heures trente.', lineEn: 'For 7.30 pm.',
+        prompt: 'What time is the booking?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '7.30 pm', why: '« Dix-neuf heures trente » = 19:30 = 7.30 in the evening.' },
+        { t: '10.30', why: 'That would be « dix heures trente ».' },
+        { t: '9.30', why: 'That would be « neuf heures trente » (or « vingt et une heures trente » in the evening).' },
+      ], answer: '7.30 pm' },
+      { type: 'choice', prompt: '« On le fête en avance ! »', en: 'What does it mean?', options: [
+        { t: "We're celebrating early!", why: '« En avance » = early, ahead of time.' },
+        { t: "We're celebrating late!", why: 'Late would be « en retard ».' },
+        { t: "We're celebrating tomorrow!", why: 'Tomorrow is « demain ».' },
+      ], answer: "We're celebrating early!" },
+      { type: 'choice', prompt: 'Stephanie has…', en: 'The right words for her hair?', options: [
+        { t: 'les cheveux roux', why: 'Roux: the only word for natural red hair.' },
+        { t: 'les cheveux rouges', why: 'Rouge is for a red dress, not hair: it would sound dyed bright red!' },
+        { t: 'les cheveux oranges', why: 'Orange hair sounds dyed. Say « roux ».' },
+      ], answer: 'les cheveux roux' },
+      { type: 'choice', prompt: '« La flamme est assortie à vos cheveux. »', en: 'What does Mathieu mean?', options: [
+        { t: 'The flame matches your hair', why: '« Assorti(e) à » = matching. A lovely compliment!' },
+        { t: 'The flame is too close to your hair', why: 'That would be « trop près de vos cheveux »: a warning, not a compliment!' },
+        { t: 'The flame is the colour of the wine', why: 'Wine is « le vin »; he\'s talking about « vos cheveux ».' },
+      ], answer: 'The flame matches your hair' },
+      { type: 'tap', prompt: 'Touchez le gâteau.', en: 'Tap the right thing in the picture.', answer: 'gateau', why: 'Le gâteau, offert par la maison.' },
+      { type: 'choice', prompt: '« Offert par la maison »', en: 'What does it mean?', options: [
+        { t: 'On the house (free)', why: 'A gift from the restaurant.' },
+        { t: 'Made at home', why: 'Homemade is « fait maison ».' },
+        { t: 'The house speciality', why: 'That\'s « la spécialité de la maison ».' },
+      ], answer: 'On the house (free)' },
+      { type: 'listen', who: 'maitre', line: 'Faites un vœu !', lineEn: 'Make a wish!',
+        prompt: 'What does he ask her to do?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'Make a wish', why: '« Faire un vœu » = to make a wish. Then « souffler la bougie »!' },
+        { t: 'Make a speech', why: 'A speech is « un discours ».' },
+        { t: 'Take a photo', why: 'That would be « Prenez une photo ! »' },
+      ], answer: 'Make a wish' },
+      { type: 'order', prompt: 'I raise my glass to Stephanie!', en: 'Tap the words in order.', words: ['Je', 'lève', 'mon', 'verre', 'à', 'Stephanie', '!'], why: '« Je lève mon verre » (I raise my glass) + « à Stephanie ».',
+        hints: [
+          { about: ['Je', 'lève'], t: '« Je lève » = I raise.' },
+          { about: ['à', 'Stephanie'], t: '« À » + the person you\'re toasting comes last.' },
+        ] },
+      { type: 'choice', prompt: 'The room is hushed and he speaks softly. You say…', en: 'The best thing to say…', options: [
+        { t: 'Vous pouvez parler un peu plus fort ?', why: 'Could you speak a little louder? Perfectly polite.' },
+        { t: "C'est noté.", why: 'That\'s what staff say once something is booked.' },
+        { t: "L'addition, s'il vous plaît.", why: 'A bit early for the bill!' },
+      ], answer: 'Vous pouvez parler un peu plus fort ?' },
+    ],
+
+    sayIt: [
+      { fr: 'Nous avons réservé au nom de B-W.', en: "We've booked under the name B-W.", hint: 'nooz ah-VOHN ray-zair-VAY oh NOHM duh bay-DOO-bluh-vay' },
+      { fr: 'On le fête en avance !', en: "We're celebrating early!", hint: 'ohn luh FET ahn ah-VAHNS' },
+      { fr: 'Pardon, vous pouvez parler un peu plus fort ?', en: 'Sorry, could you speak a little louder?', hint: 'par-DOHN, voo poo-VAY par-LAY uhn puh plü FOR' },
+      { fr: "Merci, c'est très gentil.", en: "Thank you, that's very kind.", hint: 'mair-SEE, say tray zhahn-TEE' },
+      { fr: 'Je lève mon verre à Stephanie !', en: 'I raise my glass to Stephanie!', hint: 'zhuh LEV mohn VAIR ah stay-fah-NEE' },
+      { fr: "C'était magnifique, merci pour tout !", en: 'It was wonderful, thank you for everything!', hint: 'say-TAY mah-nyee-FEEK, mair-SEE poor TOO' },
+    ],
+  },
 ];
+// v1.111 (9 Dec 2026): the lessons were renumbered to match the reveal weeks (CURRICULUM_CHECK.md § 3, « Proposed new
+// lesson order »). `week` is the lesson number; the code comments above still give the OLD numbers. Keep the array in week order.
+LESSONS.sort((a, b) => a.week - b.week);
 
 /* Bonus words (v1.12, the user's request): everything else in a scene can be tapped too and gets its word and voice,
    in every step. They never glow, never count towards « Continuer », and the same word can turn up in several scenes
@@ -2519,13 +2637,13 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le toit ouvrant': 'voyage', 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['barman', 'voisins', 'concierge', 'chien', 'pharmacien', 'sommeliere', 'conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['barman', 'voisins', 'concierge', 'maitre', 'chien', 'pharmacien', 'sommeliere', 'conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
     { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu', 'mariniere', 'chemise', 'short', 'ballerines', 'mocassins', 'blouse', 'ceinture', 'collier', 'pochette', 'sandales', 'casquette', 'clesor'] },
-    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['baguettes', 'pains', 'croissants', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe', 'croissant', 'sucre', 'olives'] },
+    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['gateau', 'baguettes', 'pains', 'croissants', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe', 'croissant', 'sucre', 'olives'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur', 'casiers', 'magnums'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'portrait', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal'] },
     { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers', 'medicaments', 'bocaux', 'boite', 'taxi'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],

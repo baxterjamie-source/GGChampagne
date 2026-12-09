@@ -184,6 +184,14 @@ const LESSON_ART = {
     j_tel: 'lessons/concierge/concierge_telephone.jpg',
     j_carte: 'lessons/concierge/concierge_carte.jpg',
   },
+  diner: {
+    bg: 'lessons/diner/diner_bg.jpg',
+    sj_diner: 'lessons/diner/sj_diner.jpg',
+    sj_bougie: 'lessons/diner/sj_diner_bougie.jpg',
+    m_hello: 'lessons/diner/maitre.jpg',
+    m_gateau: 'lessons/diner/maitre_gateau.jpg',
+    m_salut: 'lessons/diner/maitre_salut.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -2074,6 +2082,77 @@ ${extras([
   ['lunettes', [rS(606, 114, 742, 166)]],
   ['trench', [rS(243, 273, 505, 600)]],
   ['pull', [rS(646, 229, 908, 491)]],
+])}
+</svg>`;
+};
+
+/* Lesson 13 (v1.112): the birthday dinner in a grand dining room (ART_PROMPTS_v2 § AB; the room is "inspired by",
+   never named: secrecy). The background is 1280x800 (16:10, x0.78125). In the viewBox: the chandelier x 455-597
+   (y 0-196), the portrait x 475-570 (y 207-320), the flowers on the console x 455-585 (y 309-406), the French windows
+   on the left, the set tables on the right. S & J at their table (1152x864, content x 161-990, feet 825) at 0.44,
+   centred x 300, feet on y 600; Mathieu (832x1248, content right edge ~650, feet 1187) at 0.4, centred x 800, facing
+   left. A copper glow over each candle flame: the compliment depends on it (the painted flames are small). */
+LESSON_SCENES.diner = function () {
+  const ART = LESSON_ART.diner, bg = assetUrl('images/' + ART.bg);
+  const sj = { s: 0.44 }; sj.x = 300 - 575.5 * sj.s; sj.y = 600 - 825 * sj.s;
+  const m = { s: 0.4 }; m.x = 800 - 390 * m.s; m.y = 600 - 1187 * m.s;
+  const sjImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${sj.x.toFixed(1)}" y="${sj.y.toFixed(1)}" width="${(1152 * sj.s).toFixed(1)}" height="${(864 * sj.s).toFixed(1)}"/>`;
+  const mImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" width="${(832 * m.s).toFixed(1)}" height="${(1248 * m.s).toFixed(1)}"/>`;
+  const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
+  const eIn = o => (cx, cy, rx, ry) => ['e', +(o.x + cx * o.s).toFixed(1), +(o.y + cy * o.s).toFixed(1), +(rx * o.s).toFixed(1), +(ry * o.s).toFixed(1)];
+  const rS = rIn(sj), eS = eIn(sj), rM = rIn(m), eM = eIn(m);
+  const hit = 'fill="#000" fill-opacity="0"';
+  const obj = (id, shapes) => `<g class="obj" data-id="${id}">${shapes.map(([k, ...a]) => {
+    if (k === 'e') { const [cx, cy, rx, ry] = a; return `<ellipse class="hl" cx="${cx}" cy="${cy}" rx="${Math.max(16, rx * 1.3)}" ry="${Math.max(16, ry * 1.3)}"/><ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, rx)}" ry="${Math.max(12, ry)}" ${hit}/>`; }
+    const [x, y, ww, h] = a; return `<ellipse class="hl" cx="${x + ww / 2}" cy="${y + h / 2}" rx="${ww * .62}" ry="${h * .62}"/><rect x="${x}" y="${y}" width="${ww}" height="${h}" ${hit}/>`;
+  }).join('')}</g>`;
+  const at = (o, ix, iy) => [+(o.x + ix * o.s).toFixed(1), +(o.y + iy * o.s).toFixed(1)];
+  const flame = ([x, y], r, d = 0) => `<circle class="bulb" cx="${x}" cy="${y}" r="${r}" fill="url(#d-flame)" style="animation-delay:${d}s"/>`;
+  // the chandelier's and the sconces' soft twinkle (viewBox units)
+  const lights = [[526, 100, 30], [485, 88, 18], [567, 88, 18], [409, 298, 16], [631, 298, 16], [824, 292, 16]]
+    .map(([x, y, r], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="${r}" fill="url(#d-lamp)" style="animation-delay:${(i % 3) * .5}s"/>`).join('');
+
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A grand candlelit dining room, with a birthday cake on its way" data-pose='{"sj":"diner","maitre":"gateau"}'>
+<defs>
+  <radialGradient id="d-lamp"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".75"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
+  <radialGradient id="d-flame"><stop offset="0" stop-color="#FFE2B0" stop-opacity=".95"/><stop offset=".35" stop-color="#E8873A" stop-opacity=".7"/><stop offset="1" stop-color="#B8562A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-green"><stop offset="0" stop-color="#B8F5C0" stop-opacity=".8"/><stop offset="1" stop-color="#7CDB8A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hl-red"><stop offset="0" stop-color="#FFB3B3" stop-opacity=".8"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+</defs>
+<image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
+${lights}
+<g class="layer-maitre">${mImg('m_hello', 'hello')}${mImg('m_gateau', 'gateau', true)}${mImg('m_salut', 'salut')}
+  <g class="pose on" data-pose="gateau">${flame(at(m, 471, 412), 16)}</g></g>
+<g class="layer-sj">${sjImg('sj_diner', 'diner', true)}${sjImg('sj_bougie', 'bougie')}
+  <g class="pose" data-pose="bougie">${flame(at(sj, 482, 328), 20)}</g>
+  ${flame(at(sj, 617, 433), 9, .6)}</g>
+${extras([
+  ['plafond', [['r', 0, 0, 440, 45], ['r', 620, 0, 380, 45]]],
+  ['rideaux', [['r', 58, 40, 45, 330]]],
+  ['fenetre', [['r', 0, 60, 58, 420]]],
+  ['boiseries', [['r', 590, 130, 60, 300]]],
+  ['lampe', [['e', 631, 298, 18, 24]]],
+  ['tapis', [['r', 500, 520, 170, 100]]],
+  ['chaises', [['r', 910, 420, 90, 180]]],
+])}
+${obj('lustre', [['e', 526, 95, 72, 95]])}
+${obj('portrait', [['e', 522, 262, 44, 55]])}
+${obj('fleurs', [['r', 488, 315, 97, 85]])}
+${obj('nappe', [rS(352, 440, 800, 611)])}
+${obj('flute', [eS(515, 395, 22, 60), eS(640, 379, 22, 60)])}
+${obj('maitre', [rM(150, 98, 650, 1187)])}
+${obj('gateau', [eM(482, 480, 85, 45)])}
+${obj('bougie', [eM(471, 405, 18, 36)])}
+${extras([
+  ['cheveux', [eS(312, 205, 95, 115)]],
+  ['collier', [eS(368, 300, 32, 22)]],
+  ['robe', [rS(290, 470, 372, 720)]],
+  ['lunettes', [rS(735, 158, 835, 195)]],
+  ['montre', [eS(781, 427, 15, 15)]],
+  ['costume', [rS(805, 250, 905, 560)]],
+  ['chaussures', [rS(420, 715, 520, 790), rS(640, 725, 770, 795)]],
+  ['noeud', [eM(430, 258, 30, 15)]],
 ])}
 </svg>`;
 };

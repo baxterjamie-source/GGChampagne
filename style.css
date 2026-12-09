@@ -353,6 +353,11 @@ html, body {
 .ord-name { font: 700 34px var(--sans); fill: #2a2016; paint-order: stroke; stroke: rgba(251,245,233,.85); stroke-width: 7px; stroke-linejoin: round; pointer-events: none; }
 .ord-age { font: 600 30px var(--sans); fill: var(--gold-hi); }
 .ord-pic.solved .ord-piece { cursor: default; }
+/* v1.112: pre-slotted pieces (can't be lifted) and the empty places under them */
+.ord-piece.fixed { cursor: default; }
+.ord-piece.fixed rect { stroke: var(--gold); stroke-width: 4; }
+.ord-hole { fill: rgba(251,245,233,.05); stroke: rgba(232,200,114,.6); stroke-width: 3; stroke-dasharray: 14 10; }
+.ord-agehead { font-size: 24px; letter-spacing: .08em; fill: var(--gold); }
 .ord-again { align-self: flex-start; }
 .hist-foot .nav-btn { width: 54px; height: 40px; font-size: 1.45rem; border-radius: 12px; }
 .hist-lang { align-self: flex-end; display: flex; background: rgba(251,245,233,.08); border-radius: 999px; padding: 3px; }
@@ -1124,7 +1129,7 @@ html, body {
 /* dialogue */
 .chat { display: flex; flex-direction: column; gap: 8px; }
 .bubble { max-width: 85%; padding: 9px 13px; border-radius: 16px; cursor: pointer; animation: rise-in .3s ease; }
-.bubble.serveur, .bubble.marchande, .bubble.agente, .bubble.guichetier, .bubble.chauffeur, .bubble.receptionniste, .bubble.serveuse, .bubble.guide, .bubble.fromagere, .bubble.conseiller, .bubble.vigneronne, .bubble.loueuse, .bubble.boulangere, .bubble.pharmacien, .bubble.sommeliere, .bubble.barman, .bubble.monique, .bubble.bernard, .bubble.concierge { align-self: flex-start; background: rgba(251,245,233,.1); border-bottom-left-radius: 4px; }
+.bubble.serveur, .bubble.marchande, .bubble.agente, .bubble.guichetier, .bubble.chauffeur, .bubble.receptionniste, .bubble.serveuse, .bubble.guide, .bubble.fromagere, .bubble.conseiller, .bubble.vigneronne, .bubble.loueuse, .bubble.boulangere, .bubble.pharmacien, .bubble.sommeliere, .bubble.barman, .bubble.monique, .bubble.bernard, .bubble.concierge, .bubble.maitre { align-self: flex-start; background: rgba(251,245,233,.1); border-bottom-left-radius: 4px; }
 .bubble.vous { align-self: flex-end; background: rgba(232,154,154,.25); border-bottom-right-radius: 4px; }
 .bubble .who { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); }
 .bubble .fr { display: block; font-family: var(--serif); font-size: 1.1rem; }

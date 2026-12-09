@@ -398,9 +398,15 @@ const History = (() => {
       const fig = page.querySelector('.ord-pic');
       // bottom-up, the right stack is the column read upwards: L[n-1] (oldest) … L[0]
       const RIGHT = L.map((x, k) => n - 1 - k);
-      if (!c._slot) {   // where each piece lies in the jumble: a shuffle that never starts in the right order
-        let p; do { p = [...Array(n).keys()].sort(() => Math.random() - .5); } while (p.every((v, k) => v === RIGHT[k]));
-        c._slot = p; c._stack = [];
+      // v1.112 (the user, 9 Dec: "too challenging/frustrating, lets pre-slot 3"): c.fixed = layer indices that start in
+      // their right place on the stack and can't be lifted. c._stack is one entry per place, bottom up (a layer index or
+      // null); a tap fills the lowest free place.
+      const FIX = c.fixed || [];
+      const fresh = () => { const s = Array(n).fill(null); FIX.forEach(k => { s[n - 1 - k] = k; }); return s; };
+      if (!c._slot) {   // where each loose piece lies in the jumble: a shuffle that never starts in the right order
+        const free = RIGHT.filter(k => !FIX.includes(k));
+        let p; do { p = [...free].sort(() => Math.random() - .5); } while (free.length > 1 && p.every((v, k) => v === free[k]));
+        c._slot = p; c._stack = fresh();
       }
       // v1.99: optional c.w (piece width) and c.font (label size) for word pieces (ww2's events); the jumble's rows
       // close up when there are more of them, so the last piece stays inside the frame
@@ -411,13 +417,16 @@ const History = (() => {
       const ROT = [-6, 5, 3, -4, 6, -3];
       const lab = x => esc(x[l].short || x[l].h);
       fig.innerHTML = `<svg class="ord-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">${COL_PAT}` +
-        L.map((x, k) => `<g class="ord-piece" data-k="${k}" tabindex="0" role="button" aria-label="${lab(x)}"><rect width="${W}" height="${H[k]}" rx="8" fill="url(#p-${x.fill})"/><text class="ord-name" x="${W / 2}" y="${H[k] / 2 + (c.font ? c.font * .36 : 12)}" text-anchor="middle"${c.font ? ` style="font-size:${c.font}px"` : ''}>${lab(x)}</text></g>`).join('') +
+        `<g class="ord-holes"></g>` +
+        L.map((x, k) => `<g class="ord-piece${FIX.includes(k) ? ' fixed' : ''}" data-k="${k}"${FIX.includes(k) ? '' : ' tabindex="0" role="button"'} aria-label="${lab(x)}"><rect width="${W}" height="${H[k]}" rx="8" fill="url(#p-${x.fill})"/><text class="ord-name" x="${W / 2}" y="${H[k] / 2 + (c.font ? c.font * .36 : 12)}" text-anchor="middle"${c.font ? ` style="font-size:${c.font}px"` : ''}>${lab(x)}</text></g>`).join('') +
         `<g class="ord-ages"></g></svg>`;
       const G = [...fig.querySelectorAll('.ord-piece')];
       const layout = () => {
-        let y = BASE;
+        // each place's top edge: a filled place takes its piece's height, an empty one the right piece's
+        const TOP = []; let y = BASE;
+        c._stack.forEach((k, j) => { y -= H[k != null ? k : RIGHT[j]]; TOP[j] = y; });
         const pos = {};
-        c._stack.forEach(k => { y -= H[k]; pos[k] = [X0, y, 0]; });
+        c._stack.forEach((k, j) => { if (k != null) pos[k] = [X0, TOP[j], 0]; });
         c._slot.forEach((k, s) => { if (!(k in pos)) { const [sx, sy] = SLOT(s); pos[k] = [sx, sy, ROT[s % ROT.length]]; } });
         G.forEach((g, k) => {
           const [x, yy, r] = pos[k];
@@ -425,11 +434,15 @@ const History = (() => {
           g.classList.toggle('stacked', c._stack.includes(k));
           g.classList.remove('wrong', 'ok');
         });
+        // the empty places under a pre-slotted piece show as dashed outlines
+        const top = c._stack.reduce((m, k, j) => (k != null ? j : m), -1);
+        fig.querySelector('.ord-holes').innerHTML = FIX.length ? c._stack.map((k, j) => (k == null && j < top
+          ? `<rect class="ord-hole" x="${X0}" y="${TOP[j] + 3}" width="${W}" height="${H[RIGHT[j]] - 6}" rx="8"/>` : '')).join('') : '';
         // the stack's last-placed piece is drawn on top of the jumble
-        c._stack.forEach(k => G[k].parentNode.appendChild(G[k]));
+        c._stack.forEach(k => { if (k != null) G[k].parentNode.appendChild(G[k]); });
         const ages = fig.querySelector('.ord-ages'); ages.innerHTML = '';
         card.hidden = true; fig.classList.remove('solved');
-        if (c._stack.length < n) return;
+        if (c._stack.includes(null)) return;
         // v1.108: pieces sharing a `tie` key (fm's two films rated 6.3 on IMDb) may swap places
         const fits = (k, j) => k === RIGHT[j] || (L[k].tie != null && L[k].tie === L[RIGHT[j]].tie);
         const good = c._stack.every(fits);
@@ -441,19 +454,25 @@ const History = (() => {
         card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
         if (good) {
           fig.classList.add('solved');
+          // v1.112: c.agesLeft puts the values left of the stack, right-aligned against the arrow (fm's IMDb ratings),
+          // under a small c.agesHead[l] title
+          const AX = c.agesLeft ? X0 - 64 : X0 + W + 24, anchor = c.agesLeft ? ' text-anchor="end"' : '';
           let yy = BASE;
           ages.innerHTML = c._stack.map(k => {
             yy -= H[k]; const a = (L[k].age || {})[l] || '', cut = a.search(/ (million|millions)/);
             const lines = cut > 0 ? [a.slice(0, cut), a.slice(cut + 1)] : [a];
-            return `<text class="ord-age" x="${X0 + W + 24}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}">${lines.map((w, j) => `<tspan x="${X0 + W + 24}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
-          }).join('') + `<path class="col-time" d="M${X0 - 40} ${BASE} V${BASE - c._stack.reduce((s, k) => s + H[k], 0)}" marker-end="url(#ord-head)"/>`;
+            return `<text class="ord-age" x="${AX}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}"${anchor}>${lines.map((w, j) => `<tspan x="${AX}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
+          }).join('') + (c.agesHead ? `<text class="ord-age ord-agehead" x="${AX}" y="${yy - 22}"${anchor}>${esc(c.agesHead[l] || c.agesHead.en)}</text>` : '')
+            + `<path class="col-time" d="M${X0 - 40} ${BASE} V${BASE - c._stack.reduce((s, k) => s + H[k], 0)}" marker-end="url(#ord-head)"/>`;
           G.forEach(g => g.classList.add('ok'));
         } else c._stack.forEach((k, j) => { if (!fits(k, j)) G[k].classList.add('wrong'); });
       };
       const tap = k => {
-        if (fig.classList.contains('solved')) return;
+        if (fig.classList.contains('solved') || FIX.includes(k)) return;
         const j = c._stack.indexOf(k);
-        if (j >= 0) c._stack.splice(j); else c._stack.push(k);
+        // a stacked piece lifts off with every loose piece above it; a loose one fills the lowest free place
+        if (j >= 0) c._stack = c._stack.map((v, i) => (i >= j && !FIX.includes(v) ? null : v));
+        else c._stack[c._stack.indexOf(null)] = k;
         layout();
       };
       fig.querySelector('svg').insertAdjacentHTML('afterbegin', `<defs><marker id="ord-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E8C872"/></marker></defs>`);
@@ -462,7 +481,7 @@ const History = (() => {
       layout();
       // a « try again » once solved, so it can be played more than once
       const again = el('button', 'btn ghost ord-again', l === 'fr' ? '↺ Mélanger · shuffle' : '↺ Shuffle again');
-      again.onclick = () => { c._slot = null; c._stack = []; KIND.order(c, (box.innerHTML = '', box), l); };
+      again.onclick = () => { c._slot = null; c._stack = null; KIND.order(c, (box.innerHTML = '', box), l); };
       box.append(again);
     },
     /* v1.92: « name the rivers » (the user, 5 Dec: "a drag and drop the river names onto the rivers quiz"). A plain map

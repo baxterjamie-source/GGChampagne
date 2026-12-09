@@ -1543,7 +1543,9 @@ const HISTORY = [
           { t: 'Un verre dit la fête, l’amour ou le luxe, sans un mot', why: 'Oui ! Un bouchon qui saute dit au public qu’on fête quelque chose, deux coupes qu’il s’agit d’amour, une bouteille dans un seau que ces gens sont riches : Casablanca, Gigi et James Bond s’en servent tous ainsi.' },
           { t: 'Seulement parce que les maisons de champagne paient', why: 'Parfois, comme Bollinger avec James Bond, mais Casablanca et Gigi ont mis du champagne parce que l’histoire en avait besoin.' },
           { t: 'Parce que les bulles sont faciles à filmer', why: 'Non : Hitchcock a dû faire construire un verre géant avec une lentille pour filmer à travers ! C’est une question de sens, pas d’image.' } ] } },
-      { type: 'order', w: 520, font: 32,
+      // v1.112 (the user, 9 Dec): Live and Let Die, Meurtres en Champagne and Champagne ! start in place; the ratings show
+      // left of the stack once solved
+      { type: 'order', w: 520, font: 32, fixed: [1, 4, 7], agesLeft: true, agesHead: { en: 'IMDb', fr: 'IMDb' },
         layers: [
           { h: 1.5, fill: 'gold', age: { en: '8.5', fr: '8,5' }, en: { short: 'Casablanca' }, fr: { short: 'Casablanca' } },
           { h: 1.5, fill: 'apricot', age: { en: '6.7', fr: '6,7' }, en: { short: 'Live and Let Die' }, fr: { short: 'Vivre et laisser mourir' } },
@@ -1553,10 +1555,10 @@ const HISTORY = [
           { h: 1.5, fill: 'sand', age: { en: '6.0', fr: '6,0' }, en: { short: 'Champagne Problems' }, fr: { short: 'Champagne Problems' } },
           { h: 1.5, fill: 'chalk2', age: { en: '5.4', fr: '5,4' }, en: { short: 'Champagne (Hitchcock)' }, fr: { short: 'Champagne (Hitchcock)' } },
           { h: 1.5, fill: 'limestone', age: { en: '4.8', fr: '4,8' }, en: { short: 'Champagne !' }, fr: { short: 'Champagne !' } } ],
-        en: { h: 'Rate the films', t: 'Eight films and shows from this chapter, by their viewers’ rating on <b>IMDb</b> (out of 10, December 2026). Guess the ranking: the first one you tap goes at the bottom, so start with the one you think viewers liked least. Two are tied, so they can go either way.',
+        en: { h: 'Rate the films', t: 'Eight films and shows from this chapter, by their viewers’ rating on <b>IMDb</b> (out of 10, December 2026). Three are already in place, with a gold edge. Guess where the other five go: each one you tap fills the lowest empty space, so start with the one you think viewers liked least. Two are tied, so they can go either way.',
           ok: 'Casablanca is still far ahead, at 8.5. Then two old favourites, Live and Let Die and Gigi, just ahead of Widow Clicquot. The TV mystery Meurtres en Champagne ties with it at 6.3, but from only 91 votes. Hitchcock’s own least favourite sits near the bottom, and the newest French comedy, Champagne !, comes last.',
           no: 'The lowest-rated goes at the bottom. The ones with a red edge are in the wrong place: tap one to lift it off.' },
-        fr: { h: 'Notez les films', t: 'Huit films et séries de ce chapitre, selon la note des spectateurs sur <b>IMDb</b> (sur 10, décembre 2026). Devinez le classement : le premier touché va en bas, alors commencez par celui que les spectateurs ont le moins aimé, selon vous. Deux sont à égalité : l’ordre entre eux est libre.',
+        fr: { h: 'Notez les films', t: 'Huit films et séries de ce chapitre, selon la note des spectateurs sur <b>IMDb</b> (sur 10, décembre 2026). Trois sont déjà à leur place, bordés d’or. Devinez où vont les cinq autres : chacun que vous touchez remplit la place libre la plus basse, alors commencez par celui que les spectateurs ont le moins aimé, selon vous. Deux sont à égalité : l’ordre entre eux est libre.',
           ok: 'Casablanca reste loin devant, à 8,5. Puis deux classiques, Vivre et laisser mourir et Gigi, juste devant Veuve Clicquot. Le polar télévisé Meurtres en Champagne est à égalité avec lui, à 6,3, mais avec seulement 91 votes. Le film qu’Hitchcock aimait le moins est près du bas, et la comédie française la plus récente, Champagne !, arrive dernière.',
           no: 'Le moins bien noté va en bas. Ceux qui sont bordés de rouge ne sont pas à leur place : touchez-en un pour le retirer.' } },
     ],
