@@ -96,7 +96,7 @@ const ASSET_FILES = {
   regionMap: 'map/region_painted.jpg',
   // v1.41: the mid-flight cut-away to S & J at their window (ART_PROMPTS FF; mirrored so the plane flies left to right)
   // (v1.42: only the wide shot; the close-up faced the wrong way, the user said)
-  cutWide: 'opening/plane_window_wide.jpg',
+  cutWide: 'opening/plane_window_wide_v2.jpg',   // v2 (8 Dec): fellow passengers in the other windows (ART_PROMPTS FF3)
 };
 /* Videos (in reveal_app/video/). sync_assets.ps1 reads this list too: keep one 'key: file' per line. */
 const VIDEO_FILES = {

@@ -914,18 +914,14 @@ const SHOTS = [
     },
   },
   // (From here on the car has stopped: no more bouncing.)
-  { // 11. Smiles (Batch 3: darkened with the forest around them)
-    name: 'faces-smile', dur: 3, dirt: 1,
-    enter: S => { SFX.setEngine(0, 0.5); SFX.setRain(0.4); },
-    draw: frontCloseShot({ dur: 3, img: 'frontSmile', bg: 'forest', light: 0.16, match: true, faceLift: 1.2, peopleLift: 1.2, rain: 0.25, zoom: () => 2.05, bob: 0 }),   // static
-  },
+  // (user 8 Dec: 'faces-smile', the smiles close-up, was removed; its engine-off/rain-down moved into side-open.)
   { // 12. Side, from the same spot as shot 10, still in the forest: the storm clears and it brightens;
     // sunlight and a sliver of open sky at the right edge hint at what's beyond; birdsong.
     // Batch 3: moved back into the woods (the full view waits for shot 14), 3.5 s, the brightness
     // curve as before (it ends where the old shot was at 3.5 s).
     // (user 27 Nov: +3 s held at full brightness, a key moment: 6.5 s in all)
     name: 'side-open', fy: 0.95, dur: 6.5, dirt: 1,
-    enter: S => { SFX.setRain(0.05); setTimeout(() => SFX.birds(true), 1500); },
+    enter: S => { SFX.setEngine(0, 0.5); SFX.setRain(0.05); setTimeout(() => SFX.birds(true), 1500); },
     draw: (ctx, t, dt, S, L) => {
       const p = Math.min(t, 3.5) / 4.8, light = U.lerp(0.12, 1.15, U.ease(p));   // near dark → clearing sky by 3.5 s, then held
       ctx.save();
