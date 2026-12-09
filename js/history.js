@@ -434,9 +434,10 @@ const History = (() => {
           g.classList.toggle('stacked', c._stack.includes(k));
           g.classList.remove('wrong', 'ok');
         });
-        // the empty places under a pre-slotted piece show as dashed outlines
-        const top = c._stack.reduce((m, k, j) => (k != null ? j : m), -1);
-        fig.querySelector('.ord-holes').innerHTML = FIX.length ? c._stack.map((k, j) => (k == null && j < top
+        // the empty places under a pre-slotted piece show as dashed outlines; with c.holes, every empty place does
+        // (v1.113, the user: "make it clearer … where the stack starts and stops")
+        const top = c.holes ? n : c._stack.reduce((m, k, j) => (k != null ? j : m), -1);
+        fig.querySelector('.ord-holes').innerHTML = FIX.length || c.holes ? c._stack.map((k, j) => (k == null && j < top
           ? `<rect class="ord-hole" x="${X0}" y="${TOP[j] + 3}" width="${W}" height="${H[RIGHT[j]] - 6}" rx="8"/>` : '')).join('') : '';
         // the stack's last-placed piece is drawn on top of the jumble
         c._stack.forEach(k => { if (k != null) G[k].parentNode.appendChild(G[k]); });
@@ -456,13 +457,20 @@ const History = (() => {
           fig.classList.add('solved');
           // v1.112: c.agesLeft puts the values left of the stack, right-aligned against the arrow (fm's IMDb ratings),
           // under a small c.agesHead[l] title
-          const AX = c.agesLeft ? X0 - 64 : X0 + W + 24, anchor = c.agesLeft ? ' text-anchor="end"' : '';
-          let yy = BASE;
-          ages.innerHTML = c._stack.map(k => {
-            yy -= H[k]; const a = (L[k].age || {})[l] || '', cut = a.search(/ (million|millions)/);
-            const lines = cut > 0 ? [a.slice(0, cut), a.slice(cut + 1)] : [a];
-            return `<text class="ord-age" x="${AX}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}"${anchor}>${lines.map((w, j) => `<tspan x="${AX}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
-          }).join('') + (c.agesHead ? `<text class="ord-age ord-agehead" x="${AX}" y="${yy - 22}"${anchor}>${esc(c.agesHead[l] || c.agesHead.en)}</text>` : '')
+          // v1.113: or a second value per layer, `rating` (bk's Goodreads ratings), on the left under c.ratingsHead,
+          // while the ages stay on the right
+          const column = (side, get, head) => {
+            const AX = side === 'left' ? X0 - 64 : X0 + W + 24, anchor = side === 'left' ? ' text-anchor="end"' : '';
+            let yy = BASE;
+            return c._stack.map(k => {
+              yy -= H[k]; const a = get(L[k]) || '', cut = a.search(/ (million|millions)/);
+              const lines = cut > 0 ? [a.slice(0, cut), a.slice(cut + 1)] : [a];
+              return `<text class="ord-age" x="${AX}" y="${yy + H[k] / 2 + (lines.length > 1 ? -4 : 10)}"${anchor}>${lines.map((w, j) => `<tspan x="${AX}" dy="${j ? '1.1em' : 0}">${esc(w)}</tspan>`).join('')}</text>`;
+            }).join('') + (head ? `<text class="ord-age ord-agehead" x="${AX}" y="${yy - 22}"${anchor}>${esc(head[l] || head.en)}</text>` : '');
+          };
+          const age = x => (x.age || {})[l];
+          ages.innerHTML = (c.agesLeft ? column('left', age, c.agesHead) : column('right', age, c.agesHead)
+            + (L.some(x => x.rating) ? column('left', x => (x.rating || {})[l], c.ratingsHead) : ''))
             + `<path class="col-time" d="M${X0 - 40} ${BASE} V${BASE - c._stack.reduce((s, k) => s + H[k], 0)}" marker-end="url(#ord-head)"/>`;
           G.forEach(g => g.classList.add('ok'));
         } else c._stack.forEach((k, j) => { if (!fits(k, j)) G[k].classList.add('wrong'); });
