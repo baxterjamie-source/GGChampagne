@@ -111,8 +111,7 @@ const LESSONS = [
 
     // a cosy village restaurant at night: each thing linked to a restaurant phrase. The scene shows the meal
     // (the menus, the bill and the card machine appear in the dialogue instead)
-    objects: [
-      { id: 'serveur', fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', tip: '« La carte » is the menu, the list of dishes. « Le menu » is a fixed-price set meal.', link: { fr: "Pourriez-vous nous apporter la carte, s'il vous plaît ?", en: 'Could you bring us the menu, please?' } },
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: serveur, table, chaise
       { id: 'casier', fr: 'le casier à vin', en: 'the wine rack', hint: 'luh kah-ZYAY ah VAN', link: { fr: 'Pourriez-vous nous apporter la carte des vins ?', en: 'Could you bring us the wine list?' } },
       { id: 'seau', fr: 'le seau à champagne', en: 'the champagne bucket', hint: 'luh SOH ah shahm-PAN-yuh', tip: '« Seau » sounds exactly like « sot » (silly) and « saut » (a jump). The context tells them apart.', link: { fr: 'Quel champagne rosé nous conseillez-vous ?', en: 'Which rosé champagne do you recommend?' } },
       { id: 'plat', fr: 'le plat', en: 'the dish', hint: 'luh PLAH', tip: '« Le plat principal » is the main course; « le plat du jour » is today\'s special. Tonight: la potée champenoise, the region\'s hearty stew.', link: { fr: 'Quel est votre plat préféré ici ?', en: 'What is your favourite dish here?' } },
@@ -121,8 +120,9 @@ const LESSONS = [
       { id: 'bougie', fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: 'A candlelit dinner is « un dîner aux chandelles ».', link: { fr: 'Une table pour deux, s\'il vous plaît.', en: 'A table for two, please.' } },
       { id: 'porte', fr: 'la porte des toilettes', en: 'the door to the toilets', hint: 'lah PORT day twah-LET', link: { fr: "Où sont les toilettes, s'il vous plaît ?", en: 'Where are the toilets, please?' } },
       { id: 'caisse', fr: 'la caisse', en: 'the till', hint: 'lah KESS', link: { fr: 'On paie à la caisse ou à table ?', en: 'Do we pay at the till or at the table?' } },
-      { id: 'table', fr: 'la table', en: 'the table', hint: 'lah TAH-bl', link: { fr: "Tout était délicieux ! L'addition, s'il vous plaît.", en: 'Everything was delicious! The bill, please.' } },
-      { id: 'chaise', fr: 'la chaise', en: 'the chair', hint: 'lah SHEZ', link: { fr: 'Pardon, cette chaise est libre ?', en: 'Excuse me, is this chair free?' } },
+      { id: 'tablier', fr: "le tablier", en: "the apron", hint: "luh tah-blee-YAY" },
+      { id: 'poutres', fr: "les poutres", g: 'f', en: "the beams (the timber)", hint: "lay POOTR", tip: "One beam is « une poutre »; old beams on show are « des poutres apparentes ». Wood itself is « le bois »." },
+      { id: 'noeud', fr: "le nœud papillon", en: "the bow tie", hint: "luh NUH pah-pee-YOHN", tip: "Literally a \"butterfly knot\"." },
     ],
 
     // poses: sj menus | asking | meal | bill; serveur bow | rose | machine. The scene's default is { sj: 'meal', serveur: 'bow' }
@@ -476,17 +476,17 @@ const LESSONS = [
     dialogueView: { x: 285, y: 175, w: 700, h: 437.5 },
 
     // the ticket hall: the doorway to the platform on the left, the ticket window on the right
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: departs, horloge
       { id: 'guichetier', fr: 'le guichetier', en: 'the ticket clerk', hint: 'luh ghee-shuh-TYAY', tip: 'The person behind « le guichet » (the ticket window). A woman would be « la guichetière ».', link: { fr: 'Bonjour, monsieur !', en: 'Good morning, sir!' } },
       { id: 'guichet', fr: 'le guichet', en: 'the ticket window', hint: 'luh ghee-SHAY', tip: 'Any service window: at the station, the bank, the post office. Signs say « Guichets » or « Vente de billets » (ticket sales).', link: { fr: 'Le guichet est ouvert ?', en: 'Is the ticket window open?' } },
       { id: 'billet', fr: 'le billet', en: 'the ticket', hint: 'luh bee-YAY', tip: 'The double l sounds like a y. A banknote is « un billet » too: « un billet de vingt euros ».', link: { fr: "Deux billets, s'il vous plaît.", en: 'Two tickets, please.' } },
-      { id: 'departs', fr: 'le tableau des départs', en: 'the departures board', hint: 'luh tah-BLOH day day-PAR', tip: 'The twin of the airport\'s « tableau des arrivées ». It reads « À l\'heure » (on time), « Retardé » (delayed), « Prévu » (expected). Look for our train at 09:10!', link: { fr: 'Notre train est à l\'heure !', en: 'Our train is on time!' } },
-      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: 'A big clock on a wall or a tower. A watch is « une montre », an alarm clock « un réveil ».', link: { fr: 'Il est neuf heures cinq.', en: "It's five past nine." } },
       { id: 'composteur', fr: 'le composteur', en: 'the ticket validator', hint: 'luh kohn-poss-TUR', tip: 'You may still see these yellow machines, but you no longer need them: since 2022–23 SNCF tickets aren\'t validated (« compostés ») any more. The inspector, « le contrôleur », checks them on the train.', link: { fr: 'Gardez vos billets pour le contrôle.', en: 'Keep your tickets for the inspection.' } },
       { id: 'voie', fr: 'la voie', en: 'the track (the platform number)', hint: 'lah VWAH', tip: 'Trains leave from « la voie 2 », track 2. The platform you stand on is « le quai ».', link: { fr: 'Le train part de quelle voie ?', en: 'Which track does the train leave from?' } },
       { id: 'quai', fr: 'le quai', en: 'the platform', hint: 'luh KAY', tip: 'Also a riverside street: in Paris, « les quais de la Seine ».', link: { fr: "C'est le bon quai ?", en: 'Is this the right platform?' } },
       { id: 'train', fr: 'le train', en: 'the train', hint: 'luh TRAN', tip: 'A local train is « un TER », a high-speed one « un TGV » (said tay-zhay-VAY). « Le prochain train » is the next train.', link: { fr: 'Le train part dans cinq minutes !', en: 'The train leaves in five minutes!' } },
       { id: 'banc', fr: 'le banc', en: 'the bench', hint: 'luh BAHN', tip: 'The c is silent. The same root as « la banque »: the first bankers sat on benches!', link: { fr: 'On attend sur le banc ?', en: 'Shall we wait on the bench?' } },
+      { id: 'charpente', fr: "la charpente", en: "the roof frame (the iron beams)", hint: "lah shar-PAHNT", tip: "Here it's iron, « une charpente métallique », typical of old French stations built in Eiffel's day." },
+      { id: 'mur', fr: "le mur", en: "the wall", hint: "luh MÜR", tip: "A stone wall: « un mur en pierre ». A low garden wall is « un muret »." },
     ],
 
     // poses: sj luggage | asking | tickets | hurry; guichetier hello | tickets | point. Default { sj: 'luggage', guichetier: 'hello' }
@@ -591,17 +591,17 @@ const LESSONS = [
     dialogueView: { x: 300, y: 165, w: 700, h: 437.5 },
 
     // outside arrivals: the limousine on the left, the chauffeur on the right
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: valises
       { id: 'chauffeur', fr: 'le chauffeur', en: 'the driver (the chauffeur)', hint: 'luh shoh-FUR', tip: 'Any driver in French, not just a smart one: a bus driver is « un chauffeur de bus ». Literally "the heater": the first ones stoked steam engines!', link: { fr: 'Je suis votre chauffeur.', en: "I'm your driver." } },
       { id: 'pancarte', fr: 'la pancarte', en: 'the sign (the name card)', hint: 'lah pahn-KART', tip: '« M. » = Monsieur, « Mme » = Madame (no full stop after Mme, since it ends with the same letter as the word). « Mlle » = Mademoiselle, rarely used now.', link: { fr: "C'est nous !", en: "That's us!" } },
       { id: 'casquette', fr: 'la casquette', en: 'the cap', hint: 'lah kass-KET', tip: 'Any peaked cap, a baseball cap too. A hat with a brim all round is « un chapeau ».', link: { fr: 'Quelle belle casquette !', en: 'What a fine cap!' } },
       { id: 'gants', fr: 'les gants', g: 'm', en: 'the gloves', hint: 'lay GAHN', tip: 'One glove: « un gant ». White gloves are « des gants blancs »: the colour comes after the noun.', link: { fr: 'Il porte des gants blancs.', en: "He's wearing white gloves." } },
       { id: 'limousine', fr: 'la limousine', en: 'the limousine', hint: 'lah lee-moo-ZEEN', tip: 'Named after the Limousin region in France, whose shepherds wore a hooded cloak shaped like the early cars\' covered cabins. Any car is « la voiture ».', link: { fr: 'Une limousine ! C\'est magnifique !', en: "A limousine! It's magnificent!" } },
       { id: 'portiere', fr: 'la portière', en: 'the car door', hint: 'lah por-TYAIR', tip: 'A car or train door is « une portière »; a house door is « une porte ».', link: { fr: 'Il ouvre la portière.', en: 'He opens the car door.' } },
-      { id: 'valises', fr: 'les valises', g: 'f', en: 'the suitcases', hint: 'lay vah-LEEZ', tip: 'They go in « le coffre », the boot (trunk) of the car. A « coffre » is also a chest or a safe.', link: { fr: 'Je prends vos valises.', en: "I'll take your suitcases." } },
       { id: 'trottoir', fr: 'le trottoir', en: 'the pavement (sidewalk)', hint: 'luh trot-WAHR', tip: 'From « trotter », to trot along. The edge, the kerb, is « le bord du trottoir ».', link: { fr: 'Attendez sur le trottoir.', en: 'Wait on the pavement.' } },
       { id: 'auvent', fr: "l'auvent", g: 'm', en: 'the canopy', hint: 'loh-VAHN', tip: 'Any canopy or awning over a door. The striped one over a café terrace is « un store ».' },
       { id: 'lavande', fr: 'la lavande', en: 'the lavender', hint: 'lah lah-VAHND', tip: 'From Latin « lavare », to wash: it scented the washing. The purple fields are « les champs de lavande ».', link: { fr: 'Ça sent bon la lavande !', en: 'That smells lovely, the lavender!' } },
+      { id: 'phares', fr: "les phares", g: 'm', en: "the headlights", hint: "lay FAR", tip: "« Un phare » is also a lighthouse." },
     ],
 
     // poses: sj trolley | greeting | wow; chauffeur card | suitcase | door. Default { sj: 'trolley', chauffeur: 'card' }
@@ -703,17 +703,17 @@ const LESSONS = [
     dialogueView: { x: 320, y: 185, w: 680, h: 425 },
 
     // the reception hall: the staircase and the luggage trolley on the left, the desk on the right
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: chariot, flutes, tapis
       { id: 'receptionniste', fr: 'la réceptionniste', en: 'the receptionist', hint: 'lah ray-sep-syoh-NEEST', tip: 'The same word for a man, with « le »: « le réceptionniste ».', link: { fr: 'Bonjour, et bienvenue !', en: 'Hello, and welcome!' } },
       { id: 'reception', fr: 'la réception', en: 'the reception (the front desk)', hint: 'lah ray-sep-SYOHN', tip: 'Also a party: « une réception » after a wedding.', link: { fr: 'La réception est ouverte jour et nuit.', en: 'Reception is open day and night.' } },
       { id: 'sonnette', fr: 'la sonnette', en: 'the desk bell', hint: 'lah soh-NET', tip: 'From « sonner », to ring. The doorbell at home is « la sonnette » too.', link: { fr: 'Ding ! Il y a quelqu\'un ?', en: 'Ding! Is anyone there?' } },
       { id: 'registre', fr: 'le registre', en: 'the guest book', hint: 'luh ruh-ZHEESTR', tip: 'Today you usually fill in « une fiche » (a form) instead.', link: { fr: 'Vous pouvez signer ici ?', en: 'Could you sign here?' } },
       { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', tip: 'Like "lustre" in English: the shine of all that crystal (« le cristal »).', link: { fr: 'Quel beau lustre !', en: 'What a beautiful chandelier!' } },
       { id: 'escalier', fr: "l'escalier", g: 'm', en: 'the staircase', hint: 'less-kah-LYAY', tip: 'One step is « une marche ». The lift (elevator) is « l\'ascenseur ».', link: { fr: "L'escalier est à gauche.", en: 'The stairs are on the left.' } },
-      { id: 'chariot', fr: 'le chariot à bagages', en: 'the luggage trolley', hint: 'luh shah-RYOH ah bah-GAHZH', tip: 'Our suitcases are already on it! The porter is « le bagagiste ».', link: { fr: 'Nos valises sont déjà là !', en: 'Our suitcases are already here!' } },
       { id: 'bouquet', fr: 'le bouquet', en: 'the bouquet', hint: 'luh boo-KAY', tip: 'White and pink roses: « des roses blanches et roses ». Yes, « rose » is the flower and the colour.', link: { fr: 'Ça sent bon les roses !', en: 'The roses smell lovely!' } },
-      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'A glass of champagne is « une coupe » (even in a flute!). A welcome glass: « une coupe de bienvenue ».', link: { fr: 'Une coupe de champagne de bienvenue ?', en: 'A welcome glass of champagne?' } },
-      { id: 'tapis', fr: 'le tapis', en: 'the rug', hint: 'luh tah-PEE', tip: 'The same word as the airport\'s « tapis à bagages »: anything you lay on the floor, or a moving belt.', link: { fr: 'Quel joli tapis !', en: 'What a pretty rug!' } },
+      { id: 'gueridon', fr: "le guéridon", en: "the little round table", hint: "luh gay-ree-DOHN", tip: "A small round table on one leg: a very French piece of furniture." },
+      { id: 'rideaux', fr: "les rideaux", g: 'm', en: "the curtains", hint: "lay ree-DOH", tip: "One curtain: « un rideau ». At the theatre, « le rideau » goes up!" },
+      { id: 'rose', fr: "la rose", en: "the rose", hint: "lah ROZ", tip: "The colour pink is « rose » too, and so is rosé champagne: « le champagne rosé »." },
     ],
 
     // poses: sj checkin | key | stairs; receptionniste hello | key | point. Default { sj: 'checkin', receptionniste: 'hello' }
@@ -815,17 +815,17 @@ const LESSONS = [
     dialogueView: { x: 140, y: 150, w: 760, h: 475 },
 
     // the room: the balcony on the left, the bed in the middle, the waitress and her trolley by the door
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: chariot, croissants
       { id: 'serveuse', fr: 'la serveuse', en: 'the waitress', hint: 'lah sair-VUHZ', tip: 'The waiter at the terrace was « le serveur »: -eur becomes -euse for a woman.', link: { fr: 'Le service en chambre !', en: 'Room service!' } },
-      { id: 'chariot', fr: 'le chariot', en: 'the trolley (the room-service cart)', hint: 'luh shah-RYOH', tip: 'The same word as the airport\'s luggage trolley and a supermarket trolley.', link: { fr: 'Le petit-déjeuner est servi !', en: 'Breakfast is served!' } },
       { id: 'cloche', fr: 'la cloche', en: 'the dome cover', hint: 'lah KLOSH', tip: 'Also a bell: a church bell is « une cloche ». Both have the same shape!', link: { fr: "Qu'est-ce qu'il y a sous la cloche ?", en: "What's under the cover?" } },
-      { id: 'croissants', fr: 'les croissants', g: 'm', en: 'the croissants', hint: 'lay krwah-SAHN', tip: '« Croissant » means growing, like the crescent moon. One with chocolate inside: « un pain au chocolat ».', link: { fr: 'Ils sont encore chauds !', en: "They're still warm!" } },
       { id: 'lit', fr: 'le lit', en: 'the bed', hint: 'luh LEE', tip: 'The t is silent. A double bed: « un grand lit ». Going to bed: « aller au lit ».', link: { fr: 'Le lit est très confortable.', en: 'The bed is very comfortable.' } },
       { id: 'oreiller', fr: "l'oreiller", g: 'm', en: 'the pillow', hint: 'loh-ray-YAY', tip: 'From « l\'oreille », the ear: the thing you rest your ear on.', link: { fr: 'Un oreiller de plus, s\'il vous plaît.', en: 'One more pillow, please.' } },
       { id: 'chevet', fr: 'la lampe de chevet', en: 'the bedside lamp', hint: 'lah LAHMP duh shuh-VAY', tip: '« Le chevet » is the head of the bed; the bedside table is « la table de chevet ». A book you keep there is « un livre de chevet », a favourite.', link: { fr: 'Tu peux allumer la lampe ?', en: 'Can you turn on the lamp?' } },
       { id: 'balcon', fr: 'le balcon', en: 'the balcony', hint: 'luh bahl-KOHN', tip: 'The same as in English, with the stress at the end.', link: { fr: 'Prenons le café sur le balcon !', en: "Let's have our coffee on the balcony!" } },
       { id: 'peignoirs', fr: 'les peignoirs', g: 'm', en: 'the bathrobes', hint: 'lay pen-YWAHR', tip: 'From « peigner », to comb: once the robe you wore to have your hair done. One robe: « un peignoir ».', link: { fr: 'Les peignoirs sont si doux !', en: 'The bathrobes are so soft!' } },
       { id: 'chaussons', fr: 'les chaussons', g: 'm', en: 'the slippers', hint: 'lay shoh-SOHN', tip: 'From « les chaussures » (shoes). Also « les pantoufles ». « Un chausson aux pommes » is an apple turnover!', link: { fr: 'Où sont mes chaussons ?', en: 'Where are my slippers?' } },
+      { id: 'couette', fr: "la couette", en: "the duvet", hint: "lah KWET", tip: "Also a ponytail! The green throw on top is « un plaid »." },
+      { id: 'cafetiere', fr: "la cafetière", en: "the coffee pot", hint: "lah kaf-TYAIR", tip: "Also a coffee maker. A coffee with milk: « un café au lait » or « un café crème »." },
     ],
 
     // poses: sj robes | asking | breakfast; serveuse hello | cloche | towels. Default { sj: 'robes', serveuse: 'hello' }
@@ -930,17 +930,17 @@ const LESSONS = [
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
     // the cellar: the tunnel on the left, the riddling racks in the middle, the guide and his barrel on the right
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: bouteilles, seau, flutes
       { id: 'guide', fr: 'le guide', en: 'the guide', hint: 'luh GHEED', tip: 'The u is silent: GHEED. A guidebook is also « un guide ». A woman guide: « la guide ».', link: { fr: 'Suivez le guide !', en: 'Follow the guide!' } },
       { id: 'voute', fr: 'la voûte', en: 'the vaulted ceiling (the vault)', hint: 'lah VOOT', tip: 'The ^ marks an old s that English kept: vault. « Voûté » = vaulted.', link: { fr: 'Quelle belle voûte !', en: 'What a beautiful vault!' } },
       { id: 'craie', fr: 'la craie', en: 'the chalk', hint: 'lah KRAY', tip: 'Champagne sits on chalk: it keeps the cellars cool and damp all year. A chalk pit dug long ago is « une crayère ».', link: { fr: 'Les murs sont en craie.', en: 'The walls are made of chalk.' } },
       { id: 'galerie', fr: 'la galerie', en: 'the tunnel (the gallery)', hint: 'lah gah-luh-REE', tip: 'Kilometres of these run under Champagne. Also an art gallery or a shopping arcade.', link: { fr: 'La galerie est très longue !', en: 'The tunnel is very long!' } },
-      { id: 'bouteilles', fr: 'les bouteilles', g: 'f', en: 'the bottles', hint: 'lay boo-TAY', tip: 'No labels yet: the label goes on when the bottle leaves the cellar. One bottle: « une bouteille ».', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
       { id: 'pupitre', fr: 'le pupitre', en: 'the riddling rack', hint: 'luh pü-PEETR', tip: 'Also a school desk or a music stand. Turning the bottles a little each day is « le remuage ».', link: { fr: "On tourne chaque bouteille d'un quart de tour.", en: 'Each bottle is turned a quarter turn.' } },
       { id: 'tonneau', fr: 'le tonneau', en: 'the barrel', hint: 'luh toh-NOH', tip: 'Also « le fût » or « la barrique ». Here it makes a tasting table.', link: { fr: 'Une dégustation sur un tonneau !', en: 'A tasting on a barrel!' } },
       { id: 'lanterne', fr: 'la lanterne', en: 'the lantern', hint: 'lah lahn-TAIRN', tip: 'The light it gives is « la lumière ». « Éclairer » = to light up.', link: { fr: 'Les lanternes éclairent la cave.', en: 'The lanterns light up the cellar.' } },
-      { id: 'seau', fr: 'le seau à glace', en: 'the ice bucket', hint: 'luh SOH ah GLASS', tip: '« Seau » sounds just like « sot » (silly) and « saut » (a jump). « La glace » is ice, and ice cream.', link: { fr: 'La bouteille est dans le seau.', en: 'The bottle is in the bucket.' } },
-      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Tall and slim to keep the bubbles (« les bulles »). The wide glass is « une coupe ».', link: { fr: 'Trois flûtes pour la dégustation !', en: 'Three flutes for the tasting!' } },
+      { id: 'blouson', fr: "le blouson", en: "the jacket (a short casual one)", hint: "luh bloo-ZOHN", tip: "A smart suit jacket is « une veste ». A leather jacket: « un blouson en cuir »." },
+      { id: 'cardigan', fr: "le gilet", en: "the cardigan", hint: "luh zhee-LAY", tip: "The same word as a waistcoat. Knitted: « un gilet en laine » (wool)." },
+      { id: 'sol', fr: "le sol", en: "the floor", hint: "luh SOL", tip: "A wooden floor is « le parquet ». « Par terre » means on the floor / on the ground." },
     ],
 
     // poses: sj cave | asking | tasting; guide hello | bottle | pouring. Default { sj: 'cave', guide: 'hello' }
@@ -1045,17 +1045,17 @@ const LESSONS = [
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
 
     // the shop: the window on the left, the shelves of cheese in the middle, the cheesemonger behind her counter
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: fromages, ardoise, panier, rue
       { id: 'fromagere', fr: 'la fromagère', en: 'the cheesemonger', hint: 'lah froh-mah-ZHAIR', tip: 'A man is « le fromager ». The shop is « la fromagerie ».', link: { fr: "Qu'est-ce que vous me conseillez ?", en: 'What do you recommend?' } },
-      { id: 'fromages', fr: 'les fromages', g: 'm', en: 'the cheeses', hint: 'lay froh-MAZH', tip: 'Over a thousand French cheeses! Champagne\'s own are « le chaource » (soft, creamy) and « le langres » (strong, orange rind).', link: { fr: 'Quel fromage me conseillez-vous ?', en: 'Which cheese do you recommend?' } },
       { id: 'etagere', fr: "l'étagère", g: 'f', en: 'the shelf', hint: 'lay-tah-ZHAIR', tip: 'Several shelves: « les étagères ». « Sur l\'étagère du haut » = on the top shelf.', link: { fr: "Celui-là, sur l'étagère.", en: 'That one, on the shelf.' } },
-      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'Also the slate on French roofs. In a restaurant, « l\'ardoise » is the specials board.', link: { fr: 'Fromages de Champagne', en: 'Cheeses from Champagne' } },
-      { id: 'panier', fr: 'le panier', en: 'the basket', hint: 'luh pah-NYAY', tip: 'From « le pain » (bread): first a bread basket. A picnic hamper: « un panier pique-nique ».', link: { fr: 'Un panier pour le pique-nique !', en: 'A basket for the picnic!' } },
-      { id: 'rue', fr: 'la rue', en: 'the street', hint: 'lah RÜ', tip: 'Round your lips for the ü. « Dans la rue » = in the street.', link: { fr: 'La boutique est dans la rue principale.', en: 'The shop is on the main street.' } },
       { id: 'vitrine', fr: 'la vitrine', en: 'the glass display case', hint: 'lah vee-TREEN', tip: 'Also the shop window. Window-shopping is « faire du lèche-vitrine », literally licking the windows!', link: { fr: 'Celui dans la vitrine, s\'il vous plaît.', en: 'The one in the display case, please.' } },
       { id: 'meule', fr: 'la meule', en: 'the wheel (of cheese)', hint: 'lah MUHL', tip: 'Also a millstone, and a haystack. Half a wheel: « une demi-meule ».', link: { fr: 'Quelle belle meule !', en: 'What a beautiful wheel!' } },
       { id: 'couteau', fr: 'le couteau', en: 'the knife', hint: 'luh koo-TOH', tip: 'Plural with an x: « les couteaux ». A cheese knife is « un couteau à fromage ».', link: { fr: 'Elle coupe un petit morceau.', en: 'She cuts a little piece.' } },
       { id: 'papier', fr: 'le papier', en: 'the (wrapping) paper', hint: 'luh pah-PYAY', tip: 'Cheese goes home in waxed paper: « le papier ciré ».', link: { fr: 'Vous pouvez l\'emballer, s\'il vous plaît ?', en: 'Could you wrap it, please?' } },
+      { id: 'foulard', fr: "le foulard", en: "the headscarf", hint: "luh foo-LAR", tip: "A light scarf for the head or neck. A warm winter scarf is « une écharpe »." },
+      { id: 'chemisier', fr: "le chemisier", en: "the blouse", hint: "luh shuh-mee-ZYAY", tip: "A man's shirt is « une chemise »." },
+      { id: 'maison', fr: "la maison", en: "the house", hint: "lah meh-ZOHN", tip: "« À la maison » means at home." },
+      { id: 'pantalon', fr: "le pantalon", en: "the trousers", hint: "luh pahn-tah-LOHN", tip: "Singular in French: « un pantalon » is one pair." },
     ],
 
     // poses: sj look | tasting | chatting; fromagere hello | taste | parcel. Default { sj: 'look', fromagere: 'hello' }
@@ -1160,17 +1160,14 @@ const LESSONS = [
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
 
     // several of these are the scene's bonus words (comptoir, bouteille, flutes, cuillere), promoted to lesson words
-    objects: [
-      { id: 'serveur', fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', tip: 'Call him with « Monsieur ! » or « S\'il vous plaît ! », never « garçon ».', link: { fr: 'Bonsoir, nous avons réservé au nom de B-W.', en: 'Good evening, we have a booking in the name of B-W.' } },
-      { id: 'table', fr: 'la table', en: 'the table', hint: 'lah TAH-bl', tip: '« Au calme » = somewhere quiet. You can also ask « loin de la cuisine » (away from the kitchen) or « loin de la musique ».', link: { fr: "Une table au calme, s'il vous plaît.", en: 'A quiet table, please.' } },
-      { id: 'chaise', fr: 'la chaise', en: 'the chair', hint: 'lah SHEZ', tip: '« Le coin » = the corner. A table in the corner, back to the wall, is the quietest spot.', link: { fr: "On peut s'asseoir dans le coin ?", en: 'Can we sit in the corner?' } },
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: serveur, table, chaise, ardoise, plat, bouteille, flutes, bougie
       { id: 'comptoir', fr: 'le comptoir', en: 'the bar (the counter)', hint: 'luh kohn-TWAHR', tip: 'The bar and the till are the noisiest corner of a restaurant: ask to sit away from them.', link: { fr: 'Loin du bar, si possible.', en: 'Away from the bar, if possible.' } },
-      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'Today\'s special is chalked up here: « le plat du jour », usually the best value on the menu.', link: { fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?' } },
-      { id: 'plat', fr: 'le plat', en: 'the main course (the dish)', hint: 'luh PLAH', tip: 'Three courses: « l\'entrée » (the STARTER), « le plat » (the main course), « le dessert ». Careful: in Canada an "entrée" is the main course; in France it\'s the starter!', link: { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day." } },
-      { id: 'bouteille', fr: 'la bouteille', en: 'the bottle', hint: 'lah boo-TAY', tip: 'Half a bottle is « une demi-bouteille », just right for two.', link: { fr: "Une demi-bouteille de vin rouge, s'il vous plaît.", en: 'Half a bottle of red wine, please.' } },
-      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Champagne by the glass is « une coupe de champagne », whatever the glass looks like.', link: { fr: "Deux coupes de champagne, s'il vous plaît !", en: 'Two glasses of champagne, please!' } },
       { id: 'cuillere', fr: 'la cuillère', en: 'the spoon', hint: 'lah kwee-YAIR', tip: 'The cutlery is « les couverts »: « la fourchette » (fork), « le couteau » (knife), « la cuillère » (spoon).', link: { fr: "Une crème brûlée et deux cuillères, s'il vous plaît !", en: 'One crème brûlée and two spoons, please!' } },
-      { id: 'bougie', fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: '« Fêter » = to celebrate. Tell them when you book: there may be a candle in the dessert!', link: { fr: 'Nous fêtons un anniversaire !', en: "We're celebrating a birthday!" } },
+      { id: 'plaque', fr: "la plaque", en: "the plaque (the little sign)", hint: "lah PLAK", tip: "A big sign or road sign is « un panneau ». On a toilet door look for « Toilettes » or « WC » (said doo-bluh-vay-SAY, or just vay-SAY)." },
+      { id: 'echarpe', fr: "l'écharpe", g: 'f', en: "the scarf", hint: "lay-SHARP", tip: "A light silk scarf is also « un foulard »." },
+      { id: 'bottines', fr: "les bottines", g: 'f', en: "the ankle boots", hint: "lay boh-TEEN", tip: "Tall boots are « les bottes »." },
+      { id: 'lunettes', fr: "les lunettes", g: 'f', en: "the glasses (spectacles)", hint: "lay lü-NET", tip: "Always plural, even for one pair. Sunglasses: « les lunettes de soleil »." },
+      { id: 'montre', fr: "la montre", en: "the watch", hint: "lah MOHNTR", link: { fr: "Quelle heure est-il ?", en: "What time is it?" } },
     ],
 
     // poses: sj menus | asking | meal | bill; serveur bow | rose | machine. The scene's default is { sj: 'meal', serveur: 'bow' }
@@ -1279,17 +1276,17 @@ const LESSONS = [
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
 
     // where things are: each link teaches one direction word or a place word (devant, sous, derrière, en face de…)
-    objects: [
-      { id: 'marchande', fr: 'la marchande', en: 'the stallholder', hint: 'lah mar-SHAHND', tip: 'Shopkeepers know every street. Start with « Excusez-moi » and they\'ll happily point the way.', link: { fr: 'Excusez-moi, nous cherchons la boulangerie.', en: "Excuse me, we're looking for the bakery." } },
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: marchande, mairie, horloge, parasol, lanterne
       { id: 'affiche', fr: 'le plan du village', g: 'm', en: 'the village map', hint: 'luh PLAHN dü vee-LAZH', tip: 'A town map is « un plan »; a road map is « une carte ». The red dot says « Vous êtes ici », you are here.', link: { fr: 'Vous pouvez me montrer sur le plan ?', en: 'Can you show me on the map?' } },
-      { id: 'mairie', fr: 'la mairie', en: 'the town hall', hint: 'lah meh-REE', tip: '« En face de » = opposite, facing. On the map, the bakery is right across the street from the town hall.', link: { fr: 'La boulangerie est en face de la mairie.', en: 'The bakery is opposite the town hall.' } },
       { id: 'drapeau', fr: 'le drapeau', en: 'the flag', hint: 'luh drah-POH', tip: '« Devant » = in front of; its opposite is « derrière », behind.', link: { fr: 'Le drapeau est devant la mairie.', en: 'The flag is in front of the town hall.' } },
-      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: '« En haut » = up, at the top; « en bas » = down, at the bottom. Handy in a lift too!', link: { fr: "L'horloge est en haut de la mairie.", en: 'The clock is at the top of the town hall.' } },
-      { id: 'parasol', fr: 'le parasol', en: 'the sunshade', hint: 'luh pah-rah-SOL', tip: '« Sous » = under; « sur » = on. Easy to mix up: « sous » has the "oo" sound, like "under" goes down.', link: { fr: "L'étal est sous le parasol.", en: 'The stall is under the sunshade.' } },
       { id: 'etal', fr: "l'étal", g: 'm', en: 'the market stall', hint: 'lay-TAL', tip: '« Sur » = on, on top of.', link: { fr: "Les fraises sont sur l'étal.", en: 'The strawberries are on the stall.' } },
       { id: 'arbre', fr: "l'arbre", g: 'm', en: 'the tree', hint: 'LARBR', tip: '« Derrière » = behind. The tree stands behind the stall and its sunshade.', link: { fr: "L'arbre est derrière l'étal.", en: 'The tree is behind the stall.' } },
       { id: 'rue', fr: 'la rue', en: 'the street', hint: 'lah RÜ', tip: 'Count the streets: « la première rue » (the first), « la deuxième » (the second), « la troisième » (the third).', link: { fr: 'Prenez la deuxième rue à gauche.', en: 'Take the second street on the left.' } },
-      { id: 'lanterne', fr: 'la lanterne', en: 'the lantern', hint: 'lah lahn-TAIRN', tip: '« À côté de » = next to, beside.', link: { fr: 'Il y a une lanterne à côté de la porte.', en: "There's a lantern next to the door." } },
+      { id: 'volets', fr: "les volets", g: 'm', en: "the shutters", hint: "lay voh-LAY", tip: "Closed at night and in the midday heat. One shutter: « un volet »." },
+      { id: 'paves', fr: "les pavés", g: 'm', en: "the cobbles", hint: "lay pah-VAY", tip: "One cobblestone: « un pavé ». A thick steak or slab of cake can be « un pavé » on a menu too." },
+      { id: 'cagette', fr: "la cagette", en: "the wooden crate", hint: "lah kah-ZHET" },
+      { id: 'cheminee', fr: "la cheminée", en: "the chimney", hint: "lah shuh-mee-NAY", tip: "Also the fireplace inside." },
+      { id: 'ciel', fr: "le ciel", en: "the sky", hint: "luh SYEL", link: { fr: "Quel beau ciel !", en: "What a beautiful sky!" } },
     ],
 
     // poses: sj browsing | asking | paying | tasting; marchande rest | hello | bag | clock (pointing up at the town hall)
@@ -1384,17 +1381,17 @@ const LESSONS = [
     titleFr: "À l'office de tourisme", titleEn: 'Numbers, prices and times',
     dialogueView: { x: 150, y: 94, w: 850, h: 531 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: horloge, tableau, porte
       { id: 'conseiller', fr: 'le conseiller', en: 'the adviser', hint: 'luh kohn-say-YAY', tip: 'From « conseiller », to advise. A woman is « la conseillère ».', link: { fr: 'Bonjour ! Je peux vous aider ?', en: 'Hello! Can I help you?' } },
-      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: '« Et quart » = quarter past, « et demie » = half past, « moins le quart » = quarter to. This clock says « quatre heures moins le quart ».', link: { fr: 'Il est quatre heures moins le quart.', en: "It's a quarter to four." } },
-      { id: 'tableau', fr: "le tableau d'affichage", en: 'the noticeboard', hint: 'luh tah-BLOH dah-fee-SHAZH', tip: 'Days are shortened on signs: lun., mar., mer., jeu., ven., sam., dim. And « 10 h » is said « dix heures ».', link: { fr: "La visite, c'est à quelle heure ?", en: 'What time is the tour?' } },
       { id: 'horaires', fr: 'les horaires', g: 'm', en: 'the opening hours', hint: 'layz oh-RAIR', tip: 'Shops often close on Sunday and Monday, and many close for lunch. « Fermé » = closed, « ouvert » = open.', link: { fr: 'Vous êtes ouverts le lundi ?', en: 'Are you open on Mondays?' } },
       { id: 'depliants', fr: 'les dépliants', g: 'm', en: 'the leaflets', hint: 'lay day-plee-YAHN', tip: 'From « déplier », to unfold. Leaflets are free: « gratuit ».', link: { fr: 'Les dépliants sont gratuits ?', en: 'Are the leaflets free?' } },
       { id: 'telephone', fr: 'le téléphone', en: 'the telephone', hint: 'luh tay-lay-FON', tip: 'French numbers go in pairs: 03 53 01 42 17 is « zéro trois, cinquante-trois, zéro un, quarante-deux, dix-sept ».', link: { fr: 'Quel est votre numéro de téléphone ?', en: 'What is your phone number?' } },
       { id: 'stylo', fr: 'le stylo', en: 'the pen', hint: 'luh stee-LOH', tip: 'When a number is hard to catch, ask for it in writing. It works everywhere: prices, times, addresses.', link: { fr: "Vous pouvez me l'écrire ?", en: 'Could you write it down for me?' } },
       { id: 'ordinateur', fr: "l'ordinateur", g: 'm', en: 'the computer', hint: 'lor-dee-nah-TUR', tip: '« En ligne » = online. Many tours can be booked online too.', link: { fr: 'On peut réserver en ligne ?', en: 'Can we book online?' } },
       { id: 'bureau', fr: 'le bureau', en: 'the desk (also: the office)', hint: 'luh bü-ROH', tip: '« Le bureau » is both the desk and the office. Plural: « les bureaux ».', link: { fr: 'Le bureau ferme à dix-huit heures.', en: 'The office closes at six pm.' } },
-      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Read the little sign on it: « du mardi au samedi » = from Tuesday to Saturday.', link: { fr: 'Fermé le dimanche et le lundi.', en: 'Closed on Sundays and Mondays.' } },
+      { id: 'geraniums', fr: "les géraniums", g: 'm', en: "the geraniums", hint: "lay zhay-rah-nee-OM", tip: "In their « pots de fleurs », flowerpots." },
+      { id: 'trench', fr: "le trench", en: "the trench coat", hint: "luh TRENSH", tip: "Borrowed from English. A coat in general: « le manteau »; a raincoat: « l'imperméable »." },
+      { id: 'chaussures', fr: "les chaussures", g: 'f', en: "the shoes", hint: "lay shoh-SÜR", tip: "One shoe: « une chaussure ». Socks are « les chaussettes »." },
     ],
 
     // poses: sj asking | ecrire (J's hand behind his ear, S holds out a notebook) | merci; conseiller hello | ecrire | depliant
@@ -1494,17 +1491,17 @@ const LESSONS = [
     titleFr: 'Sur la route des vignes', titleEn: 'Lost in the vines: asking the way',
     dialogueView: { x: 60, y: 130, w: 880, h: 550 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: voiture, panneau, vignes
       { id: 'vigneronne', fr: 'la vigneronne', en: 'the wine grower', hint: 'lah vee-nyuh-RON', tip: 'A man is « le vigneron ». You\'ve met her before: she waved you off in the opening film!', link: { fr: 'Excusez-moi, nous sommes perdus !', en: "Excuse me, we're lost!" } },
-      { id: 'voiture', fr: 'la voiture', en: 'the car', hint: 'lah vwah-TÜR', tip: 'Theirs is a « deux-chevaux » (a 2CV), the classic French car. « Se garer » = to park.', link: { fr: 'On peut se garer ici ?', en: 'Can we park here?' } },
-      { id: 'panneau', fr: 'le panneau', en: 'the signpost', hint: 'luh pah-NOH', tip: 'Distances are in kilometres: « à trois kilomètres » = three kilometres away (about two miles).', link: { fr: "Saint-Aubin, c'est à combien de kilomètres ?", en: 'How many kilometres to Saint-Aubin?' } },
       { id: 'route', fr: 'la route', en: 'the road', hint: 'lah ROOT', tip: '« Par là » = that way (with a point). « Par ici » = this way.', link: { fr: 'Suivez cette route, par là.', en: 'Follow this road, that way.' } },
       { id: 'chemin', fr: 'le chemin', en: 'the track (the path)', hint: 'luh shuh-MAN', tip: '« Le chemin » is also "the way": « C\'est le bon chemin ? » = is this the right way?', link: { fr: "C'est le bon chemin ?", en: 'Is this the right way?' } },
       { id: 'carrefour', fr: 'le carrefour', en: 'the crossroads', hint: 'luh kar-FOOR', tip: 'A roundabout is « un rond-point » (France has tens of thousands!). « La sortie » = the exit.', link: { fr: 'Au carrefour, tournez à droite.', en: 'At the crossroads, turn right.' } },
-      { id: 'vignes', fr: 'les vignes', g: 'f', en: 'the vines', hint: 'lay VEEN-yuh', tip: 'Champagne\'s three grapes: pinot noir, chardonnay and pinot meunier.', link: { fr: 'Vos vignes sont magnifiques !', en: 'Your vines are magnificent!' } },
       { id: 'village', fr: 'le village', en: 'the village', hint: 'luh vee-LAZH', tip: 'Every village has its church spire: a handy landmark when you\'re lost.', link: { fr: "C'est loin, le village ?", en: 'Is the village far?' } },
       { id: 'croix', fr: 'la croix', en: 'the (wayside) cross', hint: 'lah KRWAH', tip: 'Old stone crosses mark crossroads and old paths all over the French countryside. « Au bord de » = at the edge of.', link: { fr: 'Il y a une croix au bord du chemin.', en: "There's a cross at the edge of the track." } },
       { id: 'coquelicots', fr: 'les coquelicots', g: 'm', en: 'the poppies', hint: 'lay koh-klee-KOH', tip: 'They line the country roads in June, just when you\'ll be there.', link: { fr: 'Quelles jolies fleurs !', en: 'What pretty flowers!' } },
+      { id: 'chapeau', fr: "le chapeau de paille", en: "the straw hat", hint: "luh shah-POH duh PIE", tip: "Plural with an x: « des chapeaux »." },
+      { id: 'secateur', fr: "le sécateur", en: "the pruning shears", hint: "luh say-kah-TUR", tip: "Every vine grower carries one: the vines are pruned by hand in winter." },
+      { id: 'bottes', fr: "les bottes", g: 'f', en: "the boots (wellies)", hint: "lay BOT", tip: "Rubber boots are « des bottes en caoutchouc »." },
     ],
 
     // poses: car chat (S at the window, the film's picture) | parked; sj none (in the car) | perdus | ecoute | aurevoir;
@@ -1604,17 +1601,17 @@ const LESSONS = [
     titleFr: 'Louer la deux-chevaux', titleEn: 'Picking up the rented 2CV',
     dialogueView: { x: 120, y: 120, w: 880, h: 550 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: portiere, panneau
       { id: 'loueuse', fr: 'la loueuse', en: 'the rental agent', hint: 'lah loo-UHZ', tip: 'From « louer », to rent. A man is « le loueur ». Renting is « la location »: a false friend, it doesn\'t mean "location"!', link: { fr: 'Nous avons réservé une deux-chevaux, au nom de B-W.', en: "We've booked a 2CV, in the name of B-W." } },
       { id: 'voiture', fr: 'la voiture', en: 'the car', hint: 'lah vwah-TÜR', tip: '« Une deux-chevaux » (2CV) is "two horses", from its tiny engine\'s tax rating.', link: { fr: 'Le kilométrage est illimité ?', en: 'Is the mileage unlimited?' } },
-      { id: 'portiere', fr: 'la portière', en: 'the car door', hint: 'lah por-TYAIR', tip: 'Walk round the car before you drive off and point out any scratch: « une rayure ».', link: { fr: 'Il y a une petite rayure sur la portière.', en: "There's a little scratch on the door." } },
       { id: 'toit', fr: 'le toit ouvrant', en: 'the opening roof', hint: 'luh TWAH oo-VRAHN', tip: 'The 2CV\'s canvas roof rolls right back: open-air driving through the vines!', link: { fr: "Le toit s'ouvre comment ?", en: 'How does the roof open?' } },
       { id: 'volant', fr: 'le volant', en: 'the steering wheel', hint: 'luh voh-LAHN', tip: 'The gears are « les vitesses ». On a 2CV the gear lever comes out of the dashboard: ask to be shown.', link: { fr: 'Vous pouvez me montrer les vitesses ?', en: 'Can you show me the gears?' } },
       { id: 'roue', fr: 'la roue', en: 'the wheel', hint: 'lah ROO', tip: 'The spare wheel is « la roue de secours ». A flat tyre: « un pneu crevé ».', link: { fr: 'Il y a une roue de secours ?', en: 'Is there a spare wheel?' } },
       { id: 'pompe', fr: 'la pompe à essence', en: 'the petrol pump', hint: 'lah POMP ah eh-SAHNS', tip: '« Faire le plein » = to fill up. Petrol is « l\'essence » or « le sans plomb ». Careful: « le gazole » is DIESEL, not gas!', link: { fr: 'Le plein est fait ?', en: 'Is the tank full?' } },
-      { id: 'panneau', fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Garage du Moulin: remember the name, Le Moulin turns up again on a signpost in the vines!', link: { fr: 'On rend la voiture ici ?', en: 'Do we bring the car back here?' } },
       { id: 'garage', fr: 'le garage', en: 'the garage (the workshop)', hint: 'luh gah-RAZH', tip: 'Said the French way, with a soft « zh » at the end. « Rendre » = to give back.', link: { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?' } },
       { id: 'outils', fr: 'les outils', g: 'm', en: 'the tools', hint: 'layz oo-TEE', tip: 'The l is silent. « Réparer » = to repair. A breakdown is « une panne ».', link: { fr: 'En cas de panne, on vous appelle ?', en: 'If it breaks down, do we call you?' } },
+      { id: 'bleu', fr: "le bleu de travail", en: "the overalls", hint: "luh BLUH duh trah-VIE", tip: "Literally \"work blue\", after the colour. Mechanics' overalls are always « un bleu »." },
+      { id: 'gravier', fr: "le gravier", en: "the gravel", hint: "luh grah-VYAY" },
     ],
 
     // poses: sj bonjour (their wave) | permis (S holds up a card) | ecoute (J's hand behind his ear) | cles;
@@ -1715,17 +1712,15 @@ const LESSONS = [
     titleFr: 'À la boulangerie', titleEn: 'The morning bread run',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: paniers, ardoise, croissants, caisse, porte
       { id: 'boulangere', fr: 'la boulangère', en: 'the baker', hint: 'lah boo-lahn-ZHAIR', tip: 'Madame Roux: the shop has her name. Bakers are known by name in every village, but it stays « Madame Roux », not her first name.', link: { fr: 'Bonjour, madame Roux !', en: 'Good morning, Madame Roux!' } },
       { id: 'baguettes', fr: 'les baguettes', g: 'f', en: 'the baguettes', hint: 'lay bah-GET', tip: '« Une tradition » is the traditional-recipe baguette, crustier and tastier: the locals\' choice. « Pas trop cuite » = not too well baked (paler); « bien cuite » = extra crusty.', link: { fr: "Une tradition pas trop cuite, s'il vous plaît.", en: 'A traditional baguette, not too well baked, please.' } },
       { id: 'pains', fr: 'les pains', g: 'm', en: 'the loaves', hint: 'lay PAN', tip: 'A round country loaf is « un pain de campagne ». « Le pain » = bread.', link: { fr: 'Un pain de campagne, s\'il vous plaît.', en: 'A country loaf, please.' } },
-      { id: 'paniers', fr: 'les paniers', g: 'm', en: 'the baskets', hint: 'lay pah-NYAY', link: { fr: 'Elle sort du four !', en: "It's fresh out of the oven!" } },
-      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'French prices use a comma: « 1,20 € » = « un euro vingt ».', link: { fr: 'La baguette, c\'est un euro vingt.', en: 'The baguette is one euro twenty.' } },
-      { id: 'croissants', fr: 'les croissants', g: 'm', en: 'the croissants', hint: 'lay krwah-SAHN', tip: 'And « les pains au chocolat »… which the south-west of France insists on calling « chocolatines »: a famous friendly feud!', link: { fr: 'Deux croissants et deux pains au chocolat.', en: 'Two croissants and two pains au chocolat.' } },
       { id: 'sacs', fr: 'les sacs en papier', g: 'm', en: 'the paper bags', hint: 'lay SAK ahn pah-PYAY', tip: 'Pastries go in a paper bag; the baguette just gets a little square of paper round its middle.', link: { fr: 'Un sac, s\'il vous plaît.', en: 'A bag, please.' } },
-      { id: 'caisse', fr: 'la caisse', en: 'the till', hint: 'lah KESS', tip: 'If you don\'t catch the price, look at the till\'s display, or ask « Pardon, combien ? ».', link: { fr: 'Pardon, combien ?', en: 'Sorry, how much?' } },
       { id: 'clochette', fr: 'la clochette', en: 'the shop bell', hint: 'lah kloh-SHET', tip: 'A little « cloche » (bell). It rings as you come in: that\'s your cue for « Bonjour ! ».', link: { fr: 'Bonjour, madame !', en: 'Good morning, madam!' } },
-      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Never walk into a French shop without saying « Bonjour » (and « Au revoir » on the way out). It\'s the most important rule of all.', link: { fr: 'Au revoir, bonne journée !', en: 'Goodbye, have a good day!' } },
+      { id: 'mariniere', fr: "la marinière", en: "the Breton striped top", hint: "lah mah-ree-NYAIR", tip: "The classic navy-and-white sailor's top from Brittany, a French wardrobe staple." },
+      { id: 'ballerines', fr: "les ballerines", g: 'f', en: "the ballet flats", hint: "lay bah-luh-REEN" },
+      { id: 'mocassins', fr: "les mocassins", g: 'm', en: "the loafers", hint: "lay moh-kah-SAN" },
     ],
 
     // poses: sj choix (S points) | monnaie (J's hand behind his ear, S holds out coins) | baguette;
@@ -1825,16 +1820,16 @@ const LESSONS = [
     titleFr: 'À la pharmacie', titleEn: 'At the chemist\'s',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: croix, affiche, comptoir, porte
       { id: 'pharmacien', fr: 'le pharmacien', en: 'the pharmacist', hint: 'luh far-mah-SYAN', tip: 'Monsieur Haddad. French pharmacists are doctors of pharmacy and give real advice: for small problems, go to the pharmacy first, not the doctor. You still say « Monsieur », not « Docteur ».', link: { fr: 'Bonjour, monsieur. Je peux vous demander un conseil ?', en: 'Hello, sir. Can I ask your advice?' } },
-      { id: 'croix', fr: 'la croix verte', en: 'the green cross', hint: 'lah KRWAH VAIRT', tip: 'The sign of every French pharmacy, lit up when it\'s open. At night and on Sundays, a notice on the door gives « la pharmacie de garde », the one on duty.', link: { fr: 'Où est la pharmacie la plus proche ?', en: 'Where is the nearest pharmacy?' } },
-      { id: 'affiche', fr: "l'affiche", g: 'f', en: 'the poster', hint: 'lah-FEESH', tip: 'The emergency numbers: 15 for an ambulance (le SAMU), 17 police, 18 fire, 112 anywhere in Europe. And 114: by text message, chat or video, for people who are deaf or hard of hearing.', link: { fr: 'En cas d\'urgence, on appelle le 15.', en: 'In an emergency, you call 15.' } },
       { id: 'medicaments', fr: 'les médicaments', g: 'm', en: 'the medicines', hint: 'lay may-dee-kah-MAHN', tip: 'Many medicines need a prescription, « une ordonnance », even ones sold freely at home. In France they\'re all behind the counter: you ask.', link: { fr: "C'est sans ordonnance ?", en: "Is it without a prescription?" } },
       { id: 'bocaux', fr: 'les bocaux', g: 'm', en: 'the jars', hint: 'lay boh-KOH', tip: 'One jar: « un bocal ». Old apothecary jars are a pharmacy tradition.', link: { fr: 'Vous avez quelque chose contre le mal de tête ?', en: 'Do you have something for a headache?' } },
       { id: 'boite', fr: 'la boîte', en: 'the box (of medicine)', hint: 'lah BWAHT', tip: 'Ask the pharmacist to write the dose on the box: they do it all the time.', link: { fr: "Vous pouvez l'écrire sur la boîte ?", en: 'Can you write it on the box?' } },
-      { id: 'comptoir', fr: 'le comptoir', en: 'the counter', hint: 'luh kohn-TWAHR', tip: 'Wait a step back from the counter while someone else is served: pharmacy talk is private.' },
       { id: 'terminal', fr: 'le terminal de paiement', en: 'the card machine', hint: 'luh tair-mee-NAL duh pay-MAHN', tip: '« Sans contact » = contactless.', link: { fr: 'Je peux payer par carte ?', en: 'Can I pay by card?' } },
-      { id: 'porte', fr: 'la porte', en: 'the door', hint: 'lah PORT', tip: 'Look on the door for « la pharmacie de garde », the duty pharmacy at night and on Sundays.', link: { fr: 'Quelle est la pharmacie de garde ?', en: 'Which pharmacy is on duty?' } },
+      { id: 'blouse', fr: "la blouse blanche", en: "the white coat", hint: "lah BLOOZ BLAHNSH", tip: "A work coat is « une blouse »; a woman's blouse is « un chemisier ». A false friend!" },
+      { id: 'chemise', fr: "la chemise", en: "the shirt", hint: "lah shuh-MEEZ", tip: "A man's shirt; a woman's blouse is « un chemisier ». Linen: « en lin »." },
+      { id: 'short', fr: "le short", en: "the shorts", hint: "luh SHORT", tip: "Borrowed from English, and singular in French: « un short »." },
+      { id: 'barbe', fr: "la barbe", en: "the beard", hint: "lah BARB", tip: "« La barbe ! » is also a cheeky way to say \"what a bore!\"." },
     ],
 
     // poses: sj choix (S points) | mal (J's hand to his head) | monnaie (J's hand behind his ear);
@@ -1934,17 +1929,17 @@ const LESSONS = [
     titleFr: 'La maison de champagne', titleEn: 'A champagne tasting',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: tableau, flutes, seau, casiers, lustre
       { id: 'sommeliere', fr: 'la sommelière', en: 'the sommelier', hint: 'lah soh-muh-LYAIR', tip: 'Camille: hosts at a tasting give their first name, and so can you. The man is « le sommelier ».', link: { fr: 'Merci, Camille !', en: 'Thank you, Camille!' } },
-      { id: 'tableau', fr: 'le tableau', en: 'the board (the tasting list)', hint: 'luh tah-BLOH', tip: '« Brut » = dry (the classic). « Extra-brut » = drier still. « Blanc de blancs » = white grapes only (chardonnay). « Millésime » = a vintage, from one good year.', link: { fr: 'Vous préférez le brut ou l\'extra-brut ?', en: 'Do you prefer the brut or the extra-brut?' } },
-      { id: 'flutes', fr: 'les flûtes', g: 'f', en: 'the champagne flutes', hint: 'lay FLÜT', tip: 'Hold the glass by the stem, « le pied », so your hand doesn\'t warm the wine. Many houses now prefer a wider tulip glass to smell the aromas.', link: { fr: 'Santé !', en: 'Cheers!' } },
-      { id: 'seau', fr: 'le seau à glace', en: 'the ice bucket', hint: 'luh SOH ah GLASS', tip: 'Champagne is served cold, but not icy: about 8 to 10 °C.', link: { fr: 'La bouteille est dans le seau.', en: 'The bottle is in the bucket.' } },
-      { id: 'casiers', fr: 'les casiers', g: 'm', en: 'the bottle racks', hint: 'lay kah-ZYAY', tip: 'Bottles lie on their side so the cork stays moist.', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
       { id: 'magnums', fr: 'les magnums', g: 'm', en: 'the big bottles (magnums)', hint: 'lay mag-NOM', tip: 'A magnum is two bottles in one (1.5 litres). Champagne is said to age best in magnums. Bigger ones have Bible names: jéroboam, mathusalem, nabuchodonosor!', link: { fr: 'Un magnum, c\'est deux bouteilles.', en: 'A magnum is two bottles.' } },
-      { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', link: { fr: 'Quelle belle maison !', en: 'What a beautiful house!' } },
       { id: 'fenetres', fr: 'les fenêtres', g: 'f', en: 'the windows', hint: 'lay fuh-NETR', tip: 'Tall windows that open inwards like doors are « des portes-fenêtres » or « des fenêtres à la française ».' },
       { id: 'vignes', fr: 'les vignes', g: 'f', en: 'the vines', hint: 'lay VEEN-yuh', tip: 'In Champagne, three main grapes: chardonnay (white), pinot noir and meunier (both black).', link: { fr: 'Ce sont vos vignes ?', en: 'Are those your vines?' } },
       { id: 'comptoir', fr: 'le bar de dégustation', en: 'the tasting bar', hint: 'luh BAR duh day-güs-tah-SYOHN', tip: '« Une dégustation » = a tasting. « Déguster » = to taste slowly, to savour.', link: { fr: 'On peut faire une dégustation ?', en: 'Can we do a tasting?' } },
+      { id: 'arche', fr: "l'arche", g: 'f', en: "the arch", hint: "LARSH", tip: "A vaulted cellar ceiling is « une voûte »." },
+      { id: 'parquet', fr: "le parquet", en: "the wooden floor", hint: "luh par-KAY", tip: "This pattern is « le parquet à chevrons », herringbone. The floor in general is « le sol »." },
+      { id: 'ceinture', fr: "la ceinture", en: "the belt", hint: "lah san-TÜR", tip: "Also the seat belt: « Attachez votre ceinture ! »." },
+      { id: 'boucles', fr: "les boucles d'oreilles", g: 'f', en: "the earrings", hint: "lay BOOKL doh-RAY", tip: "« Une boucle » is a loop (or a curl of hair), « l'oreille » the ear." },
+      { id: 'pochette', fr: "la pochette", en: "the clutch bag", hint: "lah poh-SHET", tip: "A little « poche » (pocket). Also a pocket square in a jacket." },
     ],
 
     // poses: sj arrivee | sante (clinking flutes) | coffret (J holds the gift box);
@@ -2044,16 +2039,16 @@ const LESSONS = [
     titleFr: 'Au café', titleEn: 'At the café',
     dialogueView: { x: 130, y: 81, w: 870, h: 544 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: comptoir, ardoise, terrasse
       { id: 'barman', fr: 'le barman', en: 'the barman', hint: 'luh bar-MAN', tip: 'Café staff don\'t give their name: you call him « Monsieur ». The old word for him is « le garçon », but never call out « Garçon ! »: it sounds rude today.', link: { fr: "S'il vous plaît, monsieur !", en: 'Excuse me, sir!' } },
-      { id: 'comptoir', fr: 'le comptoir', en: 'the counter (the bar)', hint: 'luh kohn-TWAHR', tip: 'The old zinc-topped bar: « le zinc ». Standing « au comptoir » is the cheapest way to have a coffee, and where the locals chat.', link: { fr: 'Au comptoir !', en: 'At the counter!' } },
       { id: 'machine', fr: 'la machine à café', en: 'the coffee machine', hint: 'lah mah-SHEEN ah kah-FAY', tip: 'It hisses loudly when it steams the milk: a hard moment to catch what the barman says.', link: { fr: 'Pardon ? Je n\'entends pas très bien, avec la machine…', en: "Sorry? I can't hear very well, with the machine…" } },
-      { id: 'ardoise', fr: "l'ardoise", g: 'f', en: 'the price board', hint: 'lar-DWAHZ', tip: 'By law a café shows two prices: « comptoir » (at the counter) and « terrasse » (at a table outside). The counter is cheaper.', link: { fr: "C'est moins cher au comptoir.", en: "It's cheaper at the counter." } },
       { id: 'tasse', fr: 'la tasse', en: 'the cup', hint: 'lah TASS', tip: '« Un café » is always a small espresso in a little cup. A big milky one is « un grand crème » (≈ a latte).', link: { fr: "Un grand crème, s'il vous plaît.", en: 'A big milky coffee, please.' } },
       { id: 'sucre', fr: 'le sucre', en: 'the sugar', hint: 'luh SÜKR', tip: 'Sugar cubes: « des morceaux de sucre ». A coffee often comes with two wrapped ones on the saucer.', link: { fr: 'Sans sucre, merci.', en: 'No sugar, thanks.' } },
       { id: 'croissant', fr: 'le croissant', en: 'the croissant', hint: 'luh krwah-SAHN', tip: 'Many cafés keep a few under a glass dome. Dipping it in your coffee is very French: « tremper son croissant ».', link: { fr: "Et deux croissants, s'il vous plaît.", en: 'And two croissants, please.' } },
-      { id: 'terrasse', fr: 'la terrasse', en: 'the terrace', hint: 'lah teh-RASS', tip: 'Outside costs a little more, but you can sit as long as you like over one coffee: nobody will rush you.', link: { fr: 'Au comptoir ou en terrasse ?', en: 'At the counter or on the terrace?' } },
       { id: 'journal', fr: 'le journal', en: 'the newspaper', hint: 'luh zhoor-NAL', tip: 'Village cafés keep the local paper for customers. Plural: « les journaux ».', link: { fr: 'Je peux prendre le journal ?', en: 'May I take the newspaper?' } },
+      { id: 'ventilateur', fr: "le ventilateur", en: "the ceiling fan", hint: "luh vahn-tee-lah-TUR", tip: "From « le vent », the wind. A ceiling fan is « un ventilateur de plafond »." },
+      { id: 'portemanteau', fr: "le portemanteau", en: "the coat stand", hint: "luh port-mahn-TOH", tip: "« Porter » (to carry) + « manteau » (coat). The same word came into English: a portmanteau word carries two words in one." },
+      { id: 'carrelage', fr: "le carrelage", en: "the tiled floor", hint: "luh kah-ruh-LAZH", tip: "One tile: « un carreau »." },
     ],
 
     // poses: sj commande (S orders, two fingers up) | ecoute (J's hand behind his ear) | cremes (coffee and croissant);
@@ -2153,15 +2148,15 @@ const LESSONS = [
     titleFr: 'On bavarde', titleEn: 'Small talk',
     dialogueView: { x: 30, y: 60, w: 960, h: 565 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: tablevoisine, casquette, guirlande
       { id: 'voisins', fr: 'les voisins de table', g: 'm', en: 'the people at the next table', hint: 'lay vwah-ZAN duh TAHBL', tip: '« Un voisin, une voisine » = a neighbour, at home or at the next table. Chatting with them is easy on a terrace.', link: { fr: 'Bonsoir !', en: 'Good evening!' } },
       { id: 'chien', fr: 'le chien', en: 'the dog', hint: 'luh SHYAN', tip: 'Dogs are welcome on most café terraces (and often inside). Complimenting one is the easiest way to start a chat.', link: { fr: 'Il est mignon, votre chien !', en: 'Your dog is cute!' } },
-      { id: 'tablevoisine', fr: 'la table voisine', en: 'the next table', hint: 'lah TAHBL vwah-ZEEN', tip: 'Terrace tables are close together: you can hardly avoid your neighbours, which makes it the perfect place to practise.', link: { fr: 'Vous êtes en vacances ?', en: 'Are you on holiday?' } },
       { id: 'verres', fr: 'les verres de vin blanc', g: 'm', en: 'the glasses of white wine', hint: 'lay VAIR duh van BLAHN', tip: 'The evening drink before dinner is « l\'apéro » (short for « l\'apéritif »). Often a glass of white wine, or a « kir ».', link: { fr: "C'est l'heure de l'apéro !", en: "It's apéritif time!" } },
       { id: 'olives', fr: 'les olives', g: 'f', en: 'the olives', hint: 'layz oh-LEEV', tip: 'Little nibbles with the apéro: « des amuse-bouches » or just « de quoi grignoter » (something to nibble).', link: { fr: 'Servez-vous !', en: 'Help yourselves!' } },
-      { id: 'casquette', fr: 'la casquette', en: 'the flat cap', hint: 'lah kas-KET', tip: 'Bernard\'s flat cap is « une casquette plate ». A baseball cap is also « une casquette ».', link: { fr: 'Elle est chic, votre casquette !', en: 'Your cap is smart!' } },
-      { id: 'guirlande', fr: 'la guirlande lumineuse', en: 'the string of lights', hint: 'lah geer-LAHND lü-mee-NUZ', tip: 'The same « guirlande » as on a Christmas tree.', link: { fr: "C'est joli, ici !", en: "It's lovely here!" } },
-      { id: 'lune', fr: 'la lune', en: 'the moon', hint: 'lah LÜN', tip: 'Night is coming: « Bonsoir » from late afternoon, and « Bonne soirée » when you leave.', link: { fr: 'Bonne soirée !', en: 'Have a good evening!' } },
+      { id: 'veste', fr: 'la veste', en: 'the jacket (his sport coat)', hint: 'lah VEST', tip: 'Any smart jacket is « une veste »; a whole suit is « un costume ». Careful: a vest (undershirt) is « un débardeur », and a waistcoat is « un gilet ».', link: { fr: 'Elle est très belle, votre veste !', en: 'Your jacket is very nice!' } },
+      { id: 'muret', fr: "le muret", en: "the low wall", hint: "luh mü-REH", tip: "A little « mur » (wall). French makes things small with -et or -ette: « une maisonnette » is a little house." },
+      { id: 'moustache', fr: "la moustache", en: "the moustache", hint: "lah moo-STASH", tip: "Feminine in French, whoever wears it." },
+      { id: 'pull', fr: "le pull", en: "the jumper (sweater)", hint: "luh PÜL", tip: "Short for « le pull-over », borrowed from English." },
     ],
 
     // poses: sj table (looking at each other) | bavarde (turned to the neighbours) | cheers (toast);
@@ -2264,16 +2259,16 @@ const LESSONS = [
     titleFr: 'Le concierge', titleEn: 'Booking with the concierge',
     dialogueView: { x: 280, y: 130, w: 720, h: 450 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: telephone, sonnette, depliants, horloge
       { id: 'concierge', fr: 'le concierge', en: 'the concierge', hint: 'luh kohn-SYAIRZH', tip: 'Julien: hotel staff give their first name. He books tables, taxis and tours: ask him anything.', link: { fr: 'Bonjour, Julien. Vous pouvez nous aider ?', en: 'Hello, Julien. Can you help us?' } },
       { id: 'clesor', fr: "les clés d'or", g: 'f', en: 'the golden keys', hint: "lay KLAY DOR", tip: "The crossed gold keys on his lapel mean he belongs to Les Clefs d'Or, the concierges' association, founded in Paris in 1929.", link: { fr: "Il porte les clés d'or.", en: 'He wears the golden keys.' } },
-      { id: 'telephone', fr: 'le téléphone', en: 'the telephone', hint: 'luh tay-lay-FON', tip: 'Booking by phone is the hardest kind of French to hear: let the concierge do it, and ask him to write it down.', link: { fr: 'Pouvez-vous nous réserver une table ?', en: 'Could you book us a table?' } },
       { id: 'agenda', fr: "l'agenda", g: 'm', en: 'the booking book', hint: 'lah-zhan-DAH', tip: 'A diary or planner, not a meeting\'s list of topics (that\'s « l\'ordre du jour »).', link: { fr: 'C\'est noté !', en: "It's booked! (It's written down!)" } },
-      { id: 'sonnette', fr: 'la sonnette', en: 'the desk bell', hint: 'lah soh-NET', tip: 'From « sonner », to ring. A doorbell is also « la sonnette ».', link: { fr: 'Bonjour ! Il y a quelqu\'un ?', en: 'Hello! Is anyone there?' } },
-      { id: 'depliants', fr: 'les dépliants', g: 'm', en: 'the leaflets', hint: 'lay day-plee-AHN', tip: 'From « déplier », to unfold. A thicker one is « une brochure ».', link: { fr: 'Je peux en prendre un ?', en: 'May I take one?' } },
       { id: 'plan', fr: 'la carte de la région', en: 'the map of the region', hint: 'lah KART duh lah ray-ZHYOHN', tip: '« Une carte » for a region, « un plan » for a town.', link: { fr: "Vous pouvez me montrer sur la carte ?", en: 'Could you show me on the map?' } },
-      { id: 'horloge', fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: 'Bookings use the 24-hour clock: « vingt heures » = 8 pm, « vingt heures trente » = 8.30 pm.', link: { fr: 'Vers vingt heures.', en: 'Around 8 pm.' } },
       { id: 'taxi', fr: 'le taxi', en: 'the taxi', hint: 'luh tak-SEE', tip: 'The concierge books it for you and tells the driver where to go.', link: { fr: 'Un taxi pour demain matin, s\'il vous plaît.', en: 'A taxi for tomorrow morning, please.' } },
+      { id: 'costume', fr: "le costume", en: "the suit", hint: "luh koss-TÜM", tip: "A man's suit. A woman's suit is « un tailleur »." },
+      { id: 'cravate', fr: "la cravate", en: "the tie", hint: "lah krah-VAT", tip: "From « Croate »: Croatian soldiers wore them in 17th-century Paris." },
+      { id: 'cheveux', fr: "les cheveux", g: 'm', en: "the hair", hint: "lay shuh-VUH", tip: "Always plural. Red hair: « les cheveux roux »; grey hair: « les cheveux gris »." },
+      { id: 'robe', fr: "la robe", en: "the dress", hint: "lah ROB", tip: "A dressing gown is « une robe de chambre »." },
     ],
 
     // poses: sj demande (asking at the desk) | merci (S's hand on her heart, J reads the card);
@@ -2373,15 +2368,15 @@ const LESSONS = [
     titleFr: 'Joyeux anniversaire !', titleEn: 'Happy birthday! (a special dinner)',
     dialogueView: { x: 80, y: 100, w: 840, h: 525 },
 
-    objects: [
+    objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: lustre, fleurs, bougie
       { id: 'maitre', fr: "le maître d'hôtel", en: 'the head waiter', hint: "luh METR doh-TEL", tip: 'He runs the dining room: greets you, seats you, looks after the evening. In a grand restaurant the staff give a first name only if you ask.', link: { fr: 'Bonsoir, nous avons réservé.', en: "Good evening, we've booked." } },
-      { id: 'lustre', fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', tip: 'Also means "shine" or "prestige", as in English "lustre".', link: { fr: 'Regarde le lustre !', en: 'Look at the chandelier!' } },
       { id: 'portrait', fr: 'le portrait', en: 'the portrait', hint: 'luh por-TRAY', tip: 'The final t is silent. A painting in general is « un tableau ».', link: { fr: 'Qui est-ce, sur le portrait ?', en: 'Who is that in the portrait?' } },
-      { id: 'fleurs', fr: 'les fleurs', g: 'f', en: 'the flowers', hint: 'lay FLUR', tip: 'A bunch of flowers is « un bouquet ». Roses: « des roses », peonies: « des pivoines ».', link: { fr: 'Les fleurs sont magnifiques.', en: 'The flowers are beautiful.' } },
       { id: 'nappe', fr: 'la nappe', en: 'the tablecloth', hint: 'lah NAP', tip: 'English took "napkin" from it; a napkin in French is « une serviette ».', link: { fr: 'Une table pour deux, près de la fenêtre ?', en: 'A table for two, by the window?' } },
-      { id: 'flute', fr: 'la flûte', en: 'the champagne flute', hint: 'lah FLÜT', tip: 'Tall and slim to keep the bubbles. The wide, shallow glass is « une coupe ».', link: { fr: 'Je lève mon verre !', en: 'I raise my glass!' } },
+      { id: 'console', fr: 'la console', en: 'the console table (under the flowers)', hint: 'lah kohn-SOL', tip: 'A narrow table set against a wall, often under a painting or a mirror. A chest of drawers is « une commode ».', link: { fr: 'Le vase est sur la console.', en: 'The vase is on the console table.' } },
       { id: 'gateau', fr: 'le gâteau', en: 'the cake', hint: 'luh gah-TOH', tip: 'Plural « les gâteaux », with an x. A birthday cake: « un gâteau d\'anniversaire ».', link: { fr: 'Un petit gâteau, offert par la maison !', en: 'A little cake, on the house!' } },
-      { id: 'bougie', fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: 'To blow out the candles: « souffler les bougies ». The flame: « la flamme ».', link: { fr: 'Faites un vœu !', en: 'Make a wish!' } },
+      { id: 'collier', fr: "le collier", en: "the necklace", hint: "luh koh-LYAY", tip: "Gold: « en or ». A dog's collar is « un collier » too." },
+      { id: 'boiseries', fr: "les boiseries", g: 'f', en: "the wood panelling", hint: "lay bwahz-REE", tip: "From « le bois », wood. Painted panelling like this is typical of old French houses." },
+      { id: 'plafond', fr: "le plafond", en: "the ceiling", hint: "luh plah-FOHN", tip: "The d is silent. « Plat » + « fond »: the flat bottom (of the floor above)." },
     ],
 
     // poses: sj diner (chatting at the table) | bougie (S blows out the candle, J raises his flute);
@@ -2401,7 +2396,7 @@ const LESSONS = [
       { who: 'vous', fr: "Ah, mes cheveux roux ! Merci, c'est très gentil.", en: "Ah, my red hair! Thank you, that's very kind.", tip: 'Red hair is « roux » (« une rousse », a redhead), never « rouge »; « orange » sounds dyed. « Auburn » doesn\'t change in the plural: « des cheveux auburn ».' },
       { who: 'maitre', fr: 'Faites un vœu !', en: 'Make a wish!', pose: { sj: 'bougie', maitre: 'salut' }, tip: '« Faire un vœu » = to make a wish; « souffler les bougies » = to blow out the candles. The song is sung to the same tune as in English.' },
       { who: 'vous', fr: 'Je lève mon verre à Stephanie ! Santé !', en: 'I raise my glass to Stephanie! Cheers!', tip: '« Je lève mon verre à… » = I raise my glass to… The answer to « Santé ! » is « À la vôtre ! » (or « À la tienne ! » between friends).' },
-      { who: 'vous', fr: "C'était magnifique, merci pour tout !", en: 'It was wonderful, thank you for everything!', pose: { sj: 'diner' }, tip: 'Service is included in the bill; a tip is a small, optional thank-you.' },
+      { who: 'vous', fr: "C'était magnifique, merci pour tout !", en: 'It was wonderful, thank you for everything!', pose: { sj: 'gateau' }, tip: 'Service is included in the bill; a tip is a small, optional thank-you.' },
       { who: 'maitre', fr: 'Avec plaisir. Bonne soirée, et encore joyeux anniversaire !', en: 'With pleasure. Have a lovely evening, and happy birthday again!', tip: '« Encore » here = again, once more.' },
     ],
 
@@ -2488,6 +2483,38 @@ LESSONS.sort((a, b) => a.week - b.week);
    on purpose (reinforcement). The tap shapes live in lesson_scenes.js (`.obj.extra` groups, ids = these keys).
    A lesson's own objects win over these when both share an id. */
 const VOCAB = {
+  // v1.116: words that are find-it words in an earlier lesson only (still tappable in the later ones)
+  serveur: { fr: 'le serveur', en: 'the waiter', hint: 'luh sair-VUR', tip: '« La carte » is the menu, the list of dishes. « Le menu » is a fixed-price set meal.', link: { fr: "Pourriez-vous nous apporter la carte, s'il vous plaît ?", en: 'Could you bring us the menu, please?' } },
+  table: { fr: 'la table', en: 'the table', hint: 'lah TAH-bl', link: { fr: "Tout était délicieux ! L'addition, s'il vous plaît.", en: 'Everything was delicious! The bill, please.' } },
+  chaise: { fr: 'la chaise', en: 'the chair', hint: 'lah SHEZ', link: { fr: 'Pardon, cette chaise est libre ?', en: 'Excuse me, is this chair free?' } },
+  valises: { fr: 'les valises', g: 'f', en: 'the suitcases', hint: 'lay vah-LEEZ', tip: 'They go in « le coffre », the boot (trunk) of the car. A « coffre » is also a chest or a safe.', link: { fr: 'Je prends vos valises.', en: "I'll take your suitcases." } },
+  bouteilles: { fr: 'les bouteilles', g: 'f', en: 'the bottles', hint: 'lay boo-TAY', tip: 'No labels yet: the label goes on when the bottle leaves the cellar. One bottle: « une bouteille ».', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
+  seau: { fr: 'le seau à glace', en: 'the ice bucket', hint: 'luh SOH ah GLASS', tip: '« Seau » sounds just like « sot » (silly) and « saut » (a jump). « La glace » is ice, and ice cream.', link: { fr: 'La bouteille est dans le seau.', en: 'The bottle is in the bucket.' } },
+  ardoise: { fr: "l'ardoise", g: 'f', en: 'the chalkboard', hint: 'lar-DWAHZ', tip: 'Today\'s special is chalked up here: « le plat du jour », usually the best value on the menu.', link: { fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?' } },
+  plat: { fr: 'le plat', en: 'the main course (the dish)', hint: 'luh PLAH', tip: 'Three courses: « l\'entrée » (the STARTER), « le plat » (the main course), « le dessert ». Careful: in Canada an "entrée" is the main course; in France it\'s the starter!', link: { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day." } },
+  bougie: { fr: 'la bougie', en: 'the candle', hint: 'lah boo-ZHEE', tip: '« Fêter » = to celebrate. Tell them when you book: there may be a candle in the dessert!', link: { fr: 'Nous fêtons un anniversaire !', en: "We're celebrating a birthday!" } },
+  casiers: { fr: 'les casiers', g: 'm', en: 'the bottle racks', hint: 'lay kah-ZYAY', tip: 'Bottles lie on their side so the cork stays moist.', link: { fr: 'Combien de bouteilles y a-t-il ?', en: 'How many bottles are there?' } },
+  lustre: { fr: 'le lustre', en: 'the chandelier', hint: 'luh LÜSTR', link: { fr: 'Quelle belle maison !', en: 'What a beautiful house!' } },
+  horloge: { fr: "l'horloge", g: 'f', en: 'the clock', hint: 'lor-LOZH', tip: '« Et quart » = quarter past, « et demie » = half past, « moins le quart » = quarter to.', link: { fr: 'Quelle heure est-il ?', en: 'What time is it?' } },
+  marchande: { fr: 'la marchande', en: 'the stallholder', hint: 'lah mar-SHAHND', tip: 'Shopkeepers know every street. Start with « Excusez-moi » and they\'ll happily point the way.', link: { fr: 'Excusez-moi, nous cherchons la boulangerie.', en: "Excuse me, we're looking for the bakery." } },
+  mairie: { fr: 'la mairie', en: 'the town hall', hint: 'lah meh-REE', tip: '« En face de » = opposite, facing. On the map, the bakery is right across the street from the town hall.', link: { fr: 'La boulangerie est en face de la mairie.', en: 'The bakery is opposite the town hall.' } },
+  parasol: { fr: 'le parasol', en: 'the sunshade', hint: 'luh pah-rah-SOL', tip: '« Sous » = under; « sur » = on. Easy to mix up: « sous » has the "oo" sound, like "under" goes down.', link: { fr: "L'étal est sous le parasol.", en: 'The stall is under the sunshade.' } },
+  telephone: { fr: 'le téléphone', en: 'the telephone', hint: 'luh tay-lay-FON', tip: 'Phone French is the hardest to hear: ask for things to be written down, « Vous pouvez me l\'écrire ? ».', link: { fr: 'Vous pouvez me l\'écrire ?', en: 'Could you write it down for me?' } },
+  sonnette: { fr: 'la sonnette', en: 'the desk bell', hint: 'lah soh-NET', tip: 'From « sonner », to ring. A doorbell is also « la sonnette ».', link: { fr: 'Bonjour ! Il y a quelqu\'un ?', en: 'Hello! Is anyone there?' } },
+  depliants: { fr: 'les dépliants', g: 'm', en: 'the leaflets', hint: 'lay day-plee-AHN', tip: 'From « déplier », to unfold. A thicker one is « une brochure ».', link: { fr: 'Je peux en prendre un ?', en: 'May I take one?' } },
+  fromages: { fr: 'les fromages', g: 'm', en: 'the cheeses', hint: 'lay froh-MAZH', tip: 'Over a thousand French cheeses! Champagne\'s own are « le chaource » (soft, creamy) and « le langres » (strong, orange rind).', link: { fr: 'Quel fromage me conseillez-vous ?', en: 'Which cheese do you recommend?' } },
+  departs: { fr: 'le tableau des départs', en: 'the departures board', hint: 'luh tah-BLOH day day-PAR', tip: 'The twin of the airport\'s « tableau des arrivées ». It reads « À l\'heure » (on time), « Retardé » (delayed), « Prévu » (expected). Look for our train at 09:10!', link: { fr: 'Notre train est à l\'heure !', en: 'Our train is on time!' } },
+  terrasse: { fr: 'la terrasse', en: 'the terrace', hint: 'lah teh-RASS', tip: 'Outside costs a little more, but you can sit as long as you like over one coffee: nobody will rush you.', link: { fr: 'Au comptoir ou en terrasse ?', en: 'At the counter or on the terrace?' } },
+  croissants: { fr: 'les croissants', g: 'm', en: 'the croissants', hint: 'lay krwah-SAHN', tip: '« Croissant » means growing, like the crescent moon. One with chocolate inside: « un pain au chocolat ».', link: { fr: 'Ils sont encore chauds !', en: "They're still warm!" } },
+  tablevoisine: { fr: 'la table voisine', en: 'the next table', hint: 'lah TAHBL vwah-ZEEN', tip: 'Terrace tables are close together: you can hardly avoid your neighbours, which makes it the perfect place to practise.', link: { fr: 'Vous êtes en vacances ?', en: 'Are you on holiday?' } },
+  casquette: { fr: 'la casquette', en: 'the flat cap', hint: 'lah kas-KET', tip: 'Bernard\'s flat cap is « une casquette plate ». A baseball cap is also « une casquette ».', link: { fr: 'Elle est chic, votre casquette !', en: 'Your cap is smart!' } },
+  guirlande: { fr: 'la guirlande lumineuse', en: 'the string of lights', hint: 'lah geer-LAHND lü-mee-NUZ', tip: 'The same « guirlande » as on a Christmas tree.', link: { fr: "C'est joli, ici !", en: "It's lovely here!" } },
+  panneau: { fr: 'le panneau', en: 'the sign', hint: 'luh pah-NOH', tip: 'Garage du Moulin: remember the name, Le Moulin turns up again on a signpost in the vines!', link: { fr: 'On rend la voiture ici ?', en: 'Do we bring the car back here?' } },
+  paniers: { fr: 'les paniers', g: 'm', en: 'the baskets', hint: 'lay pah-NYAY', link: { fr: 'Elle sort du four !', en: "It's fresh out of the oven!" } },
+  caisse: { fr: 'la caisse', en: 'the till', hint: 'lah KESS', tip: 'If you don\'t catch the price, look at the till\'s display, or ask « Pardon, combien ? ».', link: { fr: 'Pardon, combien ?', en: 'Sorry, how much?' } },
+  voiture: { fr: 'la voiture', en: 'the car', hint: 'lah vwah-TÜR', tip: 'Theirs is a « deux-chevaux » (a 2CV), the classic French car. « Se garer » = to park.', link: { fr: 'On peut se garer ici ?', en: 'Can we park here?' } },
+  croix: { fr: 'la croix verte', en: 'the green cross', hint: 'lah KRWAH VAIRT', tip: 'The sign of every French pharmacy, lit up when it\'s open. At night and on Sundays, a notice on the door gives « la pharmacie de garde », the one on duty.', link: { fr: 'Où est la pharmacie la plus proche ?', en: 'Where is the nearest pharmacy?' } },
+  affiche: { fr: "l'affiche", g: 'f', en: 'the poster', hint: 'lah-FEESH', tip: 'The emergency numbers: 15 for an ambulance (le SAMU), 17 police, 18 fire, 112 anywhere in Europe. And 114: by text message, chat or video, for people who are deaf or hard of hearing.', link: { fr: 'En cas d\'urgence, on appelle le 15.', en: 'In an emergency, you call 15.' } },
   // rooms and buildings
   mur: { fr: 'le mur', en: 'the wall', hint: 'luh MÜR', tip: 'A stone wall: « un mur en pierre ». A low garden wall is « un muret ».' },
   muret: { fr: 'le muret', en: 'the low wall', hint: 'luh mü-REH', tip: 'A little « mur » (wall). French makes things small with -et or -ette: « une maisonnette » is a little house.' },
@@ -2504,9 +2531,11 @@ const VOCAB = {
   fenetre: { fr: 'la fenêtre', en: 'the window', hint: 'lah fuh-NETR', tip: 'The ê is where an old s used to be: think "fenestration".' },
   volets: { fr: 'les volets', g: 'm', en: 'the shutters', hint: 'lay voh-LAY', tip: 'Closed at night and in the midday heat. One shutter: « un volet ».' },
   porte: { fr: 'la porte', en: 'the door', hint: 'lah PORT' },
+  portefenetre: { fr: 'la porte-fenêtre', en: 'the French window (the glass door)', hint: 'lah port-fuh-NETR', tip: 'Literally a "door-window": a glass door down to the floor, onto a terrace or garden. Plural: « les portes-fenêtres ».' },
   lanterne: { fr: 'la lanterne', en: 'the lantern', hint: 'lah lahn-TAIRN' },
   drapeau: { fr: 'le drapeau', en: 'the flag', hint: 'luh drah-POH', tip: 'Blue, white, red: « bleu, blanc, rouge ». The French flag is « le drapeau tricolore ».' },
   // outdoors
+  lune: { fr: 'la lune', en: 'the moon', hint: 'lah LÜN', tip: 'Night is coming: « Bonsoir » from late afternoon, and « Bonne soirée » when you leave.' },
   ciel: { fr: 'le ciel', en: 'the sky', hint: 'luh SYEL', link: { fr: 'Quel beau ciel !', en: 'What a beautiful sky!' } },
   vignes: { fr: 'les vignes', g: 'f', en: 'the vines', hint: 'lay VEEN-yuh', tip: 'One vine: « une vigne ». A whole vineyard is « un vignoble », and the grapes are « le raisin ».' },
   arbre: { fr: "l'arbre", g: 'm', en: 'the tree', hint: 'LARBR' },
@@ -2643,7 +2672,7 @@ const WORD_CATS = {
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur', 'casiers', 'magnums'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'portrait', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'portrait', 'console', 'portefenetre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal'] },
     { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers', 'medicaments', 'bocaux', 'boite', 'taxi'] },
     { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
   ],

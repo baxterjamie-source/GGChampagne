@@ -488,7 +488,7 @@ const Lessons = (() => {
           if (!hits.length || solved) return;
           tries++;
           const ok = hits.find(h => h.id === Q.answer);
-          if (ok) { onObj = null; note.remove(); ok.g.classList.add('right'); return solve(Q, L.objects.find(o => o.id === Q.answer).fr); }
+          if (ok) { onObj = null; note.remove(); ok.g.classList.add('right'); return solve(Q, wordFor(Q.answer).fr); }   // v1.116: may be a word found in an earlier lesson
           // not it: name the lesson word under the finger if there is one, else the bonus word
           const { id, g } = hits.find(h => isMain(h.id)) || hits[0];
           svg.querySelectorAll('.obj.wrong').forEach(x => x.classList.remove('wrong'));

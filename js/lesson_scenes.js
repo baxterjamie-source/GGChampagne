@@ -188,6 +188,7 @@ const LESSON_ART = {
     bg: 'lessons/diner/diner_bg.jpg',
     sj_diner: 'lessons/diner/sj_diner.jpg',
     sj_bougie: 'lessons/diner/sj_diner_bougie.jpg',
+    sj_gateau: 'lessons/diner/sj_diner_gateau.jpg',   // v1.115: sj_diner with the cake left on the table (S's flute gone)
     m_hello: 'lessons/diner/maitre.jpg',
     m_gateau: 'lessons/diner/maitre_gateau.jpg',
     m_salut: 'lessons/diner/maitre_salut.jpg',
@@ -2062,13 +2063,14 @@ ${extras([
   ['muret', [['r', 0, 400, 80, 84], ['r', 950, 400, 50, 84]]],
   ['maison', [['r', 385, 300, 145, 45]]],
   ['store', [['r', 0, 0, 1000, 104]]],
+  ['lune', [['e', 750, 205, 34, 34]]],
 ])}
 <g class="obj" data-id="guirlande">
   ${BULBS.map(([x, y]) => `<circle class="hl" cx="${x}" cy="${y}" r="20"/>`).join('')}
   <path d="${wire}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="44" stroke-linejoin="round"/>
 </g>
-${obj('lune', [['e', 750, 205, 34, 34]])}
 ${obj('voisins', [rV(195, 80, 520, 560), rV(620, 90, 910, 560)])}
+${obj('veste', [rV(195, 232, 335, 520), rV(418, 238, 520, 420)])}
 ${obj('tablevoisine', [rV(440, 450, 740, 760)])}
 ${obj('verres', [eV(525, 392, 26, 50), eV(640, 392, 26, 50)])}
 ${obj('olives', [rV(552, 392, 618, 438)])}
@@ -2095,7 +2097,7 @@ ${extras([
 LESSON_SCENES.diner = function () {
   const ART = LESSON_ART.diner, bg = assetUrl('images/' + ART.bg);
   const sj = { s: 0.44 }; sj.x = 300 - 575.5 * sj.s; sj.y = 600 - 825 * sj.s;
-  const m = { s: 0.4 }; m.x = 800 - 390 * m.s; m.y = 600 - 1187 * m.s;
+  const m = { s: 0.45 }; m.x = 690 - 390 * m.s; m.y = 608 - 1187 * m.s;
   const sjImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${sj.x.toFixed(1)}" y="${sj.y.toFixed(1)}" width="${(1152 * sj.s).toFixed(1)}" height="${(864 * sj.s).toFixed(1)}"/>`;
   const mImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" width="${(832 * m.s).toFixed(1)}" height="${(1248 * m.s).toFixed(1)}"/>`;
   const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];
@@ -2124,23 +2126,26 @@ LESSON_SCENES.diner = function () {
 ${lights}
 <g class="layer-maitre">${mImg('m_hello', 'hello')}${mImg('m_gateau', 'gateau', true)}${mImg('m_salut', 'salut')}
   <g class="pose on" data-pose="gateau">${flame(at(m, 471, 412), 16)}</g></g>
-<g class="layer-sj">${sjImg('sj_diner', 'diner', true)}${sjImg('sj_bougie', 'bougie')}
+<g class="layer-sj">${sjImg('sj_diner', 'diner', true)}${sjImg('sj_bougie', 'bougie')}${sjImg('sj_gateau', 'gateau')}
   <g class="pose" data-pose="bougie">${flame(at(sj, 482, 328), 20)}</g>
   ${flame(at(sj, 617, 433), 9, .6)}</g>
 ${extras([
   ['plafond', [['r', 0, 0, 440, 45], ['r', 620, 0, 380, 45]]],
   ['rideaux', [['r', 58, 40, 45, 330]]],
   ['fenetre', [['r', 0, 60, 58, 420]]],
-  ['boiseries', [['r', 590, 130, 60, 300]]],
-  ['lampe', [['e', 631, 298, 18, 24]]],
-  ['tapis', [['r', 500, 520, 170, 100]]],
+  ['portefenetre', [['r', 178, 180, 85, 300]]],
+  ['porte', [['r', 265, 200, 120, 70]]],
+  ['boiseries', [['r', 392, 130, 38, 200]]],
+  ['lampe', [['e', 410, 300, 16, 22]]],
+  ['tapis', [['r', 430, 545, 150, 75]]],
   ['chaises', [['r', 910, 420, 90, 180]]],
+  ['flute', [eS(515, 395, 22, 60), eS(640, 379, 22, 60)]],
 ])}
 ${obj('lustre', [['e', 526, 95, 72, 95]])}
 ${obj('portrait', [['e', 522, 262, 44, 55]])}
 ${obj('fleurs', [['r', 488, 315, 97, 85]])}
+${obj('console', [['r', 448, 404, 146, 84]])}
 ${obj('nappe', [rS(352, 440, 800, 611)])}
-${obj('flute', [eS(515, 395, 22, 60), eS(640, 379, 22, 60)])}
 ${obj('maitre', [rM(150, 98, 650, 1187)])}
 ${obj('gateau', [eM(482, 480, 85, 45)])}
 ${obj('bougie', [eM(471, 405, 18, 36)])}
