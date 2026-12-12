@@ -457,8 +457,30 @@ const Lessons = (() => {
     const weakest = shuffle(old).sort((a, b) => (box[a.id] || 1) - (box[b.id] || 1)).slice(0, n);
     return weakest.map(({ c, id }) => ({
       type: 'choice', card: id, prompt: `How do you say “${c.en}”?`, en: 'Révision · from an earlier lesson',
-      options: shuffle([c.fr, ...shuffle(old.filter(o => o.c !== c)).slice(0, 2).map(o => o.c.fr)]), answer: c.fr,
+      options: shuffle([c.fr, ...reviewDistractors(c, old)]), answer: c.fr,
     }));
+  }
+  /* v1.119 (the user, 10 Dec; FRENCH_LESSONS.md « no giveaways »): wrong answers for a review question must not give the right one away (a name, a number or a word from
+     the English prompt that only the right answer has: « My name is Stephanie » with two random phrases).
+     1. Hand-written near-misses: a card's alts ({ t, why }), shared by every card with the same French.
+     2. Otherwise the earlier phrases MOST LIKE the answer (shared words, similar length), never one that means the
+        same (same French, same English, or one phrase inside the other: « Pourriez-vous répéter… »). */
+  const words = s => new Set(s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2));
+  function reviewDistractors(c, old) {
+    const alts = (LESSONS.flatMap(l => l.cards).find(x => x.fr === c.fr && x.alts) || {}).alts;
+    if (alts && alts.length >= 2) return shuffle(alts).slice(0, 2);
+    const mine = words(c.fr), norm = s => s.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, ' ').trim();
+    const seen = new Set([norm(c.fr)]);
+    const pool = old.map(o => o.c).filter(o => {
+      const f = norm(o.fr);
+      if (seen.has(f) || o.en === c.en || f.includes(norm(c.fr)) || norm(c.fr).includes(f)) return false;
+      seen.add(f); return true;
+    }).map(o => {
+      const shared = [...words(o.fr)].filter(w => mine.has(w)).length;
+      const len = Math.abs(o.fr.length - c.fr.length) / Math.max(o.fr.length, c.fr.length);
+      return { t: o.fr, score: shared * 2 - len * 3 + Math.random() };   // a little chance, so it isn't always the same two
+    }).sort((a, b) => b.score - a.score);
+    return pool.slice(0, 2).map(o => o.t);
   }
   function stepQuiz(atEnd) {
     const review = reviewQuestions(), qs = [...L.quiz];

@@ -52,7 +52,13 @@ const LESSONS = [
       { emoji: '🐢', en: "Sorry, I didn't catch that. Could you repeat, please?", fr: "Pardon, je n'ai pas bien compris. Pourriez-vous répéter, s'il vous plaît ?", hint: 'par-DOHN, zhuh nay pah byan kohm-PREE. poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'The most useful sentence of the trip! Add « plus lentement » to ask them to go more slowly. And here, tap 🐢 to hear any phrase slowly.' },
       // v1.27: names, and how the French use them (every character in the lessons now has one)
       { emoji: '🙋', en: "What's your name?", fr: 'Comment vous appelez-vous ?', hint: 'koh-MAHN voo zah-play VOO', tip: 'Polite and warm at the END of a nice exchange (with a waiter, a guide). With officials, just « madame » / « monsieur ».' },
-      { emoji: '🤝', en: "My name is Stephanie. Pleased to meet you!", fr: "Je m'appelle Stephanie. Enchantée !", hint: 'zhuh mah-PEL steh-fah-NEE. ahn-shahn-TAY', tip: 'A man says « Enchanté » (same sound). When someone says « Appelez-moi Thomas » (call me Thomas), you can use their first name.' },
+      { emoji: '🤝', en: "My name is Stephanie. Pleased to meet you!", fr: "Je m'appelle Stephanie. Enchantée !", hint: 'zhuh mah-PEL steh-fah-NEE. ahn-shahn-TAY', tip: 'A man says « Enchanté » (same sound). When someone says « Appelez-moi Thomas » (call me Thomas), you can use their first name.',
+        alts: [   // review wrong answers: every one has « Stephanie » in it, so the name gives nothing away
+          { t: "Elle s'appelle Stephanie. Enchantée !", why: '« Elle s\'appelle » = HER name is: for introducing someone else. About yourself: « Je m\'appelle ».' },
+          { t: "Comment vous appelez-vous, Stephanie ?", why: 'That asks someone ELSE their name: « What\'s your name, Stephanie? »' },
+          { t: "Je suis appelle Stephanie. Enchantée !", why: 'No « suis » here: just « je m\'appelle » (literally "I call myself").' },
+          { t: "Je m'appelle Stephanie. Bon appétit !", why: '« Bon appétit » = enjoy your meal. Pleased to meet you is « Enchantée ».' },
+        ] },
     ],
 
     // Step 4: quiz. Review questions from earlier weeks are added automatically.
@@ -89,8 +95,8 @@ const LESSONS = [
       { type: 'listen', who: 'serveur', reply: true, line: 'Bonsoir, madame. Bonsoir, monsieur !', lineEn: 'Good evening, madam. Good evening, sir!',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: "Bonsoir ! Deux coupes de champagne, s'il vous plaît.", why: 'Greet him back, then order: just right.' },
-        { t: 'Bonjour !', why: 'After about 6 pm it\'s « bonsoir »: he said « bonsoir », so answer the same.' },
-        { t: 'Au revoir !', why: 'Goodbye: you\'ve only just arrived!' },
+        { t: "Bonjour ! Deux coupes de champagne, s'il vous plaît.", why: 'After about 6 pm it\'s « bonsoir »: he said « bonsoir », so answer the same.' },
+        { t: "Bonne nuit ! Deux coupes de champagne, s'il vous plaît.", why: '« Bonne nuit » is only for going to bed, never a hello.' },
       ], answer: "Bonsoir ! Deux coupes de champagne, s'il vous plaît." },
     ],
 
@@ -146,7 +152,12 @@ const LESSONS = [
 
     cards: [
       { emoji: '📜', en: 'The menu, please', fr: "La carte, s'il vous plaît.", hint: 'lah KART, seel voo PLAY', tip: '« Le menu » is the fixed-price set meal. The full list of dishes is « la carte ».' },
-      { emoji: '🌸', en: 'Which rosé champagne do you recommend?', fr: 'Quel champagne rosé nous conseillez-vous ?', hint: 'kel shahm-PAN-yuh roh-ZAY noo kohn-say-AY VOO', tip: 'In Champagne, sparkling rosé is champagne rosé. Elsewhere in France, ask for « un crémant rosé ».' },
+      { emoji: '🌸', en: 'Which rosé champagne do you recommend?', fr: 'Quel champagne rosé nous conseillez-vous ?', hint: 'kel shahm-PAN-yuh roh-ZAY noo kohn-say-AY VOO', tip: 'In Champagne, sparkling rosé is champagne rosé. Elsewhere in France, ask for « un crémant rosé ».',
+        alts: [
+          { t: 'Quel champagne blanc nous conseillez-vous ?', why: '« Blanc » = white. Rosé stays « rosé ».' },
+          { t: 'Quel champagne rosé préférez-vous ?', why: 'Which rosé do YOU prefer? Close, but « nous conseillez-vous » asks what they recommend for you.' },
+          { t: 'Combien coûte le champagne rosé ?', why: 'How much is the rosé champagne?' },
+        ] },
       { emoji: '🚻', en: 'Where are the toilets, please?', fr: "Où sont les toilettes, s'il vous plaît ?", hint: 'oo sohn lay twah-LET', tip: '« Les toilettes » is always plural. You may also see « WC ».' },
       { emoji: '💧', en: 'A jug of tap water, please', fr: "Une carafe d'eau, s'il vous plaît.", hint: 'ün kah-RAHF DOH', tip: 'Tap water is free by law. « Une bouteille d\'eau » gets you bottled water, and a bill for it.' },
       { emoji: '😋', en: 'Everything was delicious', fr: 'Tout était délicieux !', hint: 'toot ay-TAY day-lee-SYUH' },
@@ -206,7 +217,7 @@ const LESSONS = [
       { type: 'choice', prompt: 'Le serveur : « Vous payez par carte ? »', en: 'You\'ll pay by card. You say…', options: [
         { t: 'Oui, vous pouvez apporter la machine ?', why: 'Yes, can you bring the machine? He\'ll bring the card terminal to your table.' },
         { t: 'On paie à la caisse ?', why: 'Do we pay at the till? A good question in a café, but he has just offered to take your card at the table.' },
-        { t: 'Je vous en prie.', why: 'You\'re welcome: the reply to « merci », not to a question.' },
+        { t: 'Oui, vous pouvez apporter la carte ?', why: 'Here « la carte » is the menu! The card terminal is « la machine ».' },
       ], answer: 'Oui, vous pouvez apporter la machine ?' },
       { type: 'order', prompt: 'Which rosé champagne do you recommend?', en: 'Tap the words in order.', words: ['Quel', 'champagne', 'rosé', 'nous', 'conseillez-vous ?'], why: 'In French the colour comes after the noun: « champagne rosé », « vin rouge ». « Nous conseillez-vous » = do you advise us.',
         hints: [
@@ -286,7 +297,12 @@ const LESSONS = [
       { emoji: '🕙', en: 'What time is it?', fr: 'Quelle heure est-il ?', hint: 'kel UR ay-TEEL', tip: 'The answer: « Il est dix heures » (it\'s ten o\'clock). « Midi » is noon.' },
       { emoji: '📅', en: 'The market is on Saturdays', fr: "Le marché, c'est le samedi.", hint: 'luh mar-SHAY, say luh sahm-DEE', tip: '« Le samedi » = on Saturdays, every week. « Samedi » alone = this Saturday. The days: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.' },
       { emoji: '☀️', en: "It's June", fr: 'Nous sommes en juin.', hint: 'noo SUM ahn ZHWAN', tip: 'Months take « en » and no capital: janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre.' },
-      { emoji: '🎂', en: 'My birthday is in August', fr: 'Mon anniversaire est en août.', hint: 'mohn nah-nee-vair-SAIR ay ahn OOT', tip: '« Août » is said « oot » (or just « oo »): the a is silent.' },
+      { emoji: '🎂', en: 'My birthday is in August', fr: 'Mon anniversaire est en août.', hint: 'mohn nah-nee-vair-SAIR ay ahn OOT', tip: '« Août » is said « oot » (or just « oo »): the a is silent.',
+        alts: [
+          { t: 'Mon anniversaire est en avril.', why: '« Avril » = April. August is « août ».' },
+          { t: 'Mon anniversaire est le août.', why: 'With a month it\'s « en »: « en août ».' },
+          { t: 'Ton anniversaire est en août.', why: '« Ton » = your: that\'s about someone else\'s birthday.' },
+        ] },
     ],
 
     quiz: [
@@ -452,8 +468,8 @@ const LESSONS = [
       { type: 'listen', who: 'agente', reply: true, line: "Bonjour, madame, monsieur. Vos passeports, s'il vous plaît.", lineEn: 'Hello, madam, sir. Your passports, please.',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: 'Bonjour, madame ! Voici nos passeports.', why: 'Greet her, then hand them over: « Voici nos passeports. »' },
-        { t: 'Une semaine.', why: 'A week: the answer to « combien de temps ? », which comes later.' },
-        { t: 'Où sont les taxis ?', why: 'Where are the taxis? First the passports!' },
+        { t: 'Bonjour, madame ! Où sont les passeports ?', why: 'Where are the passports? She wants yours: hand them over with « Voici… ».' },
+        { t: 'Bonjour, madame ! Voici nos valises.', why: '« Les valises » = the suitcases. She asked for your passports.' },
       ], answer: 'Bonjour, madame ! Voici nos passeports.' },
     ],
 
@@ -506,7 +522,12 @@ const LESSONS = [
     ],
 
     cards: [
-      { emoji: '🎫', en: 'Two tickets for the 9:10 train, please', fr: "Deux billets pour le train de neuf heures dix, s'il vous plaît.", hint: 'duh bee-YAY poor luh TRAN duh nuhv UR DEESS', tip: '« Le train de 9 h 10 » = the 9:10 train. The « de » links the train to its time.' },
+      { emoji: '🎫', en: 'Two tickets for the 9:10 train, please', fr: "Deux billets pour le train de neuf heures dix, s'il vous plaît.", hint: 'duh bee-YAY poor luh TRAN duh nuhv UR DEESS', tip: '« Le train de 9 h 10 » = the 9:10 train. The « de » links the train to its time.',
+        alts: [
+          { t: "Deux billets pour le train de dix heures neuf, s'il vous plaît.", why: 'That\'s 10:09: the hour comes first, « neuf heures dix ».' },
+          { t: "Deux billets pour le train de deux heures dix, s'il vous plaît.", why: '« Deux heures dix » = 2:10. Nine is « neuf ».' },
+          { t: "Un billet pour le train de neuf heures dix, s'il vous plaît.", why: '« Un billet » = one ticket. Two is « deux billets ».' },
+        ] },
       { emoji: '➡️', en: 'A single (one-way) ticket', fr: 'Un aller simple', hint: 'uhn ah-LAY SANPL' },
       { emoji: '🔁', en: 'A return (round-trip) ticket', fr: 'Un aller-retour', hint: 'uhn ah-LAY ruh-TOOR' },
       { emoji: '💳', en: 'Can I pay by card?', fr: 'Je peux payer par carte ?', hint: 'zhuh puh pay-YAY par KART', tip: 'Turn any sentence into a question just by raising your voice at the end.' },
@@ -967,7 +988,12 @@ const LESSONS = [
       { emoji: '❓', en: 'What is that?', fr: "Qu'est-ce que c'est ?", hint: 'KESS kuh SAY' },
       { emoji: '🔄', en: 'Each bottle is turned a quarter turn', fr: "On tourne chaque bouteille d'un quart de tour.", hint: 'ohn TOORN SHAK boo-TAY dun KAR duh TOOR' },
       { emoji: '🥂', en: 'Can I taste?', fr: 'Je peux goûter ?', hint: 'zhuh PUH goo-TAY', tip: '« Goûter » = to taste. Children\'s afternoon snack is « le goûter » too.' },
-      { emoji: '🥐', en: 'I can smell notes of brioche', fr: 'Je sens des notes de brioche.', hint: 'zhuh SAHN day NOT duh bree-OSH' },
+      { emoji: '🥐', en: 'I can smell notes of brioche', fr: 'Je sens des notes de brioche.', hint: 'zhuh SAHN day NOT duh bree-OSH',
+        alts: [
+          { t: 'Je goûte de la brioche.', why: '« Goûter » = to taste. To smell is « sentir »: « je sens ».' },
+          { t: 'Je prends une brioche.', why: 'I\'ll have a brioche: for the bakery, not the glass.' },
+          { t: 'Je mange des notes de brioche.', why: '« Manger » = to eat. You smell notes: « je sens ».' },
+        ] },
       { emoji: '🍇', en: 'Which grape variety is it?', fr: "C'est quel cépage ?", hint: 'say kel say-PAZH' },
       { emoji: '🛍️', en: 'Can we buy some?', fr: 'On peut en acheter ?', hint: 'ohn PUH ahn ash-TAY', tip: 'Say « en » and « acheter » together: ahn-nash-TAY.' },
     ],
@@ -1082,9 +1108,19 @@ const LESSONS = [
       { emoji: '🔪', en: 'A small piece, please', fr: "Un petit morceau, s'il vous plaît.", hint: 'uhn puh-TEE mor-SOH, seel voo PLAY' },
       { emoji: '❄️', en: 'How long does it keep?', fr: 'Il se garde combien de temps ?', hint: 'eel suh GARD kohm-BYAN duh TAHN' },
       { emoji: '🌍', en: 'Where are you from?', fr: "Vous êtes d'où ?", hint: 'vooz ET DOO', tip: 'The s of « vous » joins on: vooz-ET.' },
-      { emoji: '🍁', en: 'We come from Canada', fr: 'Nous venons du Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH' },
+      { emoji: '🍁', en: 'We come from Canada', fr: 'Nous venons du Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH',
+        alts: [   // also used for the same card in week 13 (alts are found by the French)
+          { t: 'Nous allons au Canada.', why: 'We\'re going to Canada. « Venir de » = to come from.' },
+          { t: 'Nous venons de Canada.', why: 'Canada is « le Canada », so « de » + « le » becomes « du »: « du Canada ».' },
+          { t: 'Vous venez du Canada ?', why: 'Are YOU from Canada? A question to someone else.' },
+        ] },
       { emoji: '🏖️', en: 'Are you on holiday?', fr: 'Vous êtes en vacances ?', hint: 'vooz ET ahn vah-KAHNS' },
-      { emoji: '🥂', en: "It's our first stay in Champagne", fr: "C'est notre premier séjour en Champagne.", hint: 'say NOTR pruh-MYAY say-ZHOOR ahn shahm-PAHN-yuh' },
+      { emoji: '🥂', en: "It's our first stay in Champagne", fr: "C'est notre premier séjour en Champagne.", hint: 'say NOTR pruh-MYAY say-ZHOOR ahn shahm-PAHN-yuh',
+        alts: [
+          { t: "C'est notre dernier séjour en Champagne.", why: '« Dernier » = last. First is « premier ».' },
+          { t: "C'est notre premier champagne en France.", why: 'Our first champagne in France: not the same thing at all!' },
+          { t: "C'est votre premier séjour en Champagne ?", why: '« Votre » = your: that asks THEM.' },
+        ] },
     ],
 
     quiz: [
@@ -1136,8 +1172,8 @@ const LESSONS = [
       { type: 'listen', who: 'fromagere', reply: true, line: "Bonjour ! Qu'est-ce qui vous ferait plaisir ?", lineEn: 'Hello! What can I get you?',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: "Bonjour ! Qu'est-ce que vous me conseillez ?", why: 'Hello! What do you recommend? The perfect way to start.' },
-        { t: 'Nous venons du Canada.', why: 'We come from Canada: the answer to « Vous êtes d\'où ? ».' },
-        { t: 'Merci, bonne journée !', why: 'That\'s for leaving the shop, not arriving.' },
+        { t: 'Bonjour ! Nous venons du Canada.', why: 'We come from Canada: the answer to « Vous êtes d\'où ? ». She asked what you\'d like.' },
+        { t: "Au revoir ! Qu'est-ce que vous me conseillez ?", why: '« Au revoir » is for leaving the shop: you\'ve just walked in.' },
       ], answer: "Bonjour ! Qu'est-ce que vous me conseillez ?" },
     ],
 
@@ -1420,7 +1456,12 @@ const LESSONS = [
       { emoji: '🔢', en: '70, 80, 90', fr: 'Soixante-dix, quatre-vingts, quatre-vingt-dix', hint: 'swah-sahnt-DEESS, katr-VAN, katr-van-DEESS', tip: 'Literally sixty-ten, four-twenties, four-twenty-ten! (Belgium and Switzerland say « septante » and « nonante ».)' },
       { emoji: '📞', en: 'What is your phone number?', fr: 'Quel est votre numéro de téléphone ?', hint: 'kel ay VOTR nü-may-ROH duh tay-lay-FON' },
       { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Perfect for prices, times and phone numbers.' },
-      { emoji: '🗓️', en: 'We arrive on Thursday 17 June', fr: 'Nous arrivons le jeudi dix-sept juin.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN', tip: 'Dates: « le » + day + number + month. No capitals on days or months.' },
+      { emoji: '🗓️', en: 'We arrive on Thursday 17 June', fr: 'Nous arrivons le jeudi dix-sept juin.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN', tip: 'Dates: « le » + day + number + month. No capitals on days or months.',
+        alts: [
+          { t: 'Nous arrivons le mardi dix-sept juin.', why: '« Mardi » = Tuesday. Thursday is « jeudi ».' },
+          { t: 'Nous arrivons le jeudi sept juin.', why: '« Sept » = 7. Seventeen is « dix-sept ».' },
+          { t: 'Nous partons le jeudi dix-sept juin.', why: '« Partir » = to leave. To arrive is « arriver ».' },
+        ] },
     ],
 
     quiz: [
@@ -1569,8 +1610,8 @@ const LESSONS = [
       { type: 'listen', who: 'vigneronne', reply: true, line: 'Bonjour ! Vous êtes perdus ?', lineEn: 'Hello! Are you lost?',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: 'Oui, un peu ! Nous cherchons Saint-Aubin.', why: 'Yes, a little! She asked if you\'re lost.' },
-        { t: "Non merci, c'est tout.", why: 'No thanks, that\'s all: an answer for a shop, not for « Vous êtes perdus ? ».' },
-        { t: "Une table pour deux, s'il vous plaît.", why: 'A table for two: wrong place! She asked if you\'re lost.' },
+        { t: 'Non, merci ! Nous cherchons Saint-Aubin.', why: '« Non, merci » turns down an offer, but you ARE lost: « Oui, un peu ! »' },
+        { t: 'Oui, un peu ! Nous sommes en vacances.', why: 'True, but it doesn\'t tell her where you\'re trying to go.' },
       ], answer: 'Oui, un peu ! Nous cherchons Saint-Aubin.' },
       { type: 'choice', prompt: '« Restez sur la route ! »', en: 'What does she mean?', options: [
         { t: 'Stay on the road', why: '« Rester » = to stay. A classic false friend.' },
@@ -1684,8 +1725,8 @@ const LESSONS = [
       { type: 'listen', who: 'loueuse', reply: true, line: "Votre permis de conduire, s'il vous plaît.", lineEn: 'Your driving licence, please.',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: 'Voici mon permis.', why: "Here's my licence: she asked for « votre permis de conduire »." },
-        { t: 'Au nom de B-W.', why: 'In the name of B-W: the answer when she asks about the booking.' },
-        { t: 'Le plein est fait ?', why: 'Is the tank full? A good question, but not what she asked.' },
+        { t: 'Voici mon passeport.', why: 'Your passport: she asked for your driving licence, « votre permis de conduire ».' },
+        { t: 'Où est mon permis ?', why: 'Where\'s my licence? Let\'s hope not! Hand it over with « Voici… ».' },
       ], answer: 'Voici mon permis.' },
       { type: 'order', prompt: 'Is insurance included?', en: 'Tap the words in order.', words: ["L'assurance", 'est', 'comprise ?'], why: 'A statement that becomes a question with your voice: « L\'assurance est comprise ? »',
         hints: [
@@ -1745,7 +1786,12 @@ const LESSONS = [
     cards: [
       { emoji: '🔔', en: 'Good morning, madam!', fr: 'Bonjour, madame !', hint: 'bohn-ZHOOR, mah-DAM', tip: 'Always first, in every shop. Then « Au revoir » as you leave.' },
       { emoji: '🥖', en: 'A traditional baguette, not too well baked', fr: 'Une tradition, pas trop cuite.', hint: 'ün trah-dee-SYOHN, pah troh KWEET' },
-      { emoji: '🥐', en: 'Two croissants and two pains au chocolat', fr: 'Deux croissants et deux pains au chocolat.', hint: 'duh krwah-SAHN ay duh pan oh shoh-koh-LAH' },
+      { emoji: '🥐', en: 'Two croissants and two pains au chocolat', fr: 'Deux croissants et deux pains au chocolat.', hint: 'duh krwah-SAHN ay duh pan oh shoh-koh-LAH',
+        alts: [
+          { t: 'Deux croissants et un pain au chocolat.', why: '« Un » = one. Two is « deux pains au chocolat » (pains with an s).' },
+          { t: 'Trois croissants et deux pains au chocolat.', why: '« Trois » = three. Two is « deux ».' },
+          { t: 'Douze croissants et deux pains au chocolat.', why: '« Douze » = twelve! Two is « deux ».' },
+        ] },
       { emoji: '🥪', en: 'A ham and butter sandwich', fr: 'Un jambon-beurre', hint: 'uhn zhahm-bohn-BUR' },
       { emoji: '👂', en: 'Sorry, how much?', fr: 'Pardon, combien ?', hint: 'par-DOHN, kohm-BYAN' },
       { emoji: '🪙', en: "I don't have any change", fr: "Je n'ai pas de monnaie.", hint: 'zhuh nay pah duh moh-NAY', tip: '« La monnaie » = change, coins. Money in general is « l\'argent ».' },
@@ -1859,7 +1905,12 @@ const LESSONS = [
       { emoji: '🌼', en: "I'm allergic to…", fr: 'Je suis allergique à…', hint: 'zhuh swee zah-lair-ZHEEK ah', tip: '« au pollen », « aux noix » (nuts), « à la pénicilline ».' },
       { emoji: '☀️', en: 'I got sunburnt', fr: "J'ai pris un coup de soleil.", hint: 'zhay pree uhn KOO duh soh-LAY' },
       { emoji: '➕', en: 'Where is the nearest pharmacy?', fr: 'Où est la pharmacie la plus proche ?', hint: 'oo ay lah far-mah-SEE lah plü PROSH' },
-      { emoji: '🚑', en: 'Emergency: 15, 112, or 114 by text', fr: 'En cas d\'urgence : le 15, le 112, le 114 (SMS).', hint: 'ahn kah dür-ZHAHNS: luh KANZ, luh SAHN DOOZ, luh SAHN kah-TORZ', tip: '114 is for deaf and hard-of-hearing people: text, chat or video.' },
+      { emoji: '🚑', en: 'Emergency: 15, 112, or 114 by text', fr: 'En cas d\'urgence : le 15, le 112, le 114 (SMS).', hint: 'ahn kah dür-ZHAHNS: luh KANZ, luh SAHN DOOZ, luh SAHN kah-TORZ', tip: '114 is for deaf and hard-of-hearing people: text, chat or video.',
+        alts: [
+          { t: 'En cas de panne : le 15, le 112, le 114 (SMS).', why: '« Une panne » = a breakdown (the car). An emergency is « une urgence ».' },
+          { t: 'Pour réserver : le 15, le 112, le 114 (SMS).', why: '« Pour réserver » = to book. These are emergency numbers: « en cas d\'urgence ».' },
+          { t: 'En cas d\'urgence : le 50, le 102, le 104 (SMS).', why: 'Listen to the numbers: fifteen is « quinze » (15), not « cinquante » (50).' },
+        ] },
     ],
 
     quiz: [
@@ -1968,7 +2019,12 @@ const LESSONS = [
       { emoji: '🫧', en: 'The bubbles are fine', fr: 'Les bulles sont fines.', hint: 'lay BÜL sohn FEEN' },
       { emoji: '🍓', en: 'Notes of strawberry', fr: 'Des notes de fraise', hint: 'day NOT duh FREZ' },
       { emoji: '👂', en: 'Could you speak a little louder?', fr: 'Vous pouvez parler un peu plus fort ?', hint: 'voo poo-VAY par-LAY uhn PUH plü FOR' },
-      { emoji: '📦', en: 'Do you deliver to Canada?', fr: 'Vous livrez au Canada ?', hint: 'voo lee-VRAY oh kah-nah-DAH' },
+      { emoji: '📦', en: 'Do you deliver to Canada?', fr: 'Vous livrez au Canada ?', hint: 'voo lee-VRAY oh kah-nah-DAH',
+        alts: [
+          { t: 'Vous venez du Canada ?', why: 'Are you from Canada? « Livrer » = to deliver.' },
+          { t: 'Vous livrez en Canada ?', why: 'Canada is « le Canada », so it\'s « au Canada » (but « en France »).' },
+          { t: 'Vous vendez au Canada ?', why: '« Vendre » = to sell. To deliver is « livrer ».' },
+        ] },
       { emoji: '💶', en: 'What does delivery cost?', fr: 'Quels sont les frais de livraison ?', hint: 'kel sohn lay FRAY duh lee-vray-ZOHN' },
     ],
 
@@ -2005,8 +2061,8 @@ const LESSONS = [
       { type: 'listen', who: 'sommeliere', reply: true, line: "Vous préférez le brut ou l'extra-brut ?", lineEn: 'Do you prefer the brut or the extra-brut?',
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: 'Le brut, je crois.', why: 'The brut, I think: you chose one of the two.' },
-        { t: 'De 1850.', why: 'That answers « Elle date de quand ? ».' },
-        { t: 'Au Canada.', why: 'That answers where to deliver.' },
+        { t: 'Le brut, c\'est combien ?', why: 'How much is the brut? She asked which you prefer, not the price.' },
+        { t: 'Le rosé, je crois.', why: 'She offered brut or extra-brut: the rosé comes later.' },
       ], answer: 'Le brut, je crois.' },
       { type: 'order', prompt: 'Could you speak a little louder?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'parler', 'un', 'peu', 'plus', 'fort ?'], why: '« Vous pouvez » (can you) + « parler » (speak) + « un peu plus fort » (a little louder).',
         hints: [
@@ -2073,7 +2129,12 @@ const LESSONS = [
     cards: [
       { emoji: '☕', en: 'A big milky coffee, please (≈ a latte)', fr: "Un grand crème, s'il vous plaît.", hint: 'uhn grahn KREM, seel voo PLAY', tip: 'A « latte » is a trap: « un lait » is just a glass of milk.' },
       { emoji: '🪑', en: 'At the counter or on the terrace?', fr: 'Au comptoir ou en terrasse ?', hint: 'oh kohn-TWAHR oo ahn teh-RASS' },
-      { emoji: '🥛', en: 'Do you make flat whites?', fr: 'Vous faites des flat whites ?', hint: 'voo FET day flat WHITES', tip: 'Yes in the new coffee shops; in an old café, ask for « un crème ».' },
+      { emoji: '🥛', en: 'Do you make flat whites?', fr: 'Vous faites des flat whites ?', hint: 'voo FET day flat WHITES', tip: 'Yes in the new coffee shops; in an old café, ask for « un crème ».',
+        alts: [
+          { t: 'Vous aimez les flat whites ?', why: 'Do you LIKE flat whites? « Faire » = to make: « vous faites ».' },
+          { t: 'Vous voulez des flat whites ?', why: 'Do you want some flat whites? That\'s what the waiter asks you.' },
+          { t: 'Vous êtes des flat whites ?', why: '« Vous êtes » = you are. To make is « vous faites ».' },
+        ] },
       { emoji: '🤏', en: 'A bit less milk', fr: 'Un peu moins de lait.', hint: 'uhn PUH mwan duh LAY' },
       { emoji: '🌙', en: 'Decaf, please', fr: "Un déca, s'il vous plaît.", hint: 'uhn day-KAH, seel voo PLAY', tip: 'Short for « décaféiné ». A small espresso with a dash of milk is « une noisette » (named for its hazelnut colour).' },
       { emoji: '💶', en: 'How much do I owe you?', fr: 'Je vous dois combien ?', hint: 'zhuh voo DWAH kohm-BYAN' },
@@ -2189,7 +2250,12 @@ const LESSONS = [
       { emoji: '💼', en: "What do you do for work, if it's not too personal?", fr: "Vous travaillez dans quoi, si ce n'est pas indiscret ?", hint: 'voo trah-vah-YAY dahn KWAH, see suh nay pah zan-dee-SKRAY' },
       { emoji: '❤️', en: 'I love it! I prefer the rosé', fr: "J'adore ! Je préfère le rosé.", hint: 'zhah-DOR! zhuh pray-FAIR luh roh-ZAY' },
       { emoji: '👂', en: 'Could you say that again a bit louder?', fr: 'Vous pouvez répéter un peu plus fort ?', hint: 'voo poo-VAY ray-pay-TAY uhn PUH plü FOR' },
-      { emoji: '🤝', en: "I'm Monique, and this is Bernard", fr: "Je m'appelle Monique, et voici Bernard.", hint: 'zhuh mah-PEL moh-NEEK, ay vwah-SEE bair-NAR' },
+      { emoji: '🤝', en: "I'm Monique, and this is Bernard", fr: "Je m'appelle Monique, et voici Bernard.", hint: 'zhuh mah-PEL moh-NEEK, ay vwah-SEE bair-NAR',
+        alts: [
+          { t: "Je m'appelle Bernard, et voici Monique.", why: 'Names swapped: that\'s Bernard talking.' },
+          { t: "Elle s'appelle Monique, et voici Bernard.", why: '« Elle s\'appelle » = her name is. Monique says « Je m\'appelle ».' },
+          { t: "Je m'appelle Monique, et voilà Bernard ?", why: 'A question? She\'s telling you, not asking: « et voici Bernard. »' },
+        ] },
       { emoji: '✨', en: 'Pleased to meet you! (the two of us)', fr: 'Enchantés !', hint: 'ahn-shahn-TAY', tip: 'One person says « Enchanté » (a man) or « Enchantée » (a woman); a couple, « Enchantés ».' },
     ],
 
