@@ -232,7 +232,7 @@ const Lessons = (() => {
   q('#lesson-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); };
 
   function tab(name) {
-    if (name === 'mots') return openWords();   // the word page sits on top; the lesson stays as it was
+    if (name === 'mots') return openWords(L ? L.week : null);   // the word page sits on top; the lesson stays as it was
     q('#lesson-tabs').querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     updateTabCount();
     if (name === 'sayit') { q('#lesson-steps').hidden = true; renderSayIt(); updateNav(); }
@@ -798,15 +798,25 @@ const Lessons = (() => {
   }
 
   /* ---------- Mes mots (v1.22): every word of the open lessons, by category (?lesson=mots or ?lesson=99) ---------- */
-  // only lessons already unlocked (or all with ?preview / a dev link), so no word gives away a locked lesson
+  // only lessons already unlocked, so no word gives away a locked lesson. v1.120: ?preview no longer shows every lesson's
+  // words: from inside a lesson the list stops at that lesson's week; opened alone (?lesson=mots&preview) it follows
+  // ?asof=YYYY-MM-DD if given, else shows all (dev)
   const sceneIds = {};
-  function collectWords() {
+  const PREVIEW_ASOF = preview && params.get('asof') ? new Date(params.get('asof') + 'T23:59:00') : null;
+  // upTo: a week number (the open lesson's), or { asOf: ms } (the « Leçon de français » table's preview date)
+  function wordsOpen(l, upTo) {
+    if (!preview) return new Date(l.unlock) <= new Date();
+    if (typeof upTo === 'number') return l.week <= upTo;
+    if (upTo && upTo.asOf) return new Date(l.unlock) <= upTo.asOf;
+    return PREVIEW_ASOF ? new Date(l.unlock) <= PREVIEW_ASOF : true;
+  }
+  function collectWords(upTo) {
     const words = new Map();   // the French -> { id, o, weeks }
     const add = (id, o, week) => {
       if (!words.has(o.fr)) words.set(o.fr, { id, o, weeks: new Set() });
       words.get(o.fr).weeks.add(week);
     };
-    for (const l of LESSONS.filter(isOpen)) {
+    for (const l of LESSONS.filter(l => wordsOpen(l, upTo))) {
       for (const o of l.objects) add(o.id, o, l.week);
       if (!sceneIds[l.scene]) sceneIds[l.scene] = [...LESSON_SCENES[l.scene]().matchAll(/class="obj extra" data-id="([^"]+)"/g)].map(m => m[1]);
       for (const id of sceneIds[l.scene]) if (VOCAB[id] && !l.objects.some(o => o.id === id)) add(id, VOCAB[id], l.week);
@@ -821,11 +831,11 @@ const Lessons = (() => {
         .sort((a, b) => flat(a.parts[1]).localeCompare(flat(b.parts[1]), 'fr')),
     })).filter(c => c.words.length);
   }
-  function openWords() {
+  function openWords(upTo = null) {
     if (Voice.ok) speechSynthesis.cancel();
     let page = q('#words');
     if (!page) { page = el('section', 'screen words'); page.id = 'words'; page.setAttribute('aria-label', 'Mes mots'); document.body.append(page); }
-    const cats = collectWords(), total = cats.reduce((n, c) => n + c.words.length, 0);
+    const cats = collectWords(upTo), total = cats.reduce((n, c) => n + c.words.length, 0);
     page.innerHTML = `<header class="lesson-head"><button class="round home" aria-label="Fermer" title="Fermer · close">⌂</button>
       <span class="lesson-title">Mes mots · <i>all my words</i></span></header>
       <div class="words-tools"><input type="search" placeholder="Chercher · search (français or English)" aria-label="Chercher"><span class="words-count"></span></div>
@@ -873,6 +883,67 @@ const Lessons = (() => {
     requestAnimationFrame(() => page.classList.add('shown'));
   }
 
+  /* ---------- Mes phrases (v1.120): every À dire phrase of the open lessons, by situation (PHRASE_CATS) ---------- */
+  function openPhrases(upTo = null) {
+    if (Voice.ok) speechSynthesis.cancel();
+    const flat = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const phrases = new Map();   // the French -> { s, weeks }
+    for (const l of LESSONS.filter(l => wordsOpen(l, upTo))) for (const s of l.sayIt) {
+      if (!phrases.has(s.fr)) phrases.set(s.fr, { s, weeks: new Set() });
+      phrases.get(s.fr).weeks.add(l.week);
+    }
+    const catOf = fr => (PHRASE_CATS.cats.find(c => c.list.includes(fr)) || PHRASE_CATS.other).id;
+    const firstWeek = p => Math.min(...p.weeks);
+    const cats = [...PHRASE_CATS.cats, PHRASE_CATS.other].map(c => ({ ...c,
+      items: [...phrases.values()].filter(p => catOf(p.s.fr) === c.id).sort((a, b) => firstWeek(a) - firstWeek(b)) }))
+      .filter(c => c.items.length);
+    const total = phrases.size;
+    let page = q('#phrases');
+    if (!page) { page = el('section', 'screen words phrases'); page.id = 'phrases'; page.setAttribute('aria-label', 'Mes phrases'); document.body.append(page); }
+    page.innerHTML = `<header class="lesson-head"><button class="round home" aria-label="Fermer" title="Fermer · close">⌂</button>
+      <span class="lesson-title">Mes phrases · <i>all my phrases</i></span></header>
+      <div class="words-tools"><input type="search" placeholder="Chercher · search (français or English)" aria-label="Chercher"><span class="words-count"></span></div>
+      <nav class="words-cats"></nav>
+      <div class="words-list"><p class="en small">${total ? `${total} phrases from your lessons so far, by situation. Tap one to hear it.` : 'Nothing here yet. Phrases arrive with each lesson.'}</p></div>`;
+    const list = page.querySelector('.words-list'), nav = page.querySelector('.words-cats'), count = page.querySelector('.words-count');
+    for (const c of cats) {
+      const sec = el('section', 'words-cat');
+      sec.innerHTML = `<h2>${c.fr} <small>· ${c.en} (${c.items.length})</small></h2>`;
+      const grid = el('div', 'words-grid');
+      for (const { s, weeks } of c.items) {
+        const row = el('div', 'wrow prow', `<span class="fr">${nb(s.fr)}</span><span class="en">${s.en}</span><span class="hint">${s.hint || ''}</span>
+          <span class="wk">Leçon ${[...weeks].sort((a, b) => a - b).join(' · ')}</span>`);
+        row.querySelector('.fr').append(sayBtn(s.fr));
+        row.dataset.find = flat(`${s.fr} ${s.en}`);
+        row.onclick = () => Voice.say(s.fr);
+        grid.append(row);
+      }
+      sec.append(grid); list.append(sec);
+      const chip = el('button', 'chip', `${c.fr} <small>${c.items.length}</small>`);
+      chip.onclick = () => sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      nav.append(chip);
+    }
+    const search = page.querySelector('input');
+    search.oninput = () => {
+      const t = flat(search.value.trim());
+      let n = 0;
+      page.querySelectorAll('.words-cat').forEach(sec => {
+        let k = 0;
+        sec.querySelectorAll('.wrow').forEach(r => { const on = !t || r.dataset.find.includes(t); r.hidden = !on; if (on) k++; });
+        sec.hidden = !k; n += k;
+      });
+      count.textContent = t ? `${n} / ${total}` : '';
+    };
+    page.querySelector('.home').onclick = () => {
+      if (Voice.ok) speechSynthesis.cancel();
+      page.classList.remove('shown');
+      setTimeout(() => page.classList.remove('active'), 400);
+      if (!root.classList.contains('active')) document.dispatchEvent(new Event('lessonclosed'));
+    };
+    page.classList.add('active');
+    requestAnimationFrame(() => page.classList.add('shown'));
+  }
+
   /* ---------- Menu hooks ---------- */
   function current() {
     const now = new Date();
@@ -888,6 +959,6 @@ const Lessons = (() => {
 
   // finished = the quiz was done (it leads straight into À dire, the last step); used by the « Leçon de français » list
   const isDone = n => db.get('done', {})[n] != null;
-  return { open, close, openFromMenu, menuLabel, openWords, isDone, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
+  return { open, close, openFromMenu, menuLabel, openWords, openPhrases, isDone, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
     say: (text, rate) => Voice.say(text, null, rate) };   // the French voice, also used by the opening film
 })();

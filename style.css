@@ -187,12 +187,18 @@ html, body {
 .round.music.menu-sound:hover, .round.music.menu-sound:focus-visible { opacity: .9; }
 
 /* ---------- Mes mots: every word so far, by category (v1.22) ---------- */
-#words {
+#words, #phrases {
   z-index: 9; justify-content: flex-start; align-items: stretch;
   background: radial-gradient(ellipse at 50% 0%, rgba(232,200,114,.16) 0%, transparent 60%), var(--black);
   opacity: 0; transition: opacity .4s ease; user-select: text; -webkit-user-select: text;
 }
-#words.shown { opacity: 1; }
+#words.shown, #phrases.shown { opacity: 1; }
+/* Mes phrases (v1.120): the same page, longer lines */
+#phrases .words-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.wrow.prow .fr { font-size: 1.02rem; line-height: 1.3; }
+/* the two buttons at the top of « Leçon de français » (v1.120) */
+.wk-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 4px 12px; }
+.wk-tools .btn { font-size: .9rem; padding: 8px 14px; }
 .words-tools { display: flex; gap: 10px; align-items: center; padding: 2px 16px 8px; }
 .words-tools input {
   flex: 1; max-width: 460px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232,200,114,.35);

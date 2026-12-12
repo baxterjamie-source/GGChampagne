@@ -2744,3 +2744,77 @@ const WORD_CATS = {
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
 };
+
+/* The phrase page (v1.120, « Mes phrases »): every À dire phrase of the open lessons, by situation. A phrase goes
+   in the first category that lists its French exactly; anything unlisted lands in « Autres phrases ». Add the
+   sayIt phrases of each new lesson here (node: every sayIt fr should be in one list). */
+const PHRASE_CATS = {
+  cats: [
+    { id: 'politesse', fr: 'Bonjour et merci', en: 'Hello, thanks and goodbye', list: [
+      'Bonsoir, madame !', 'Merci beaucoup !', 'Santé !', "Bonjour ! Oui, c'est nous !", 'Oui, très bon, merci !',
+      "Merci, c'est très gentil !", 'Merci, c\'est très gentil.', 'Avec plaisir, merci !', 'Merci ! Quelle belle clé !',
+      'Merci beaucoup, vous êtes très gentil !', 'Entrez ! Bonjour, madame !', 'Bonjour, madame Roux !',
+      'Enchantés ! Bonne soirée !', "C'était magnifique, merci pour tout !"] },
+    { id: 'entendre', fr: 'Pardon ?', en: "When you didn't catch it", list: [
+      "Pardon, je n'ai pas bien compris. Pourriez-vous répéter, s'il vous plaît ?",
+      "Je n'entends pas très bien. Vous avez une table au calme, s'il vous plaît ?",
+      "Pardon, pourriez-vous répéter, s'il vous plaît ?",
+      "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?",
+      "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?",
+      "Pardon, je n'entends pas très bien. Vous pouvez me montrer sur le plan ?",
+      'Pardon, vous pouvez parler un peu plus fort ?', "Pardon ? Je n'entends pas très bien, avec la machine…",
+      'Pardon ? Vous pouvez répéter un peu plus fort ?', "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?",
+      "Pardon, je n'entends pas très bien. Combien ?",
+      "Pardon, je n'entends pas très bien. Plus lentement, s'il vous plaît !"] },
+    { id: 'resto', fr: 'Au restaurant et au café', en: 'Restaurant and café', list: [
+      "Deux coupes de champagne, s'il vous plaît.", "Pourriez-vous nous apporter la carte, s'il vous plaît ?",
+      'Quel est votre plat préféré ici ?', "Où sont les toilettes, s'il vous plaît ?",
+      "Tout était délicieux ! L'addition, s'il vous plaît.", 'On paie à la caisse ou à table ?',
+      'Par carte. Vous pouvez apporter la machine ?', 'Quel est le plat du jour ?', 'Je vais prendre le plat du jour.',
+      'Une entrée à partager, et deux plats.', "À point, s'il vous plaît.", 'Nous avons réservé au nom de B-W.',
+      "Bonjour, monsieur ! Un grand crème, s'il vous plaît.", 'Vous faites des flat whites ?',
+      "Au comptoir ! Et deux croissants, s'il vous plaît.", 'Je vous dois combien ?', 'Gardez la monnaie !'] },
+    { id: 'champagne', fr: 'Le champagne et la cave', en: 'Champagne and the cellars', list: [
+      'Quel champagne rosé nous conseillez-vous ?', 'Il fait frais ici !', 'Combien de bouteilles y a-t-il ?',
+      'Je peux goûter ?', 'Je sens des notes de brioche.', "C'est quel cépage ?", 'On peut en acheter ?',
+      'Quelle belle maison ! Elle date de quand ?', "Le brut, je crois. C'est moins sec ?",
+      'Santé ! Des notes de fraise !', 'Vous livrez au Canada ?', 'Parfait, on le prend !',
+      "La visite, c'est à quelle heure ?"] },
+    { id: 'courses', fr: 'Les courses', en: 'Shops, markets and money', list: [
+      "Bonjour, madame ! C'est combien, le kilo ?", "Je voudrais un kilo de fraises, s'il vous plaît.",
+      "C'est tout, merci. Ça fait combien ?", "Le marché, c'est quel jour ?", 'Ça coûte combien ?',
+      "Qu'est-ce que vous me conseillez ?", 'Lequel est le plus doux ?', "Un petit morceau, s'il vous plaît.",
+      'Il se garde combien de temps ?', "Une tradition, s'il vous plaît, pas trop cuite.",
+      'Deux croissants et deux pains au chocolat.', "Désolée, je n'ai pas de monnaie.", 'Elle est encore chaude !',
+      'Je peux payer par carte ?'] },
+    { id: 'hotel', fr: "À l'hôtel", en: 'At the hotel', list: [
+      'Bonjour ! Nous avons une réservation au nom de B-W.', 'Le petit-déjeuner est à quelle heure ?',
+      'Quel est le code du wifi ?', 'Bonjour, Julien. Pouvez-vous nous réserver une table pour ce soir ?',
+      'Pour deux, vers vingt heures.', 'Et un taxi pour demain matin ?', 'À neuf heures et demie.',
+      "Pourriez-vous nous apporter un oreiller de plus, s'il vous plaît ?", 'Il nous faut deux serviettes.',
+      'La climatisation ne marche pas.', 'Pourriez-vous nous réveiller à sept heures ?', 'Quelle vue magnifique !'] },
+    { id: 'route', fr: 'En route', en: 'Getting around', list: [
+      'Bonjour, madame ! Voici nos passeports.', 'Nous sommes en vacances. Nous restons une semaine.',
+      "Où sont les bagages, s'il vous plaît ?", 'Il nous faut un chariot.', 'Où est la sortie ?', 'On est en France !',
+      'Le trajet dure combien de temps ?', "Une limousine ! C'est magnifique !",
+      'Excusez-moi, nous cherchons la boulangerie.', "C'est loin ?", 'Tout droit, puis la deuxième rue à gauche.',
+      'On peut y aller à pied ?', "L'église est au bout de la rue.",
+      "Deux billets pour le train de neuf heures dix, s'il vous plaît.", "Un aller-retour, s'il vous plaît.",
+      'Le train part de quelle voie ?', "Le train est à l'heure ?", 'Vite, le train part dans cinq minutes !',
+      'Nous avons réservé une deux-chevaux, au nom de B-W.', "L'assurance est comprise ?",
+      'Il y a une rayure sur la portière. Vous pouvez la noter ?', 'Le plein est fait ?',
+      'On rend la voiture à quelle heure ?', 'Excusez-moi, nous sommes perdus.', "Par où, s'il vous plaît ?",
+      "C'est à combien de kilomètres ?", 'Au carrefour, tournez à droite.'] },
+    { id: 'temps', fr: "L'heure et les dates", en: 'Times, dates and numbers', list: [
+      'Quelle heure est-il ?', 'Mon anniversaire est en août.', 'Il est quatre heures moins le quart.',
+      'Nous arrivons le jeudi dix-sept juin.', 'Quel est votre numéro de téléphone ?'] },
+    { id: 'bavarder', fr: 'On bavarde', en: 'Small talk', list: [
+      'Nous venons du Canada.', "C'est notre premier séjour en Champagne.", 'On le fête en avance !',
+      'Je lève mon verre à Stephanie !', 'Bonsoir ! Il est mignon, votre chien !', 'Oui, nous venons du Canada.',
+      'Nous avons deux enfants. Et vous ?', "J'adore ! Et je préfère le rosé.", 'Vos vignes sont magnifiques !'] },
+    { id: 'sante', fr: 'La santé', en: 'Health', list: [
+      "J'ai mal à la tête.", 'Vous avez quelque chose contre le mal de tête ?', 'Je suis allergique à la pénicilline.',
+      'Où est la pharmacie la plus proche ?', "J'ai pris un coup de soleil."] },
+  ],
+  other: { id: 'autres', fr: 'Autres phrases', en: 'Other phrases' },
+};

@@ -158,6 +158,20 @@ const Weekly = (() => {
     wrap.append(el('p', 'wk-intro', cat ? V.intro : n < 0
       ? 'Every Friday a new week is <b>uncorked</b> 🍾. The first one pops on Christmas Day.'
       : `Every Friday a new week is <b>uncorked</b> 🍾. Tap anything to go straight to it.`));
+    // v1.120: Mes mots + Mes phrases, everything from the lessons uncorked so far (with ?preview: as of the date above)
+    if (view === 'lesson' && typeof Lessons !== 'undefined') {
+      const tools = el('div', 'wk-tools');
+      const lim = PREVIEW ? { asOf } : null;
+      for (const [label, fn] of [['📖 Mes mots <small>· all my words</small>', 'openWords'], ['🗣️ Mes phrases <small>· all my phrases</small>', 'openPhrases']]) {
+        const b = el('button', 'btn ghost', label);
+        b.onclick = () => leaveTo(() => {
+          document.addEventListener('lessonclosed', () => openPage('lesson'), { once: true });
+          Lessons[fn](lim);
+        });
+        tools.append(b);
+      }
+      wrap.append(tools);
+    }
     if (err === 'offline') wrap.append(el('p', 'wk-note', 'Hors ligne · offline: the uncorked weeks will show when you’re back online.'));
     const t = el('table', 'wk-table' + (cat ? ' wk-cat' : ''));
     t.innerHTML = cat
