@@ -93,7 +93,7 @@ const ASSET_FILES = {
   scRoad: 'scenery/shot0/road.jfif',
   scTree: 'scenery/shot0/tree_1.jfif',
   // the opening (v1.40): the painted region map the Earth fly-over cross-fades into (same file as « La carte »)
-  regionMap: 'map/region_painted.jpg',
+  regionMap: 'map/region_painted_v2.jpg',   // v1.121: the forest wedge filled (tools/map_fill_wedge.ps1); a new name so phones don't keep the old one
   // v1.41: the mid-flight cut-away to S & J at their window (ART_PROMPTS FF; mirrored so the plane flies left to right)
   // (v1.42: only the wide shot; the close-up faced the wrong way, the user said)
   cutWide: 'opening/plane_window_wide_v2.jpg',   // v2 (8 Dec): fellow passengers in the other windows (ART_PROMPTS FF3)

@@ -46,7 +46,7 @@ const TripMap = (() => {
 
   /* ---------- base images, in EXACTLY the VIEWS projection (reveal_app/tools/map_trace.js draws the trace from
      OpenStreetMap; v1.39: Gemini repainted it as a vintage watercolour map, ART_PROMPTS EE). Map data © OpenStreetMap contributors (ODbL). ---------- */
-  const BASE = { region: 'map/region_painted.jpg' };
+  const BASE = { region: 'map/region_painted_v2.jpg' };   // v1.121: v2 = the Montagne de Reims wedge filled with forest (tools/map_fill_wedge.ps1)
   // v1.44 (the user chose "hybrid"): a Gemini watercolour wash under each town plan (roofs, parks, water, trees, vines;
   // ART_PROMPTS GG, traced by reveal_app/tools/town_trace.js in exactly the town box); the app inks the real streets on top
   const TOWN_PAINT = { reims: 'map/town_reims_painted.jpg' };

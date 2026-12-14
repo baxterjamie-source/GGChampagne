@@ -108,11 +108,11 @@ const Weekly = (() => {
       intro: 'A new lesson is <b>uncorked</b> 🍾 every Friday. Press ▶ to start; a gold ✓ marks the ones you’ve finished.',
       // the lesson for week w: the row's, or (no row yet: rules, first visit offline) the lesson numbered w
       of: (r, w) => { const n = r ? r.lesson : (typeof Lessons !== 'undefined' && Lessons.byWeek(w) ? w : -1); return n >= 0 ? n : null; },
-      done: n => Lessons.isDone(n) },
+      done: n => Lessons.isDone(n), pct: n => Lessons.progressOf(n) },
     hist: { title: 'La Champagne · <i>region &amp; history</i>', head: 'La Champagne', item: 'hist',
       intro: 'Little bites of the region’s story, in English with a <b>FR</b> switch on every page. A new chapter is <b>uncorked</b> 🍾 on its Friday. Press ▶ to read.',
       of: r => r && r.history ? r.history : null,
-      done: id => History.isDone(id) },
+      done: id => History.isDone(id), pct: id => History.progressOf(id) },
   };
   let view = 'all';
 
@@ -122,7 +122,11 @@ const Weekly = (() => {
     const ch = r.history && typeof HISTORY !== 'undefined' ? HISTORY.find(c => c.id === r.history) : null;
     const hist = r.history ? `<button class="wk-link" data-go="history" data-id="${esc(r.history)}">🍇 <i>${esc(ch ? ch.en.title : r.historyTitle)}</i></button>` : '';
     const carte = (r.pins || []).map(p => `<button class="wk-link" data-go="pin" data-id="${esc(p.id)}">📍 ${esc(p.name)}</button>`).join('');
-    return { reveal: r.reveal ? `<span class="wk-reveal">${esc(r.reveal)}</span>` : '', lesson, hist, carte };
+    // v1.121: from week 1 on, a secret plays its gift box again (gift.js); week 0's is the bottle and the film
+    const reveal = !r.reveal ? '' : r.week >= 1 && typeof Gift !== 'undefined'
+      ? `<button class="wk-link wk-reveal wk-gift" data-go="gift" data-id="${r.week}" title="Rouvrir le cadeau · open the gift again">🎁 ${esc(r.reveal)}</button>`
+      : `<span class="wk-reveal">${esc(r.reveal)}</span>`;
+    return { reveal, lesson, hist, carte };
   }
   const COLS = [['reveal', 'Le secret', 'the reveal'], ['lesson', 'Leçon de français', ''], ['hist', 'La Champagne', ''], ['carte', 'La carte', '']];
 
@@ -144,6 +148,8 @@ const Weekly = (() => {
       play: `<button class="wk-play" data-go="history" data-id="${esc(id)}" aria-label="Lire · read" title="Lire · read">▶</button>` };
   }
   const tick = '<span class="wk-done" title="Terminé · completed" aria-label="Terminé · completed">✓</span>';
+  // v1.121 (Batch 4): how much of each lesson / chapter is done, a thin line with the percent
+  const meter = p => `<span class="wk-meter${p >= 100 ? ' full' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" title="${p} % fait · done"><span class="wk-bar"><i style="width:${p}%"></i></span><small>${p} %</small></span>`;
 
   function draw() {
     if (!page) return;
@@ -189,7 +195,7 @@ const Weekly = (() => {
           const id = V.of(r, w);
           if (id == null) continue;   // an uncorked week with nothing in this category: no row
           const c = itemCells(V, id, r);
-          tr.innerHTML = wk + `<td data-h="${V.head}">${c.name}</td><td class="wk-c">${c.play}</td><td class="wk-c">${V.done(id) ? tick : ''}</td>`;
+          tr.innerHTML = wk + `<td data-h="${V.head}">${c.name}${meter(V.pct(id))}</td><td class="wk-c">${c.play}</td><td class="wk-c">${V.done(id) ? tick : ''}</td>`;
         }
       } else if (!isOpen) tr.innerHTML = wk + COLS.map(c => `<td data-h="${c[1]}"><span class="wk-soon">coming soon!</span></td>`).join('');
       else {
@@ -211,6 +217,7 @@ const Weekly = (() => {
       });
       else if (b.dataset.go === 'history') { const ch = HISTORY.find(c => c.id === id); if (ch) leaveTo(() => History.openChapter(ch)); }
       else if (b.dataset.go === 'pin') leaveTo(() => TripMap.openPin(id));
+      else if (b.dataset.go === 'gift' && rows[+id]) Gift.replay(rows[+id]);   // over the table, which stays put
     });
     page.append(wrap);
     requestAnimationFrame(() => (wrap.querySelector('tr.now') || (cat ? wrap.querySelector('tr.locked') : null))?.scrollIntoView({ block: 'center' }));
@@ -244,5 +251,8 @@ const Weekly = (() => {
     const n = current();
     return n < 0 ? 'First week uncorked on Christmas Day' : n === 0 ? 'Joyeux Noël ! Week 0 is uncorked' : `Week ${n} of ${WEEKS} uncorked`;
   }
-  return { open: openPage, menuLabel, current, unlockOf };
+  // v1.121: the uncorked rows, for the gift boxes (gift.js). The same date-locked read as the table (with ?preview: as of
+  // the preview date); offline, the rows kept on this device.
+  async function rowsNow() { await load(); return Object.values(rows); }
+  return { open: openPage, menuLabel, current, unlockOf, rowsNow };
 })();

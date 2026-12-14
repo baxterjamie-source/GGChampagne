@@ -105,6 +105,8 @@ const History = (() => {
     if (n < 0) return;
     if (n >= C.chunks.length) return finish();
     i = n; db.set('at.' + C.id, i);
+    // v1.121: the furthest page reached, for the progress meter on « La Champagne » (pages before it count as done)
+    const far = db.get('far', {}); if (i > (far[C.id] || 0)) { far[C.id] = i; db.set('far', far); }
     const dots = page.querySelector('.hist-dots');
     dots.innerHTML = C.chunks.map((c, k) => `<span class="${k < i ? 'done' : k === i ? 'on' : ''}" data-k="${k}"></span>`).join('');
     dots.onclick = e => { const d = e.target.closest('[data-k]'); if (d) go(+d.dataset.k); };
@@ -806,7 +808,14 @@ const History = (() => {
   };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-  return { openList, openChapter, featured, isDone: id => !!db.get('done', {})[id], // v1.73: chapters now uncork with their week (Weekly), so the menu no longer names the Tuesday "featured" one: it
+  return { openList, openChapter, featured, isDone: id => !!db.get('done', {})[id],
+    // v1.121: 0–100 for the progress meter (finished = 100; else the furthest page reached, or before v1.121 the page it's on)
+    progressOf: id => {
+      if (db.get('done', {})[id]) return 100;
+      const ch = HISTORY.find(c => c.id === id); if (!ch) return 0;
+      const far = Math.max(db.get('far', {})[id] || 0, db.get('at.' + id, 0) || 0);
+      return Math.round(far / ch.chunks.length * 100);
+    }, // v1.73: chapters now uncork with their week (Weekly), so the menu no longer names the Tuesday "featured" one: it
     // could name a chapter that is still corked
     menuLabel: () => 'Little bites of history, week by week' };
 })();

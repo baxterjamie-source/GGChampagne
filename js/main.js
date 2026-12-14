@@ -434,6 +434,17 @@ $('#menu').addEventListener('click', e => {
     show(null); SFX.init(); startIntro(U.clamp(+params.get('shot') || 0, 0, SHOTS.length - 1));
     return;
   }
+  // v1.121 (Batch 4): a week's secret is a gift box, shown INSTEAD of the bottle until it's opened (gift.js). Not on the
+  // very first visit (that's Christmas: the bottle and the film), except from an email's ?cadeau=N link. After the last
+  // box: the menu, with « Cette semaine » open on top.
+  if (store.get('introSeen') === '1' || params.has('cadeau')) {
+    const gifts = await Gift.pending(params.get('cadeau'));
+    if (gifts.length) {
+      show(null);   // hides the loading screen; gift.js shows its own
+      Gift.play(gifts, () => { SFX.init(); startIntro(SHOTS.length - 1); setTimeout(() => Weekly.open('all'), 60); });
+      return;
+    }
+  }
   // v1.88 (the user: "I don't want to jump all the way back to the beginning and have to tap the bottle 4 times"; chosen:
   // skip for a while): opened on this phone in the last 12 hours = straight to the menu, no bottle, no film. After that the
   // bottle again, so it still feels like an occasion. ?reset (or the ↻ replay button) still gives the whole opening.

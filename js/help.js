@@ -25,9 +25,8 @@ const Help = (() => {
       <div class="gm-meta"><span><b>From</b> Steph's Champagne Birthday</span><span><b>Subject</b> Champagne Birthday details uncorked (Week 1 of 25)</span><small>Friday, 7:00 am</small></div>
       <div class="gm-bar">Steph's Champagne Birthday 🥂</div>
       <div class="gm-body"><p>Bonjour Steph,</p>
-        ${sec('🍾', 'This week’s secret', 'Le secret de la semaine', 'Cette semaine · this week', 92, 60)}
-        ${sec('🇫🇷', 'Leçon 1 · ✶✶✶', 'This week’s French lesson', 'Ouvrir la leçon · open it', 80, 45)}
-        ${sec('🍇', 'La Champagne · ✶✶✶', 'A new chapter', 'Lire · read it', 86, 52)}
+        ${/* v1.121: the Friday email is one gift box now (mailer/send.mjs), and its words give nothing away, so they show */ ''}
+        <div class="gm-sec"><b>🎁 Un cadeau vous attend</b><em>A gift is waiting for you</em><span class="gm-txt">Week 1 of 25 is uncorked, and it comes with a little surprise. Open the box to find this week's secret!</span><span class="gm-cta">Ouvrir le cadeau · open the gift</span></div>
         <p class="gm-fine">À bientôt ! · Change what you receive, or unsubscribe</p></div></div>`;
 
   // the slides: { fr: the French title, en: the English title, pic: html, t: html }
@@ -35,17 +34,20 @@ const Help = (() => {
     { fr: 'Bienvenue !', en: 'Welcome!', pic: `<div class="guide-big guide-hero-box">${Bottle.open('guide-hero', false)}<canvas class="guide-fizz" aria-hidden="true"></canvas></div>`,
       t: 'This app is your present: a trip to <b>Champagne</b> in June 2027. Until we leave, it uncorks a little more of it every week.' },
     { fr: 'Chaque vendredi', en: 'Every Friday', pic: EMAIL, tall: true,
-      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. A short <b>email at 7 am</b> tells you what has been uncorked that week.' },
+      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. At <b>7 am</b> a short email arrives with just one button, <b>«&nbsp;Ouvrir le cadeau&nbsp;»</b>. The email never gives the secret away.' },
+    /* v1.121 (Batch 4): the gift box, in place of the bottle */
+    { fr: 'Le cadeau', en: 'The gift box', pic: `<div class="guide-big guide-gift">${typeof Gift !== 'undefined' ? Gift.mini() : '🎁'}</div>`,
+      t: 'The email’s button, or simply opening the app that Friday, shows a <b>gift box</b> instead of the bottle. <b>Tap it</b>: the bow comes undone, the lid flies off and the week’s secret comes out. Then <b>«&nbsp;Cette semaine&nbsp;»</b> has the rest. Missed a week or two? The boxes wait in a little pile, oldest first. Each one stays until it’s opened.' },
     { fr: 'Cette semaine', en: 'This week', pic: `<div class="guide-rows">
-        <div class="hr on">${img('thumbs/lesson_0.jpg', 'hr-thumb')}<span><b>Semaine 0</b><small>25 déc. · uncorked</small></span><i>▶</i></div>
+        <div class="hr on">${img('thumbs/lesson_0.jpg', 'hr-thumb')}<span><b>Semaine 0</b><small>25 déc. · uncorked</small><span class="wk-meter"><span class="wk-bar"><i style="width:60%"></i></span><small>60 %</small></span></span><i>▶</i></div>
         <div class="hr">${Bottle.corked()}<span><b>Semaine 1</b><small>1 janv.</small></span></div>
         <div class="hr">${Bottle.corked()}<span><b>Semaine 2</b><small>8 janv.</small></span></div></div>`,
-      t: 'Everything, week by week: what’s new this week, and everything uncorked before it. Tap <b>▶</b> to open one. The lessons and the chapters have their own lists too.' },
+      t: 'Everything, week by week: what’s new this week, and everything uncorked before it. Tap <b>▶</b> to open one, or tap a secret (🎁) to open its box again. A little <b>gold bar</b> shows how far you are through each lesson and chapter. The lessons and the chapters have their own lists too.' },
     { fr: 'Leçon de français', en: 'French lessons', pic: img('thumbs/lesson_0.jpg'),
-      t: 'A short French lesson each week, for the places we’ll go. Listen with <b>🔊</b> (<b>🐢</b> says it slowly), say it out loud, and finish with a little quiz.' },
+      t: 'A short French lesson each week, for the places we’ll go. <b>Tap anything</b> in the picture to learn its word. Listen with <b>🔊</b> (<b>🐢</b> says it slowly) and say it out loud. On the flash cards, <b>type the French</b>: accents and small typos are forgiven, so «&nbsp;Presque&nbsp;!&nbsp;» still counts. Finish with a little quiz. <b>📖 Mes mots</b> and <b>🗣️ Mes phrases</b> keep every word and phrase so far.' },
     { fr: 'La Champagne', en: 'The region', pic: img('history/where_paint.jpg'),
       t: 'Short chapters about the region: its history, its rocks and rivers, and how champagne is made. Tap a picture to swap the photo and the painting, switch <b>EN | FR</b>, and try the quizzes.' },
-    { fr: 'La carte', en: 'The map', pic: img('map/region_painted.jpg', 'guide-map'),
+    { fr: 'La carte', en: 'The map', pic: img('map/region_painted_v2.jpg', 'guide-map'),
       t: 'The map of the trip. It starts almost empty: places appear on it as they are uncorked, with directions to them.' },
     /* v1.83 (the user: "find an image of Napoleon Bonaparte and have ratings from S (5 bottles) and J (4 bottles) -
        have tiny versions of our heads next to our ratings"): a sample Notez-le ! card. The portrait is David's

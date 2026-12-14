@@ -243,8 +243,53 @@ function extras(list) {
   }).join('\n');
 }
 
+/* v1.121: blockers, plain shapes over painted things that have no word of their own (a vase on a shelf, a crate on
+   the floor…). A tap on one never falls through to the surface behind it (the wall, the floor: SURFACES in lessons.js);
+   a real word under the same finger still answers. Same shape lists as extras: ['r', x, y, w, h] | ['e', cx, cy, rx, ry]. */
+function blocks(list) {
+  const hit = 'fill="#000" fill-opacity="0"';
+  return `<g class="blk">${list.map(([k, ...a]) => k === 'r' ? `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" ${hit}/>`
+    : `<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}" ${hit}/>`).join('')}</g>`;
+}
+
+/* v1.121: the painted things that still let a tap fall through to the wall or floor, found scene by scene with a
+   "which spots answer a surface" map (build/snaps/surf_NN_scene.jpg, red = a surface answers). Where VOCAB has a
+   word for the thing, it gets the word; otherwise a blocker. lessons.js adds these on top of the scene when it opens. */
+const SCENE_TOUCHUPS = {
+  terrasse: () => extras([['geraniums', [['e', 920, 380, 20, 28]]]]),
+  aeroport: () => blocks([['r', 464, 58, 330, 137], ['r', 436, 357, 93, 107], ['r', 714, 357, 79, 107]]),   // the two boards, the queue posts
+  chauffeur: () => extras([['banc', [['r', 905, 372, 90, 34]]]]),
+  cave: () => extras([['casiers', [['r', 12, 262, 60, 218], ['r', 70, 300, 38, 100], ['r', 163, 300, 52, 100]]]]),
+  hotel: () => blocks([['r', 705, 255, 48, 55]]),   // the palm behind J
+  tourisme: () => blocks([['r', 775, 175, 62, 162], ['r', 962, 198, 38, 140]]),   // the cork board, the brochure shelf on the right
+  bavarde: () => extras([['geraniums', [['e', 92, 378, 24, 22], ['e', 925, 375, 20, 25]]]]) + blocks([['r', 271, 229, 272, 128]]),   // the church and farm
+  gare: () => extras([['departs', [['r', 457, 57, 340, 136]]], ['horloge', [['e', 702, 222, 34, 36]]]]),
+  fromagerie: () => extras([['panier', [['r', 779, 139, 78, 47]]]]) + blocks([['r', 736, 196, 36, 86], ['r', 871, 139, 66, 47], ['r', 0, 68, 22, 60]]),
+  chambre: () => extras([['lampe', [['e', 757, 322, 22, 42]]], ['chevet', [['r', 714, 368, 48, 34]]]]),
+  location: () => extras([['banc', [['r', 950, 404, 50, 96]]]]),
+};
+
 const LESSON_SCENES = {
   _keyed: {},   // path -> blob URL of the keyed picture (kept for the session)
+  _alpha: {},   // path -> the keyed canvas itself (v1.121, for opaqueAt)
+
+  /* v1.121 (Batch 4: "block out the items so that they do not trigger a word behind"): is the screen point (cx, cy)
+     on a painted pixel of one of the scene's visible cut-outs (people, counters, the 2CV…)? Their <image>s take no
+     pointer events, so elementsFromPoint can't see them: this looks at the keyed pixels instead. */
+  opaqueAt(svg, cx, cy) {
+    for (const im of svg.querySelectorAll('image[data-key]')) {
+      if (im.classList.contains('pose') && !im.classList.contains('on')) continue;
+      const c = this._alpha[im.dataset.key]; if (!c) continue;
+      const m = im.getScreenCTM(); if (!m) continue;
+      const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+      const x = +im.getAttribute('x'), y = +im.getAttribute('y'), w = +im.getAttribute('width'), h = +im.getAttribute('height');
+      const u = (p.x - x) / w, v = (p.y - y) / h;
+      if (u < 0 || v < 0 || u >= 1 || v >= 1) continue;
+      const ctx = c._ctx || (c._ctx = c.getContext('2d', { willReadFrequently: true }));
+      if (ctx.getImageData(Math.floor(u * c.width), Math.floor(v * c.height), 1, 1).data[3] > 60) return true;
+    }
+    return false;
+  },
 
   /* Key the green layers of a freshly built scene, then show them. */
   async prepare(svg) {
@@ -256,6 +301,7 @@ const LESSON_SCENES = {
           const raw = await loadImage(path);
           const c = keyGreen(raw, null, 4);
           if (GLASS_FILL[path]) fillGlass(c, raw, GLASS_FILL[path]);
+          this._alpha[path] = c;   // v1.121: kept so a tap can tell a painted pixel from a keyed-out one (opaqueAt)
           const blob = await new Promise(r => c.toBlob(r, 'image/png'));
           return URL.createObjectURL(blob);
         })();
@@ -1625,12 +1671,17 @@ ${LOCATION_PAINT()}
 ${LOCATION_TAPS(ctx)}
 </svg>`;
 };
-/* The blank sign over the doors (x 617-882, y 145-210) and the pump's round globe (515, 285): invented, generic.
-   « Le Moulin » is the village on Lesson 13's signpost, so the two lessons join up. */
+/* The blank sign over the doors and the pump's round globe (515, 285): invented, generic.
+   « Le Moulin » is the village on Lesson 13's signpost, so the two lessons join up.
+   v1.121 (Batch 4: "the sign lettering is not aligned with the sign"): the board is seen at an angle, its inner panel
+   x 625-874, top edge y 176 → 151, bottom 218 → 205 (build/snaps/sign_grid.jpg), so its centre line rises 4.4° to the
+   right while its ends stay upright: the words are skewed (not rotated) about the panel's centre (749.5, 187.5). */
 function LOCATION_PAINT() {
   return `<g text-anchor="middle" fill="#2F4A35">
-    <text x="749" y="177" font-size="17" font-family="'Playfair Display', Georgia, serif" font-weight="700" letter-spacing="1">Garage du Moulin</text>
-    <text x="749" y="196" font-size="9" font-family="Lato, system-ui, sans-serif" font-style="italic" fill="#6B4A2E">Location de voitures anciennes</text>
+    <g transform="translate(749.5 187.5) skewY(-4.4)">
+      <text x="0" y="-1" font-size="17" font-family="'Playfair Display', Georgia, serif" font-weight="700" letter-spacing="1">Garage du Moulin</text>
+      <text x="0" y="13" font-size="9" font-family="Lato, system-ui, sans-serif" font-style="italic" fill="#6B4A2E">Location de voitures anciennes</text>
+    </g>
     <text x="515" y="288.5" font-size="6" font-family="Lato, system-ui, sans-serif" font-weight="700" fill="#B0302A">ESSENCE</text>
   </g>`;
 }
@@ -1740,6 +1791,14 @@ ${obj('paniers', [['r', 420, 395, 155, 70]])}
 ${obj('baguettes', [['r', 418, 160, 145, 62], ['r', 415, 335, 160, 60]])}
 ${obj('ardoise', [['r', 625, 108, 105, 72]])}
 ${obj('boulangere', [rB(336, 89, 620, 700)])}
+${extras([
+  // v1.121: the glass case and what's in it besides the croissants (build/snaps/bo_case.jpg)
+  ['comptoir', [['r', 706, 415, 250, 150]]],
+  ['vitrine', [['r', 724, 440, 177, 75]]],
+  ['painschocolat', [['e', 794, 482, 22, 15]]],
+  ['tartelettes', [['r', 800, 471, 59, 35]]],
+  ['eclairs', [['r', 859, 476, 43, 37]]],
+])}
 ${obj('croissants', [['r', 733, 455, 60, 40]])}
 ${obj('sacs', [['r', 778, 404, 42, 30]])}
 ${obj('caisse', [['r', 866, 366, 78, 70]])}
@@ -2097,7 +2156,8 @@ ${extras([
 LESSON_SCENES.diner = function () {
   const ART = LESSON_ART.diner, bg = assetUrl('images/' + ART.bg);
   const sj = { s: 0.44 }; sj.x = 300 - 575.5 * sj.s; sj.y = 600 - 825 * sj.s;
-  const m = { s: 0.45 }; m.x = 690 - 390 * m.s; m.y = 608 - 1187 * m.s;
+  // v1.121 (Batch 4: "the waiter is too big, reduce his size by 30 percent or so to match S and J"): 0.45 → 0.315
+  const m = { s: 0.315 }; m.x = 690 - 390 * m.s; m.y = 608 - 1187 * m.s;
   const sjImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${sj.x.toFixed(1)}" y="${sj.y.toFixed(1)}" width="${(1152 * sj.s).toFixed(1)}" height="${(864 * sj.s).toFixed(1)}"/>`;
   const mImg = (key, pose, on) => `<image class="pose${on ? ' on' : ''}" data-pose="${pose}" data-key="${ART[key]}" x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" width="${(832 * m.s).toFixed(1)}" height="${(1248 * m.s).toFixed(1)}"/>`;
   const rIn = o => (x0, y0, x1, y1) => ['r', +(o.x + x0 * o.s).toFixed(1), +(o.y + y0 * o.s).toFixed(1), +((x1 - x0) * o.s).toFixed(1), +((y1 - y0) * o.s).toFixed(1)];

@@ -161,12 +161,22 @@ const Lessons = (() => {
   // scene's things still answer a tap (Lesson 10's wine rack, Lesson 11's strawberries)
   const wordFor = id => L.objects.find(o => o.id === id) || (VOCAB[id] ? { id, ...VOCAB[id] } : null)
     || LESSONS.filter(l => l !== L && l.scene === L.scene).flatMap(l => l.objects).find(o => o.id === id) || null;
+  /* v1.121 (Batch 4: "le carrelage gets triggered when I click the tarts"): the big backdrops only answer a tap on
+     bare surface. If anything else is under the finger (another word, a painted pixel of a cut-out, a blocker over a
+     painted thing with no word: lesson_scenes.js blocks()), they stay quiet. */
+  const SURFACES = new Set(['mur', 'sol', 'plafond', 'ciel', 'carrelage', 'parquet', 'paves', 'gravier', 'poutres', 'charpente',
+    'boiseries', 'muret', 'rue', 'route', 'trottoir', 'chemin', 'vignes', 'voute', 'galerie', 'craie', 'fenetre',
+    'fenetres', 'porte', 'portefenetre', 'store', 'maison', 'arche', 'couloir', 'terrasse', 'village', 'quai']);
   function hitsAt(e) {
     const out = [];
+    let solid = false;
     for (const node of document.elementsFromPoint(e.clientX, e.clientY)) {
-      const g = node.closest && node.closest('.obj');
-      if (g && svg.contains(g) && !g.classList.contains('off') && !out.some(h => h.g === g) && wordFor(g.dataset.id)) out.push({ id: g.dataset.id, g });
+      if (!node.closest || !svg.contains(node)) continue;
+      if (node.closest('.blk')) { solid = true; continue; }
+      const g = node.closest('.obj');
+      if (g && !g.classList.contains('off') && !out.some(h => h.g === g) && wordFor(g.dataset.id)) out.push({ id: g.dataset.id, g });
     }
+    if (out.some(h => !SURFACES.has(h.id)) || solid || LESSON_SCENES.opaqueAt(svg, e.clientX, e.clientY)) return out.filter(h => !SURFACES.has(h.id));
     return out;
   }
   // tapping the same spot again goes one layer deeper (the waiter, then his apron; the table, then the spoon…)
@@ -211,6 +221,7 @@ const Lessons = (() => {
     q('#lesson-title').innerHTML = `Leçon ${L.week} · <i>${nb(L.titleFr)}</i>`;
     sceneBox.innerHTML = LESSON_SCENES[L.scene](L.sceneOpts || {});   // sceneOpts: a lesson's own touches (Lesson 11's map)
     svg = sceneBox.querySelector('svg');
+    if (SCENE_TOUCHUPS[L.scene]) svg.insertAdjacentHTML('beforeend', SCENE_TOUCHUPS[L.scene]());   // v1.121: words + blockers on top
     LESSON_SCENES.prepare(svg);   // keys the green-screen layers, then shows them
     svg.addEventListener('click', e => {
       const hits = hitsAt(e);
@@ -276,11 +287,19 @@ const Lessons = (() => {
   q('#lesson-steps').onclick = e => { const s = e.target.closest('[data-step]'); if (s) goStep(+s.dataset.step); };
 
   function goStep(n, atEnd = false) {
-    step = n; finished = false; stepNav = null; db.set('at.' + L.week, n);
+    step = n; finished = false; stepNav = null; db.set('at.' + L.week, n); progress(0);
     q('#lesson-steps').innerHTML = STEPS.map((s, i) => `<span data-step="${i}" class="${i < n ? 'done' : i === n ? 'now' : ''}" title="${s} · ${STEPS_EN[i]}"></span>`).join('');
     updateNav();
     panel.innerHTML = ''; foot.innerHTML = ''; onObj = null; clearMarks(); LESSON_SCENES.pose(svg, null); panel.scrollTop = 0;
     [stepScene, stepDialogue, stepCards, stepQuiz, stepSayIt][n](atEnd);
+  }
+  /* v1.121 (Batch 4: "a progress meter (line with percent) for each row … lessons will get interrupted"): the furthest
+     point reached in each lesson, 0–100, kept in db 'pct' by week. The five steps count equally; f = how far into the
+     current step (things found, lines heard, cards passed, questions answered). It only ever goes up. */
+  function progress(f) {
+    if (!L) return;
+    const p = db.get('pct', {}), v = Math.round(Math.min(1, (step + Math.min(1, f)) / STEPS.length) * 100);
+    if (v > (p[L.week] || 0)) { p[L.week] = v; db.set('pct', p); }
   }
   function next(label = 'Continuer ›', fn = () => goStep(step + 1), enabled = true) {
     const b = el('button', 'btn', label);
@@ -311,7 +330,7 @@ const Lessons = (() => {
     const showObj = (i, quiet) => {
       cur = i;
       const o = objs[i], g = obj(o.id);
-      seen.add(o.id); glowLevel();
+      seen.add(o.id); glowLevel(); progress(seen.size / objs.length);
       if (g) { g.classList.remove('glow'); g.classList.add('seen'); zoomTo(boxFor(g)); }
       panel.innerHTML = '';
       panel.append(wordCard(o));
@@ -383,6 +402,7 @@ const Lessons = (() => {
     }
     function addLine(quiet) {
       const d = D[i++];
+      progress(i / D.length);
       const b = el('div', `bubble ${d.who}`, `<span class="who">${WHO[d.who] || d.who}</span><span class="fr">${nb(d.fr)}</span><span class="en">${d.en}</span>${d.tip ? `<span class="tip">💡 ${d.tip}</span>` : ''}`);
       b.querySelector('.who').append(sayBtn(d.fr));
       b.onclick = () => b.classList.toggle('show-en');
@@ -396,6 +416,50 @@ const Lessons = (() => {
     if (atEnd) { while (i < D.length) addLine(true); sync(false); } else addLine();
   }
 
+  /* v1.121: the typed-answer check for the cards (the user chose "forgiving"). Three levels:
+     - letters, accents and words all right (capitals and punctuation never count) → « Parfait ! »
+     - only accents off → right, with the accented letters she missed highlighted
+     - a few typos: up to one wrong letter in six (at least one) → right, « Presque ! », the words to check highlighted
+     - else « Pas tout à fait » with the answer, counted as missed (she can overrule it). */
+  const escH = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const keepAccents = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[’‘`´]/g, "'")
+    .replace(/[^a-zà-ÿ0-9']+/g, ' ').replace(/\s*'\s*/g, "'").trim();
+  const bare = s => keepAccents(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function editDistance(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = d[0]; d[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+    }
+    return d[b.length];
+  }
+  function checkTyped(typed, fr) {
+    const answer = `<span class="typed-answer">${escH(fr)}</span>`;
+    if (keepAccents(typed) === keepAccents(fr)) return { ok: true, html: `<b>Parfait !</b> ✓ ${answer}` };
+    const a = bare(typed), b = bare(fr);
+    // the right answer with its accented letters marked (accents-only slip)
+    const markAccents = () => escH(fr).replace(/[À-ÿœŒ]/g, ch => `<mark>${ch}</mark>`);
+    if (a === b) return { ok: true, html: `<b>Presque parfait !</b> Just the accents: <span class="typed-answer">${markAccents()}</span>` };
+    const tol = Math.max(1, Math.floor(b.length / 6));
+    // the words of the answer she didn't type (ignoring accents), highlighted
+    // (same number of words: compared in order, so « Daux … deux » still marks the first one; else: any word she typed)
+    // a shown word's parts: « jambon-beurre » → jambon, beurre; « l'heure » → l'heure
+    const parts = w => bare(w).split(' ').filter(Boolean);
+    const herWords = a.split(' '), hers = new Set(a.split(/[\s']+/));
+    const inOrder = herWords.length === b.split(' ').length;
+    const markWords = () => {
+      let k = 0;
+      return fr.split(/(\s+)/).map(w => {
+        const p = parts(w); if (!p.length) return escH(w);
+        const bad = inOrder ? p.some((x, n) => x !== herWords[k + n]) : !p.every(x => x.split("'").every(y => !y || hers.has(y)));
+        k += p.length;
+        return bad ? `<mark>${escH(w)}</mark>` : escH(w);
+      }).join('');
+    };
+    if (editDistance(a, b) <= tol) return { ok: true, html: `<b>Presque ! · close enough</b> ✓ Check the spelling: <span class="typed-answer">${markWords()}</span>` };
+    return { ok: false, html: `<b>Pas tout à fait · not quite.</b> You typed « ${escH(typed)} ». The answer: <span class="typed-answer">${markWords()}</span>` };
+  }
+
   /* ---------- 3. Les cartes (Leitner box per card) ---------- */
   function stepCards(atEnd) {
     zoomTo(FULL);
@@ -406,6 +470,7 @@ const Lessons = (() => {
     let card = null, flip = null, unflip = null;
     const show = () => {
       panel.innerHTML = ''; foot.innerHTML = ''; card = null;
+      progress(hist.length / Math.max(1, L.cards.length));
       if (!queue.length) { heading('Bravo ! 🥂', 'All the cards are done.'); next(); return; }
       const { c, id } = queue[0];
       const again = queue.filter(q => q.missed).length;
@@ -416,16 +481,42 @@ const Lessons = (() => {
         <div class="face back"><span class="fr">${nb(c.fr)}</span><span class="hint">${c.hint}</span>${c.tip ? `<span class="tip">💡 ${c.tip}</span>` : ''}</div>`;
       card.querySelector('.back').prepend(sayBtn(c.fr, '🔊 Écouter'));
       panel.append(card);
-      flip = quiet => {
+      // "I missed it" sends the card to the back of the pile, and it keeps coming back until she gets it;
+      // "I got it" moves it up a Leitner box (only if it was right first time) and takes it off the pile
+      const missed = () => { box[id] = 1; db.set('box', box); const q = queue.shift(); q.missed = true; queue.push(q); show(); };
+      const gotIt = () => { if (!queue[0].missed) { box[id] = Math.min(5, (box[id] || 1) + 1); db.set('box', box); } hist.push(queue.shift()); show(); };
+      /* v1.121 (Batch 4: "type an answer and have it checked … then the continuer and missed it would be more or less
+         automatic"): a box under the card. The check forgives capitals, punctuation, accents and small typos
+         (checkTyped); the verdict picks Je l'ai / Raté by itself, and one « Continuer » goes on. A wrong verdict
+         can be overruled. Not typing still works: tap the card (or « Je ne sais pas ») and choose as before. */
+      const form = el('form', 'type-ans', `<input type="text" lang="fr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Votre réponse en français · your answer in French" placeholder="En français… · type it in French"><button class="btn" type="submit">Vérifier</button>`);
+      const dunno = el('button', 'link-btn', 'Je ne sais pas · <i>show me</i>');
+      dunno.onclick = () => flip();
+      const input = form.querySelector('input');
+      form.onsubmit = e => {
+        e.preventDefault();
+        const v = input.value.trim(); if (!v) { input.focus(); return; }
+        flip(false, checkTyped(v, c.fr));
+      };
+      panel.append(form, dunno);
+      flip = (quiet, verdict) => {
         if (card.classList.contains('flipped')) return;
         card.classList.add('flipped'); if (quiet !== true) Voice.say(c.fr);
         if (card.dataset.answered) return;   // flipped back to the English and over again: the buttons are already there
         card.dataset.answered = '1';
-        // "I missed it" sends the card to the back of the pile, and it keeps coming back until she gets it;
-        // "I got it" moves it up a Leitner box (only if it was right first time) and takes it off the pile
+        input.disabled = true; form.querySelector('button').disabled = true; dunno.remove();
+        if (verdict) {
+          const fb = el('div', `feedback ${verdict.ok ? 'ok' : 'no'} typed-verdict`, verdict.html);
+          form.after(fb);
+          const go = el('button', 'btn', 'Continuer ›');
+          go.onclick = verdict.ok ? gotIt : missed;
+          if (!verdict.ok) { const over = el('button', 'btn ghost', '✓ Je l’avais ! · <small>count it as right</small>'); over.onclick = gotIt; foot.append(over); }
+          foot.append(go);
+          go.focus();
+          return;
+        }
         const miss = el('button', 'btn ghost', '✗ Raté ! · <small>I missed it</small>'), got = el('button', 'btn', '✓ Je l’ai ! · <small>I got it!</small>');
-        miss.onclick = () => { box[id] = 1; db.set('box', box); const q = queue.shift(); q.missed = true; queue.push(q); show(); };
-        got.onclick = () => { if (!queue[0].missed) { box[id] = Math.min(5, (box[id] || 1) + 1); db.set('box', box); } hist.push(queue.shift()); show(); };
+        miss.onclick = missed; got.onclick = gotIt;
         foot.append(miss, got);
       };
       unflip = () => { card.classList.remove('flipped'); foot.innerHTML = ''; delete card.dataset.answered; };
@@ -497,6 +588,7 @@ const Lessons = (() => {
     };
     const ask = () => {
       onObj = null; clearMarks(); zoomTo(FULL); panel.innerHTML = ''; foot.innerHTML = ''; panel.scrollTop = 0;
+      progress(qi / qs.length);
       if (qi >= qs.length) return finish();
       const Q = qs[qi];
       panel.append(el('p', 'qnum', `Question ${qi + 1}/${qs.length}`));
@@ -959,6 +1051,12 @@ const Lessons = (() => {
 
   // finished = the quiz was done (it leads straight into À dire, the last step); used by the « Leçon de français » list
   const isDone = n => db.get('done', {})[n] != null;
-  return { open, close, openFromMenu, menuLabel, openWords, openPhrases, isDone, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
+  // v1.121: 0–100 for the progress meters (a lesson started before v1.121 has only its step: 20 % per step)
+  const progressOf = n => {
+    if (isDone(n)) return 100;
+    const p = db.get('pct', {})[n];
+    return p != null ? p : Math.round(db.get('at.' + n, 0) / STEPS.length * 100);
+  };
+  return { open, close, openFromMenu, menuLabel, openWords, openPhrases, isDone, progressOf, byWeek: w => LESSONS.find(l => l.week === w), _music: Music,
     say: (text, rate) => Voice.say(text, null, rate) };   // the French voice, also used by the opening film
 })();

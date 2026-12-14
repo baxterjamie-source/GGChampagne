@@ -76,6 +76,12 @@ async function sections(db) {
   if (now.weekday !== 'Fri' || WEEK < 1 || WEEK > WEEKS) return out;
   const r = await weekRow(db);
   if (!r) return out;
+  /* v1.121 (Batch 4, the user 14 Dec: "the link from the email each week leads to the webpage and all that appears is …
+     the gift box … Dont link separately to the french lesson or la champagne lesson"; chosen: a teaser and one button, for
+     everyone): a week with a secret = ONE section, no secret in it, linking to the box (?cadeau=N, gift.js). */
+  if (r.reveal) return [{ item: 'gift', icon: '🎁', title: 'Un cadeau vous attend', fr: 'A gift is waiting for you',
+    text: `Week ${WEEK} of ${WEEKS} is uncorked, and it comes with a little surprise. Open the box to find this week's secret!`,
+    link: `${APP}?cadeau=${WEEK}`, cta: 'Ouvrir le cadeau · open the gift' }];
   if (r.reveal) out.push({ item: 'reveals', icon: '🍾', title: "This week's secret", fr: 'Le secret de la semaine', text: r.reveal, link: SEMAINE, cta: 'Cette semaine · this week' });
   const L = r.lesson >= 0 ? LESSONS.find(l => l.week === r.lesson) : null;
   if (L) out.push({ item: 'french', icon: '🇫🇷', title: `Leçon ${L.week} · ${L.titleFr}`, fr: L.titleEn, text: "This week's French lesson is ready. Bon courage !", link: SEMAINE, cta: 'Ouvrir la leçon · open the lesson' });
@@ -163,7 +169,8 @@ if (!DRY) {
 }
 let sent = 0;
 for (const p of people) {
-  const mine = secs.filter(s => p.items?.[s.item]);
+  // the gift (v1.121) goes to anyone who gets any of the four kinds
+  const mine = secs.filter(s => s.item === 'gift' ? Object.values(p.items || {}).some(Boolean) : p.items?.[s.item]);
   if (!mine.length) continue;
   const msg = { from: `"Steph's Champagne Birthday" <${process.env.GMAIL_USER || 'jamie@example.com'}>`, to: `"${p.name}" <${p.email}>`, subject: subject(mine), html: html(p.name, mine, p.token), text: text(p.name, mine, p.token),
     headers: { 'List-Unsubscribe': `<${APP}?abonnements=${p.token}>` } };
