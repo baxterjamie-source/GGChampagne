@@ -460,6 +460,27 @@ const Lessons = (() => {
     return { ok: false, html: `<b>Pas tout à fait · not quite.</b> You typed « ${escH(typed)} ». The answer: <span class="typed-answer">${markWords()}</span>` };
   }
 
+  /* v1.121 (the user: "give us 3 tries with encouragement … on third try reveal the answer whether it is correct or
+     not … when it is not close enough and it is still the first or second try do not reveal the answer"): the hint
+     after a wrong try 1 or 2. It never shows the answer, only how near she is (by letters: warm = within about a third
+     of the answer, or twice the close-enough allowance), whether this try is nearer than the last, how many of the
+     words are already right, and how many tries are left. prev = the last try's distance, or null. */
+  function nudgeTyped(typed, fr, prev, left) {
+    const a = bare(typed), b = bare(fr);
+    const dist = editDistance(a, b), tol = Math.max(1, Math.floor(b.length / 6));
+    const warm = dist <= Math.max(2 * tol, Math.round(b.length / 3));
+    const want = b.split(' '), hers = a.split(' ');
+    const right = want.length === hers.length ? want.filter((w, k) => w === hers[k]).length
+      : want.filter(w => hers.includes(w)).length;
+    const lines = [];
+    if (prev != null && dist < prev) lines.push(warm ? '<b>Ça se rapproche ! · getting closer!</b> Not close enough yet, though.' : '<b>Ça se rapproche ! · getting closer</b>, but still a way off.');
+    else if (prev != null) lines.push(warm ? '<b>Tu chauffes · you’re warm</b>, but no closer than last time.' : '<b>Pas plus près · no closer than last time.</b> Try another way of saying it?');
+    else lines.push(warm ? '<b>Tu chauffes ! · you’re getting warm</b>, but not close enough yet.' : '<b>Pas vraiment… · not really close yet.</b> Have another go!');
+    if (want.length > 1 && right > 0 && right < want.length) lines.push(`${right} of the ${want.length} words ${right > 1 ? 'are' : 'is'} right already.`);
+    lines.push(left > 1 ? `<span class="tries">Encore ${left} essais · ${left} tries left</span>` : '<span class="tries">Dernier essai ! · last try</span>');
+    return { dist, html: lines.join(' ') };
+  }
+
   /* ---------- 3. Les cartes (Leitner box per card) ---------- */
   function stepCards(atEnd) {
     zoomTo(FULL);
@@ -487,16 +508,43 @@ const Lessons = (() => {
       const gotIt = () => { if (!queue[0].missed) { box[id] = Math.min(5, (box[id] || 1) + 1); db.set('box', box); } hist.push(queue.shift()); show(); };
       /* v1.121 (Batch 4: "type an answer and have it checked … then the continuer and missed it would be more or less
          automatic"): a box under the card. The check forgives capitals, punctuation, accents and small typos
-         (checkTyped); the verdict picks Je l'ai / Raté by itself, and one « Continuer » goes on. A wrong verdict
-         can be overruled. Not typing still works: tap the card (or « Je ne sais pas ») and choose as before. */
+         (checkTyped); the verdict picks Je l'ai / Raté by itself, and one « Continuer » goes on. Three tries, with
+         hints (nudgeTyped) and no answer shown until the third; no overruling a wrong verdict. « Je ne sais pas »
+         = missed. Tapping the card without typing still flips it with the old Raté / Je l'ai buttons. */
       const form = el('form', 'type-ans', `<input type="text" lang="fr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Votre réponse en français · your answer in French" placeholder="En français… · type it in French"><button class="btn" type="submit">Vérifier</button>`);
       const dunno = el('button', 'link-btn', 'Je ne sais pas · <i>show me</i>');
-      dunno.onclick = () => flip();
+      // « Je ne sais pas » shows the answer and counts as missed (no « Je l'ai ! » after saying she didn't know)
+      dunno.onclick = () => { if (hint) hint.remove(); flip(false, { ok: false, html: '<b>Pas de souci · no problem</b>, here it is. This card will come back for another go.' }); };
       const input = form.querySelector('input');
+      // three tries: a right answer (by the same close-enough rule) flips at once; a wrong one on try 1 or 2 gets a
+      // hint (nudgeTyped) and the card stays on the English; the third try flips whatever it is
+      const TRIES = 3; let tries = 0, lastDist = null, hint = null, practice = null;
       form.onsubmit = e => {
         e.preventDefault();
         const v = input.value.trim(); if (!v) { input.focus(); return; }
-        flip(false, checkTyped(v, c.fr));
+        const verdict = checkTyped(v, c.fr);
+        /* v1.122 (the user: "leave the text entry field and Verifier button active after an incorrect answer after 3
+           tries - if the user is keen they can type it out for practice and be rewarded with the correct screen"):
+           once the card is answered and missed, typing is practice only: a right one shows the « Parfait » screen,
+           but the card still counts as missed and comes back (Continuer is unchanged). Tapping the card turns it
+           back to the English, to try it from memory. */
+        if (card.dataset.answered) {
+          if (!practice) { practice = el('div', 'feedback typed-verdict', ''); practice.setAttribute('role', 'status'); (panel.querySelector('.typed-verdict') || form).after(practice); }
+          practice.className = `feedback ${verdict.ok ? 'ok' : 'no'} typed-verdict typed-practice`;
+          practice.innerHTML = verdict.ok
+            ? `${verdict.html} <span class="tries">Bien joué ! · well done. It still comes back once more, to make it stick.</span>`
+            : '<b>Pas encore · not yet.</b> Have another look at the card and try again.';
+          practice.classList.remove('pop'); void practice.offsetWidth; practice.classList.add('pop');
+          if (verdict.ok) { input.value = ''; foot.querySelector('.btn')?.focus(); } else input.select();
+          return;
+        }
+        tries++;
+        if (verdict.ok || tries >= TRIES) { if (hint) hint.remove(); flip(false, verdict); return; }
+        const n = nudgeTyped(v, c.fr, lastDist, TRIES - tries); lastDist = n.dist;
+        if (!hint) { hint = el('div', 'feedback typed-hint', ''); hint.setAttribute('role', 'status'); form.after(hint); }
+        hint.innerHTML = n.html;
+        hint.classList.remove('pop'); void hint.offsetWidth; hint.classList.add('pop');
+        input.select();
       };
       panel.append(form, dunno);
       flip = (quiet, verdict) => {
@@ -504,13 +552,16 @@ const Lessons = (() => {
         card.classList.add('flipped'); if (quiet !== true) Voice.say(c.fr);
         if (card.dataset.answered) return;   // flipped back to the English and over again: the buttons are already there
         card.dataset.answered = '1';
-        input.disabled = true; form.querySelector('button').disabled = true; dunno.remove();
+        dunno.remove();
+        // a miss (third try, or « Je ne sais pas ») leaves the box open for practice; otherwise it's closed
+        if (verdict && !verdict.ok) { input.value = ''; input.placeholder = 'Entraînez-vous · type it out for practice'; }
+        else { input.disabled = true; form.querySelector('button').disabled = true; }
         if (verdict) {
           const fb = el('div', `feedback ${verdict.ok ? 'ok' : 'no'} typed-verdict`, verdict.html);
           form.after(fb);
           const go = el('button', 'btn', 'Continuer ›');
+          // (no « count it as right » override: the user, 14 Dec: "I dont think you should let us count it as right if it was not")
           go.onclick = verdict.ok ? gotIt : missed;
-          if (!verdict.ok) { const over = el('button', 'btn ghost', '✓ Je l’avais ! · <small>count it as right</small>'); over.onclick = gotIt; foot.append(over); }
           foot.append(go);
           go.focus();
           return;

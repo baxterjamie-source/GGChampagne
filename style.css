@@ -1258,6 +1258,11 @@ html, body {
 .type-ans input:disabled { opacity: .7; }
 .type-ans .btn { flex: none; }
 .typed-verdict { font-size: .95rem; line-height: 1.45; }
+/* v1.121: the hint after a wrong try 1 or 2 (no answer in it): warm gold, not the red of a miss */
+.typed-hint { font-size: .95rem; line-height: 1.45; background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.35); color: var(--cream, #FBF5E9); }
+.typed-hint .tries { display: block; margin-top: 4px; font-size: .82rem; color: var(--gold-hi, #FFD36B); }
+.typed-hint.pop, .typed-practice.pop { animation: rise-in .3s ease; }
+.typed-practice .tries { display: block; margin-top: 4px; font-size: .82rem; color: var(--gold-hi, #FFD36B); }
 .typed-answer { display: block; margin-top: 4px; font: 600 1.1rem var(--serif); color: var(--cream, #FBF5E9); }
 .typed-answer mark { background: rgba(242,169,0,.35); color: inherit; border-radius: 3px; padding: 0 2px; }
 .feedback .why { margin-top: 6px; font-size: .88rem; opacity: .85; }
