@@ -1218,6 +1218,7 @@ const LESSONS = [
     week: 7, unlock: '2027-02-12T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Une table au calme', titleEn: 'A quiet table, and ordering a meal',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
+    cliquot: { x: 628, ground: 606, size: 118, sj: 'left', from: 'right' },   // v1.131: Lesson 1's spot, between J's chair and Henri
 
     // several of these are the scene's bonus words (comptoir, bouteille, flutes, cuillere), promoted to lesson words
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: serveur, table, chaise, ardoise, plat, bouteille, flutes, bougie
@@ -1246,6 +1247,9 @@ const LESSONS = [
       { who: 'serveur', fr: 'Très bien. Et comme boisson ?', en: 'Very good. And to drink?', pose: { serveur: 'rose' }, tip: '« Comme boisson ? » = as a drink? He\'ll also ask « Et comme dessert ? » later.' },
       { who: 'vous', fr: "Deux coupes de champagne rosé, s'il vous plaît !", en: 'Two glasses of rosé champagne, please!', tip: '« Une coupe » = a glass of champagne.' },
       { who: 'serveur', fr: 'Voilà. Bon appétit !', en: 'Here you are. Enjoy your meal!', pose: { sj: 'meal', serveur: 'bow' } },
+      // v1.131: Cliquot (DESIGN.md arc). Henri already said twice he doesn't know her, so: a bowl of water instead
+      { who: 'vous', fr: "Pardon, monsieur… Un bol d'eau pour le chien, s'il vous plaît ?", en: 'Excuse me… A bowl of water for the dog, please?', pose: { cliquot: 'stranger' }, tip: '« Un bol d\'eau » = a bowl of water. Plenty of French cafés and restaurants will bring one for a dog without a second thought.' },
+      { who: 'serveur', fr: 'Avec plaisir ! Toujours pas de maître, la petite ?', en: 'With pleasure! Still no owner, the little one?', pose: { cliquot: 'sj' }, tip: 'A dog\'s owner is « son maître » (or « sa maîtresse »). « Toujours pas » = still not: « toujours pas de maître » = still no owner.' },
       { who: 'vous', fr: "Et pour finir, une crème brûlée avec deux cuillères, s'il vous plaît !", en: 'And to finish, one crème brûlée with two spoons, please!', tip: 'Sharing a dessert is perfectly fine: ask for « deux cuillères ».' },
       { who: 'vous', fr: "C'était parfait, merci ! Comment vous appelez-vous ?", en: 'It was perfect, thank you! What is your name?', tip: 'French waiters don\'t introduce themselves. Asking their name at the END of a lovely meal is a warm compliment (and tipping isn\'t tied to it: service is already included).' },
       { who: 'serveur', fr: 'Henri, madame. À votre service !', en: 'Henri, madam. At your service!', pose: { serveur: 'bow' }, tip: 'Next time you can say « Bonsoir, Henri ! ». Until a waiter offers his name, it\'s « Monsieur ».' },
@@ -1260,6 +1264,7 @@ const LESSONS = [
       { emoji: '🥗', en: 'A starter to share', fr: 'Une entrée à partager.', hint: 'ün ahn-TRAY ah par-tah-ZHAY', tip: 'In France « l\'entrée » is the STARTER, not the main course as in Canada.' },
       { emoji: '🥩', en: 'Medium, please (for a steak)', fr: "À point, s'il vous plaît.", hint: 'ah PWAN, seel voo PLAY', tip: '« Saignant » = rare, « à point » = medium, « bien cuit » = well done. French kitchens cook rarer than at home: « à point » comes out pink.' },
       { emoji: '🥄', en: 'Two spoons, please', fr: "Deux cuillères, s'il vous plaît.", hint: 'duh kwee-YAIR, seel voo PLAY' },
+      { emoji: '🐩', en: 'A bowl of water for the dog, please', fr: "Un bol d'eau pour le chien, s'il vous plaît.", hint: 'uhn BOL DOH poor luh SHYAN, seel voo PLAY', tip: '« Bol » is short and round, like the "bol" in "bolt" without the t, not like "bowl". « De l\'eau » = some water; « de l\'eau du robinet » = tap water.' },
     ],
 
     quiz: [
