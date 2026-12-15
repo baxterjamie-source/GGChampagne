@@ -65,7 +65,7 @@ const Cliquot = (() => {
 
   /* ---- the menu ---- */
   const TRICKS = ['wag', 'beg', 'hind', 'bark'];
-  // v1.128 (the user): a real bark (SOUND_FILES.bark, a placeholder until the file is found) plays ONCE on the menu,
+  // v1.128 (the user): a real bark (SOUND_FILES.bark, the user's recording since v1.140) plays ONCE on the menu,
   // as she arrives, and once each time a lesson line talks about her. Silent with ?mute or while the file is missing.
   const bark = () => { if (typeof SFX !== 'undefined') SFX.once('bark', 0.5); };
   const QUIET_TRICKS = ['wag', 'beg', 'hind'];   // the barks are kept for those moments, so a trick is never a bark

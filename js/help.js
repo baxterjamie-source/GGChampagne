@@ -29,26 +29,33 @@ const Help = (() => {
         <div class="gm-sec"><b>🎁 Un cadeau vous attend</b><em>A gift is waiting for you</em><span class="gm-txt">Week 1 of 25 is uncorked, and it comes with a little surprise. Open the box to find this week's secret!</span><span class="gm-cta">Ouvrir le cadeau · open the gift</span></div>
         <p class="gm-fine">À bientôt ! · Change what you receive, or unsubscribe</p></div></div>`;
 
+  /* v1.140 (the user, 15 Dec: "too much detail … intimidating for a first visit … she needs to know the very basics"):
+     every slide is one short sentence now; she can find the rest on her own. */
+  // « Cette semaine » in miniature: the real table's four columns, week 0 uncorked, the next weeks still corked. Week 0's
+  // secret is the trip itself (the opening film tells it); the map cell is blurred, as no pin is named before its week.
+  const TABLE = `<div class="guide-table" aria-label="A sample of the week-by-week table">
+      <div class="gt-row gt-head"><span>Sem.</span><span>Le secret</span><span>Leçon</span><span>La Champagne</span><span>La carte</span></div>
+      <div class="gt-row gt-now"><span class="gt-n">${Bottle.open()}<b>0</b></span><span>🎁 Champagne in June!</span><span>🇫🇷 Bonsoir !</span><span>🍇 2,000 years of bubbles</span><span>📍 ${blur(70)}</span></div>
+      <div class="gt-row"><span class="gt-n">${Bottle.corked()}<b>1</b></span><span class="gt-soon">coming soon!</span><span class="gt-soon">…</span><span class="gt-soon">…</span><span class="gt-soon">…</span></div>
+      <div class="gt-row"><span class="gt-n">${Bottle.corked()}<b>2</b></span><span class="gt-soon">coming soon!</span><span class="gt-soon">…</span><span class="gt-soon">…</span><span class="gt-soon">…</span></div></div>`;
+
   // the slides: { fr: the French title, en: the English title, pic: html, t: html }
   const SLIDES = [
     { fr: 'Bienvenue !', en: 'Welcome!', pic: `<div class="guide-big guide-hero-box">${Bottle.open('guide-hero', false)}<canvas class="guide-fizz" aria-hidden="true"></canvas></div>`,
-      t: 'This app is your present: a trip to <b>Champagne</b> in June 2027. Until we leave, it uncorks a little more of it every week.' },
+      t: 'Your present: a trip to <b>Champagne</b> in June 2027, uncorked a little more every week.' },
     { fr: 'Chaque vendredi', en: 'Every Friday', pic: EMAIL, tall: true,
-      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne. At <b>7 am</b> a short email arrives with just one button, <b>«&nbsp;Ouvrir le cadeau&nbsp;»</b>. The email never gives the secret away.' },
+      t: 'Every <b>Friday morning</b> something new is uncorked 🍾: a secret about the trip, a French lesson, and often a chapter about Champagne.' },
     /* v1.121 (Batch 4): the gift box, in place of the bottle */
     { fr: 'Le cadeau', en: 'The gift box', pic: `<div class="guide-big guide-gift">${typeof Gift !== 'undefined' ? Gift.mini() : '🎁'}</div>`,
-      t: 'The email’s button, or simply opening the app that Friday, shows a <b>gift box</b> instead of the bottle. <b>Tap it</b>: the bow comes undone, the lid flies off and the week’s secret comes out. Then <b>«&nbsp;Cette semaine&nbsp;»</b> has the rest. Missed a week or two? The boxes wait in a little pile, oldest first. Each one stays until it’s opened.' },
-    { fr: 'Cette semaine', en: 'This week', pic: `<div class="guide-rows">
-        <div class="hr on">${img('thumbs/lesson_0.jpg', 'hr-thumb')}<span><b>Semaine 0</b><small>25 déc. · uncorked</small><span class="wk-meter"><span class="wk-bar"><i style="width:60%"></i></span><small>60 %</small></span></span><i>▶</i></div>
-        <div class="hr">${Bottle.corked()}<span><b>Semaine 1</b><small>1 janv.</small></span></div>
-        <div class="hr">${Bottle.corked()}<span><b>Semaine 2</b><small>8 janv.</small></span></div></div>`,
-      t: 'Everything, week by week: what’s new this week, and everything uncorked before it. Tap <b>▶</b> to open one, or tap a secret (🎁) to open its box again. A little <b>gold bar</b> shows how far you are through each lesson and chapter. The lessons and the chapters have their own lists too.' },
+      t: 'Secrets come as a wrapped <b>gift box</b>: tap it to open.' },
+    { fr: 'Cette semaine', en: 'Week by week', pic: TABLE, tall: true,
+      t: 'Everything uncorked so far, week by week, with links to its lesson and the map.' },
     { fr: 'Leçon de français', en: 'French lessons', pic: img('thumbs/lesson_0.jpg'),
-      t: 'A short French lesson each week, for the places we’ll go. <b>Tap anything</b> in the picture to learn its word. Listen with <b>🔊</b> (<b>🐢</b> says it slowly) and say it out loud. On the flash cards, <b>type the French</b>: you get <b>three tries</b>, with a hint after each miss, and accents and small typos are forgiven («&nbsp;Presque&nbsp;!&nbsp;» still counts). Finish with a little quiz. <b>📖 Mes mots</b> and <b>🗣️ Mes phrases</b> keep every word and phrase so far.' },
+      t: 'A little French lesson each week for the places we’ll go.' },
     { fr: 'La Champagne', en: 'The region', pic: img('history/where_paint.jpg'),
-      t: 'Short chapters about the region: its history, its rocks and rivers, and how champagne is made. Tap a picture to swap the photo and the painting, switch <b>EN | FR</b>, and try the quizzes.' },
+      t: 'Short chapters on the region’s history and how champagne is made.' },
     { fr: 'La carte', en: 'The map', pic: img('map/region_painted_v2.jpg', 'guide-map'),
-      t: 'The map of the trip. It starts almost empty: places appear on it as they are uncorked, with directions to them.' },
+      t: 'The map of the trip, filling in as places are uncorked.' },
     /* v1.83 (the user: "find an image of Napoleon Bonaparte and have ratings from S (5 bottles) and J (4 bottles) -
        have tiny versions of our heads next to our ratings"): a sample Notez-le ! card. The portrait is David's
        « Napoléon dans son cabinet de travail » (1812, public domain, via Wikimedia Commons), cropped. */
@@ -57,16 +64,12 @@ const Help = (() => {
         <div class="gr-body"><b class="gr-name">Napoléon Bonaparte</b><small>« Champagne ! In victory you deserve it… »</small>
           <div class="gr-row">${img('SandJ/head_S.png', 'gr-head')}${btl(5)}</div>
           <div class="gr-row">${img('SandJ/head_J.png', 'gr-head')}${btl(4)}</div></div></div>`,
-      t: '<b>Le voyage</b> is our trip, day by day. It fills in as the places are uncorked; the rest wait as corked bottles. From 17 June it\'s also <b>Notez-le !</b>: we each rate everything out of 5 bottles 🍾, the wines at a tasting, the meals, the places (even an emperor). Either of us adds something, or a photo with the 📷 at the top, and it appears on both phones.' },
+      t: 'Our trip day by day, and on the trip we’ll rate everything out of 5 bottles 🍾.' },
     { fr: 'Suivez-nous', en: 'Family and friends', pic: `<div class="guide-big guide-mail">✉</div>`,
-      t: 'Family and friends can follow along too: the <b>✉</b> at the top lets them sign up for the same Friday email. Theirs comes an hour after yours, so you always see it first.' },
+      t: 'The <b>✉</b> lets family and friends follow along too.' },
     { fr: 'Petits conseils', en: 'Little tips', pic: null,
       t: `<ul class="guide-tips">
-        <li><span class="ht round">${REPLAY}</span>plays the opening film again</li>
-        <li><span class="ht round">♪</span>turns the sounds on and off</li>
-        <li><span class="ht">🔊 🐢</span>French out loud, normal or slow</li>
-        <li><span class="ht pill">EN | FR</span>switches the language of a page</li>
-        <li><span class="ht round guide-mini">${Bottle.corked('', false)}</span>opens this guide again</li></ul>` },
+        <li><span class="ht round guide-mini">${Bottle.corked('', false)}</span>Tap the little bottle at the top any time to see this guide again.</li></ul>` },
   ];
 
   let wrap = null, k = 0;
@@ -85,14 +88,40 @@ const Help = (() => {
     wrap.querySelector('.prev').onclick = () => go(k - 1);
     wrap.querySelector('.next').onclick = () => k === SLIDES.length - 1 ? close() : go(k + 1);
     wrap.querySelector('.guide-dots').onclick = e => { const d = e.target.closest('[data-k]'); if (d) go(+d.dataset.k); };
-    // swipe
-    const view = wrap.querySelector('.guide-view');
-    let x0 = null, y0 = 0;
-    view.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
-    view.addEventListener('pointerup', e => {
-      if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(k + (dx < 0 ? 1 : -1));
+    /* swipe (v1.140, the user: "can we activate swiping in this container?"): the slides follow the finger (or the
+       mouse) and settle on the next or previous one past a fifth of the width or a quick flick. v1.81's version only
+       looked at pointerup, which a touch screen often never sends (pointercancel), and dragging a picture started the
+       browser's own image drag instead. */
+    const view = wrap.querySelector('.guide-view'), track = wrap.querySelector('.guide-track');
+    view.querySelectorAll('img').forEach(i => i.draggable = false);
+    let x0 = null, y0 = 0, t0 = 0, dx = 0, drag = false;
+    view.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); dx = 0; drag = false;
     });
+    view.addEventListener('pointermove', e => {
+      if (x0 == null) return;
+      dx = e.clientX - x0; const dy = e.clientY - y0;
+      if (!drag) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { x0 = null; return; }   // scrolling up/down: not a swipe
+        if (Math.abs(dx) < 8) return;
+        drag = true; try { view.setPointerCapture(e.pointerId); } catch { }
+        track.style.transition = 'none';
+      }
+      const edge = (k === 0 && dx > 0) || (k === SLIDES.length - 1 && dx < 0);   // a little give at the ends
+      track.style.transform = `translateX(calc(${-100 * k}% + ${edge ? dx / 3 : dx}px))`;
+    });
+    const end = () => {
+      if (x0 == null) return; x0 = null;
+      if (!drag) return; drag = false;
+      track.style.transition = '';
+      const w = view.clientWidth || 1, fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > 0.5;
+      go(Math.abs(dx) > w / 5 || (fast && Math.abs(dx) > 30) ? k + (dx < 0 ? 1 : -1) : k);
+    };
+    view.addEventListener('pointerup', end);
+    view.addEventListener('pointercancel', end);
+    // a drag that ends on a dot or a picture is not a tap
+    view.addEventListener('click', e => { if (Math.abs(dx) > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
     addEventListener('keydown', e => {
       if (!wrap.classList.contains('shown')) return;
       if (e.key === 'ArrowRight') go(k + 1); else if (e.key === 'ArrowLeft') go(k - 1); else if (e.key === 'Escape') close();
