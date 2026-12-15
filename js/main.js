@@ -40,7 +40,16 @@ function placeMenu() {
   const sc = cw / ch >= W / H ? cw / W : Math.min(ch / H, (cw / W) * 1.25), spare = ch - H * sc;
   const top = spare > 0 ? spare / 2 : 0;
   m.style.setProperty('--pic-top', top + 'px');
+  m.style.setProperty('--pic-h', Math.min(ch, H * sc) + 'px');
   m.classList.toggle('stacked', ch > cw && top >= 175);   // round buttons ~60 px + a row of cards ~110 px
+  // v1.125 (the user: "the french lessons button is not the same size as Cette Semaine"): the two cards above the
+  // picture take the height of the taller one
+  const pair = [m.querySelector('.card-reveal'), m.querySelector('.card-french')];
+  pair.forEach(c => c && (c.style.height = ''));
+  if (m.classList.contains('stacked') && pair[0] && pair[1]) {
+    const hgt = Math.max(pair[0].offsetHeight, pair[1].offsetHeight);
+    if (hgt) pair.forEach(c => c.style.height = hgt + 'px');
+  }
 }
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 250));
@@ -328,7 +337,9 @@ function updateNextReveal() {
   // v1.85: « Le voyage » (with « Notez-le ! » inside it) uncorks week by week
   $('#trip-sub').textContent = Ratings.menuLabel();
   $('#trip-icon').innerHTML = Ratings.menuOpen() ? Bottle.open() : Bottle.corked();
+  placeMenu();   // the new labels can change the cards' heights
 }
+document.fonts && document.fonts.ready.then(() => placeMenu());
 document.addEventListener('lessonclosed', () => {
   // a lesson opened straight from a link (?lesson=N) has no menu under it: bring up the menu scene
   if (!$('#menu').classList.contains('active')) { SFX.init(); startIntro(SHOTS.length - 1); }

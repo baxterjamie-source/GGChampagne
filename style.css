@@ -231,6 +231,22 @@ html, body {
 #menu.stacked .menu-cards .card-french { right: 16px; }
 #menu.stacked .menu-cards .card-reveal:hover, #menu.stacked .menu-cards .card-french:hover,
 #menu.stacked .menu-cards .card-reveal:focus-visible, #menu.stacked .menu-cards .card-french:focus-visible { transform: translateY(calc(-100% - 2px)); }
+/* v1.125 (the user: the title was "too low" below the picture: "maybe we split the text in portrait, some up in the sky
+   some across their legs"): the head is laid over the picture: « Steph's » in the sky at the top, « Champagne Birthday »
+   and the dates across the bottom, over S & J's legs (--pic-h = the picture's height, from placeMenu) */
+#menu.stacked .menu-head {
+  position: absolute; left: 0; right: 0; top: var(--pic-top); height: var(--pic-h); margin: 0;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 6px 0 8px; pointer-events: none;
+}
+#menu.stacked .menu-head .replay-btn { pointer-events: auto; }
+#menu.stacked .menu-head .eyebrow { font-size: 1.25rem; }
+/* then (the user: "maybe the dates down below and the main title text up higher as long as it is not over their
+   heads"): the title across their middles, below their heads (~40 % down) and above Cliquot (~60 %); the dates just
+   under the picture */
+#menu.stacked .menu-head .menu-title { position: absolute; top: 43%; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+#menu.stacked .menu-head h1 { font-size: clamp(1.6rem, 8.2vw, 2.4rem); line-height: 1.1; }
+#menu.stacked .menu-head .sub { position: absolute; top: calc(100% + 10px); left: 0; right: 0; }
 #menu.stacked .menu-cards .card { padding: 12px; }
 #menu.stacked .menu-cards .card-title { font-size: 1rem; }
 /* the version, small and faint in the bottom right corner; bump it with every push so it's easy to see on the phone

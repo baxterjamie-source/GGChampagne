@@ -1039,7 +1039,10 @@ const SHOTS = [
       // and higher; drawn before them so they'd overlap her, not the other way round
       // (v1.124, the user: "move Cliquot back a bit on that flat spot because the menu blocks her in landscape mode":
       //  further up the verge, so higher on screen, and a touch smaller again)
-      if (typeof Cliquot !== 'undefined') Cliquot.drawMenu(ctx, t, { x: 560 - w * 0.48, ground: Y - h * 0.4, size: h * 0.15 });
+      // (v1.125, the user: on a phone held upright "Cliquot is in the vines not on the flat spot, she needs to be closer
+      //  to S and J": her spot is now fixed in the painting, not worked out from S & J's size (which changes with the
+      //  screen while the scenery doesn't): the flat grass just left of J where she sat on the user's phone held sideways)
+      if (typeof Cliquot !== 'undefined') Cliquot.drawMenu(ctx, t, { x: 360, ground: 623, size: h * 0.15 });
       const intro = U.easeOut(U.clamp(t / 0.9));
       const nod =Math.sin(t * 2.4) * 0.012 * U.clamp(t - 0.8) * Math.exp(-Math.max(0, t - 3) * 0.4);
       ctx.save();
