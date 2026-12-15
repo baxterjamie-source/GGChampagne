@@ -1223,8 +1223,10 @@ const LESSONS = [
 
   {
     // v1.22 (the user, 30 Nov): back in Lesson 1's restaurant (same art) to order a whole meal, and to ask for a
-    // quiet table because Jamie is hard of hearing: « Je n'entends pas très bien » and « Pourriez-vous répéter ? »
-    // come back, just a little, in the later lessons too. Week 10 is a placeholder (the weeks get sorted later).
+    // quiet table because Jamie is hard of hearing: « Je n'entends pas très bien » comes back, just a little, in the later
+    // lessons too. v1.142 (the user, 15 Dec: "we have 12 of them, lets reduce that to 8"): 8 exchanges now, one each in
+    // 7 (table au calme), 9 (écrire), 10 (plan), 13 (plus fort), 15 (machine), 20 (combien), 21 (lentement), 22 (écrire);
+    // cut from 7 (répéter), 8 (plus fort), 11 (écrire), 18 (répéter plus fort), 19 (montrer). Lesson 0 keeps its card. Week 10 is a placeholder (the weeks get sorted later).
     week: 7, unlock: '2027-02-12T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Une table au calme', titleEn: 'A quiet table, and ordering a meal',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
@@ -1251,8 +1253,6 @@ const LESSONS = [
       { who: 'serveur', fr: 'Vous avez choisi ?', en: 'Have you chosen?' },
       { who: 'vous', fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?', tip: 'Look at the chalkboard, « l\'ardoise »: the special is often written there.' },
       { who: 'serveur', fr: 'Un bœuf mijoté aux carottes, avec une purée maison.', en: 'Slow-cooked beef with carrots, and homemade mashed potatoes.', tip: '« Mijoté » = simmered for hours. « Maison » after a dish = homemade.' },
-      { who: 'vous', fr: "Pardon, pourriez-vous répéter, s'il vous plaît ?", en: 'Sorry, could you repeat that, please?', pose: { sj: 'asking' }, tip: 'Add « plus lentement » (more slowly) or « un peu plus fort » (a little louder) if you need to.' },
-      { who: 'serveur', fr: 'Bien sûr. Un bœuf mijoté… aux carottes… avec une purée.', en: 'Of course. Slow-cooked beef… with carrots… and mashed potatoes.', tip: 'He says it again, slowly. Nobody minds being asked.' },
       { who: 'vous', fr: "Alors, une soupe à l'oignon à partager, et deux plats du jour, s'il vous plaît.", en: 'Then one onion soup to share, and two dishes of the day, please.', pose: { sj: 'menus' }, tip: '« À partager » = to share. Ordering a starter for two is quite normal.' },
       { who: 'serveur', fr: 'Très bien. Et comme boisson ?', en: 'Very good. And to drink?', pose: { serveur: 'rose' }, tip: '« Comme boisson ? » = as a drink? He\'ll also ask « Et comme dessert ? » later.' },
       { who: 'vous', fr: "Deux coupes de champagne rosé, s'il vous plaît !", en: 'Two glasses of rosé champagne, please!', tip: '« Une coupe » = a glass of champagne.' },
@@ -1268,7 +1268,6 @@ const LESSONS = [
     cards: [
       { emoji: '🤫', en: 'A quiet table, please', fr: "Une table au calme, s'il vous plaît.", hint: 'ün TAH-bl oh kah-LM, seel voo PLAY', tip: 'Or « loin de la cuisine » (away from the kitchen).' },
       { emoji: '👂', en: "I don't hear very well", fr: "Je n'entends pas très bien.", hint: 'zhuh nahn-TAHN pah tray BYAN', tip: 'Say it once at the start: people then face you and speak up.' },
-      { emoji: '🔁', en: 'Could you repeat that, please?', fr: "Pourriez-vous répéter, s'il vous plaît ?", hint: 'poo-ree-AY voo ray-pay-TAY, seel voo PLAY' },
       { emoji: '📋', en: 'What is the dish of the day?', fr: 'Quel est le plat du jour ?', hint: 'kel ay luh plah dü ZHOOR' },
       { emoji: '🍽️', en: "I'll have the dish of the day", fr: 'Je vais prendre le plat du jour.', hint: 'zhuh vay PRAHN-druh luh plah dü ZHOOR', tip: '« Je vais prendre… » (I\'m going to have…) is the easy way to order anything.' },
       { emoji: '🥗', en: 'A starter to share', fr: 'Une entrée à partager.', hint: 'ün ahn-TRAY ah par-tah-ZHAY', tip: 'In France « l\'entrée » is the STARTER, not the main course as in Canada.' },
@@ -1295,11 +1294,10 @@ const LESSONS = [
         { t: 'The main courses', why: 'That\'s what "entrées" means in Canada and the US. In France the main course is « le plat ».' },
         { t: 'The way in', why: '« L\'entrée » is also the entrance of a building, but on a menu it means the starters.' },
       ], answer: 'The starters' },
-      { type: 'order', prompt: 'Could you repeat that, please?', en: 'Tap the words in order.', words: ['Pourriez-vous', 'répéter,', "s'il", 'vous', 'plaît ?'], why: '« Pourriez-vous » (could you) + « répéter » (repeat) + « s\'il vous plaît ».',
+      { type: 'order', prompt: 'A starter to share.', en: 'Tap the words in order.', words: ['Une', 'entrée', 'à', 'partager.'], why: '« Une entrée » (a starter) + « à partager » (to share).',
         hints: [
-          { about: ['Pourriez-vous'], t: 'A polite question can start with the verb itself: « Pourriez-vous… ? » (Could you…?).' },
-          { about: ['répéter,'], t: 'After « pourriez-vous » the next verb stays in its basic form: « répéter » (to repeat).' },
-          { about: ["s'il", 'vous', 'plaît ?'], t: '« S\'il vous plaît » is one block, always s\'il · vous · plaît, at the end.' },
+          { about: ['Une', 'entrée'], t: 'The thing first: « une entrée », a starter (feminine, so « une »).' },
+          { about: ['à', 'partager.'], t: '"To share" is « à partager »: « à » + the verb in its basic form.' },
         ] },
       { type: 'tap', prompt: 'Le plat du jour est sur… Touchez l\'ardoise.', en: 'The dish of the day is on… Tap the right thing in the picture.', answer: 'ardoise', why: 'L\'ardoise, the chalkboard, where the specials are written.' },
       { type: 'choice', prompt: '« Votre steak, quelle cuisson ? » You like it pink in the middle. You say…', options: [
@@ -1334,7 +1332,6 @@ const LESSONS = [
 
     sayIt: [
       { fr: "Je n'entends pas très bien. Vous avez une table au calme, s'il vous plaît ?", en: "I don't hear very well. Do you have a quiet table, please?", hint: 'zhuh nahn-TAHN pah tray BYAN. voo zah-VAY ün TAH-bl oh kah-LM' },
-      { fr: "Pardon, pourriez-vous répéter, s'il vous plaît ?", en: 'Sorry, could you repeat that, please?', hint: 'par-DOHN, poo-ree-AY voo ray-pay-TAY, seel voo PLAY' },
       { fr: 'Quel est le plat du jour ?', en: 'What is the dish of the day?', hint: 'kel ay luh plah dü ZHOOR' },
       { fr: 'Je vais prendre le plat du jour.', en: "I'll have the dish of the day.", hint: 'zhuh vay PRAHN-druh luh plah dü ZHOOR' },
       { fr: 'Une entrée à partager, et deux plats.', en: 'A starter to share, and two mains.', hint: 'ün ahn-TRAY ah par-tah-ZHAY, ay duh PLAH' },
@@ -1718,8 +1715,7 @@ const LESSONS = [
       { who: 'loueuse', fr: 'Oui, tout est compris. Mais regardez : il y a une petite rayure sur la portière.', en: "Yes, it's all included. But look: there's a little scratch on the door.", pose: { loueuse: 'point' } },
       { who: 'vous', fr: "Ah oui ! Vous pouvez la noter, s'il vous plaît ?", en: 'Oh yes! Could you note it down, please?', tip: 'Always have any damage written down before you drive off, so it isn\'t charged to you.' },
       { who: 'loueuse', fr: "C'est noté. Attention, les vitesses sont un peu spéciales sur une deux-chevaux…", en: "Noted. Careful, the gears are a bit unusual on a 2CV…", pose: { loueuse: 'hello' } },
-      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?", en: "Sorry, I don't hear very well. Can you show me?", pose: { sj: 'ecoute' }, tip: 'Showing beats telling: « Vous pouvez me montrer ? »' },
-      { who: 'loueuse', fr: "Bien sûr, je vous montre ! Et le toit s'ouvre comme ça : c'est très facile.", en: "Of course, I'll show you! And the roof opens like this: it's very easy." },
+      { who: 'loueuse', fr: "Je vous montre ! Et le toit s'ouvre comme ça : c'est très facile.", en: "I'll show you! And the roof opens like this: it's very easy.", tip: '« Je vous montre » = I\'ll show you. A 2CV\'s gear lever sticks straight out of the dashboard, like an umbrella handle.' },
       { who: 'vous', fr: "Super ! Et pour l'essence ?", en: 'Great! And what about petrol?', pose: { sj: 'permis' } },
       { who: 'loueuse', fr: 'Le plein est fait. Rendez-la avec le plein, samedi avant dix-huit heures. Voici les clés. Bonne route !', en: "The tank's full. Bring it back full, on Saturday before six pm. Here are the keys. Have a good drive!", pose: { loueuse: 'cles' }, tip: '« Bonne route ! » = have a good drive.' },
       { who: 'vous', fr: 'Merci ! Les clés ! On y va !', en: "Thank you! The keys! Let's go!", pose: { sj: 'cles' }, tip: '« On y va ! » = let\'s go!' },
@@ -1731,7 +1727,6 @@ const LESSONS = [
       { emoji: '🛡️', en: 'Is insurance included?', fr: "L'assurance est comprise ?", hint: 'lah-sü-RAHNS ay kohm-PREEZ' },
       { emoji: '🔍', en: "There's a scratch on the door", fr: 'Il y a une rayure sur la portière.', hint: 'eel ee ah ün ray-YÜR sür lah por-TYAIR' },
       { emoji: '✍️', en: 'Could you note it down?', fr: 'Vous pouvez la noter ?', hint: 'voo poo-VAY lah noh-TAY', tip: '« La » = it (« la rayure »).' },
-      { emoji: '👀', en: 'Can you show me?', fr: 'Vous pouvez me montrer ?', hint: 'voo poo-VAY muh mohn-TRAY' },
       { emoji: '⛽', en: 'To fill up (the tank)', fr: 'Faire le plein', hint: 'fair luh PLAN', tip: 'Petrol: « l\'essence » / « le sans plomb ». Diesel: « le gazole ». Don\'t mix them up!' },
       { emoji: '🔑', en: 'What time do we bring the car back?', fr: 'On rend la voiture à quelle heure ?', hint: 'ohn RAHN lah vwah-TÜR ah kel UR' },
     ],
@@ -1790,7 +1785,6 @@ const LESSONS = [
       { fr: 'Nous avons réservé une deux-chevaux, au nom de B-W.', en: "We've booked a 2CV, in the name of B-W.", hint: 'nooz ah-VOHN ray-zair-VAY ün duh-shuh-VOH, oh NOHN duh' },
       { fr: "L'assurance est comprise ?", en: 'Is insurance included?', hint: 'lah-sü-RAHNS ay kohm-PREEZ' },
       { fr: "Il y a une rayure sur la portière. Vous pouvez la noter ?", en: "There's a scratch on the door. Could you note it down?", hint: 'eel ee ah ün ray-YÜR sür lah por-TYAIR. voo poo-VAY lah noh-TAY' },
-      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?", en: "Sorry, I don't hear very well. Can you show me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh mohn-TRAY' },
       { fr: 'Le plein est fait ?', en: 'Is the tank full?', hint: 'luh PLAN ay FAY' },
       { fr: 'On rend la voiture à quelle heure ?', en: 'What time do we bring the car back?', hint: 'ohn RAHN lah vwah-TÜR ah kel UR' },
     ],
@@ -2057,10 +2051,8 @@ const LESSONS = [
       { who: 'vous', fr: 'Il est très frais… et très fin.', en: "It's very fresh… and very delicate.", tip: '« Il » because « le champagne » is masculine. « Fin » = fine, delicate.' },
       { who: 'sommeliere', fr: "Oui, les bulles sont fines. Vous préférez le brut ou l'extra-brut ?", en: 'Yes, the bubbles are fine. Do you prefer the brut or the extra-brut?' },
       { who: 'vous', fr: "Le brut, je crois. C'est moins sec ?", en: "The brut, I think. Is it less dry?", tip: '« Sec » = dry. Funny fact: a champagne labelled « sec » is actually sweeter than a brut!' },
-      { who: 'sommeliere', fr: 'Exactement. Et voici notre rosé.', en: 'Exactly. And here is our rosé.' },
-      { who: 'vous', fr: 'Santé ! Mmm, des notes de fraise !', en: 'Cheers! Mmm, notes of strawberry!', pose: { sj: 'sante' }, tip: 'Look each other in the eye as you clink, or so the French say: seven years of bad luck otherwise!' },
-      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?", en: "Sorry, I don't hear very well. Could you speak a little louder?", tip: '« Plus fort » = louder (and stronger). « Plus lentement » = more slowly.' },
-      { who: 'sommeliere', fr: "Bien sûr ! Je disais : c'est notre rosé, avec un peu de pinot noir.", en: "Of course! I was saying: it's our rosé, with a little pinot noir.", pose: { sommeliere: 'hello' }, tip: 'Most rosé champagne is made by adding a little red wine (pinot noir) to the white.' },
+      { who: 'sommeliere', fr: 'Exactement. Et voici notre rosé, avec un peu de pinot noir.', en: 'Exactly. And here is our rosé, with a little pinot noir.', tip: 'Most rosé champagne is made by adding a little red wine (pinot noir) to the white.' },
+      { who: 'vous', fr: 'Santé ! Mmm, des notes de fraise !', en: 'Cheers! Mmm, notes of strawberry!', pose: { sj: 'sante', sommeliere: 'hello' }, tip: 'Look each other in the eye as you clink, or so the French say: seven years of bad luck otherwise!' },
       { who: 'vous', fr: 'On prend deux bouteilles de rosé ! Vous livrez au Canada ?', en: "We'll take two bottles of rosé! Do you deliver to Canada?" },
       { who: 'sommeliere', fr: 'Oui, nous livrons au Canada. Ou vous les emportez dans ce coffret.', en: 'Yes, we deliver to Canada. Or you can take them with you in this gift box.', pose: { sommeliere: 'coffret' }, tip: 'Ask « Quels sont les frais de livraison ? » (what does delivery cost?). Canada adds duty and tax on arrival, and each province has its own limits for wine brought home.' },
       { who: 'vous', fr: 'Parfait, on le prend !', en: "Perfect, we'll take it!", pose: { sj: 'coffret' }, tip: '« On le prend » = we\'ll take it (« le » = the box).' },
@@ -2072,7 +2064,7 @@ const LESSONS = [
       { emoji: '⚖️', en: 'Brut or extra-brut?', fr: 'Brut ou extra-brut ?', hint: 'BRÜT oo ex-trah-BRÜT', tip: 'Extra-brut is the drier one.' },
       { emoji: '🫧', en: 'The bubbles are fine', fr: 'Les bulles sont fines.', hint: 'lay BÜL sohn FEEN' },
       { emoji: '🍓', en: 'Notes of strawberry', fr: 'Des notes de fraise', hint: 'day NOT duh FREZ' },
-      { emoji: '👂', en: 'Could you speak a little louder?', fr: 'Vous pouvez parler un peu plus fort ?', hint: 'voo poo-VAY par-LAY uhn PUH plü FOR' },
+      { emoji: '🍷', en: 'With a little pinot noir', fr: 'Avec un peu de pinot noir', hint: 'ah-VEK uhn PUH duh pee-noh NWAHR', tip: '« Un peu de » = a little (of). « Beaucoup de » = a lot of.' },
       { emoji: '📦', en: 'Do you deliver to Canada?', fr: 'Vous livrez au Canada ?', hint: 'voo lee-VRAY oh kah-nah-DAH',
         alts: [
           { t: 'Vous venez du Canada ?', why: 'Are you from Canada? « Livrer » = to deliver.' },
@@ -2118,10 +2110,10 @@ const LESSONS = [
         { t: 'Le brut, c\'est combien ?', why: 'How much is the brut? She asked which you prefer, not the price.' },
         { t: 'Le rosé, je crois.', why: 'She offered brut or extra-brut: the rosé comes later.' },
       ], answer: 'Le brut, je crois.' },
-      { type: 'order', prompt: 'Could you speak a little louder?', en: 'Tap the words in order.', words: ['Vous', 'pouvez', 'parler', 'un', 'peu', 'plus', 'fort ?'], why: '« Vous pouvez » (can you) + « parler » (speak) + « un peu plus fort » (a little louder).',
+      { type: 'order', prompt: 'The brut, I think. Is it less dry?', en: 'Tap the words in order.', words: ['Le', 'brut,', 'je', 'crois.', "C'est", 'moins', 'sec ?'], why: '« Le brut, je crois » (the brut, I think) + « C\'est moins sec ? » (is it less dry?).',
         hints: [
-          { about: ['Vous', 'pouvez', 'parler'], t: '« Pouvoir » + an infinitive: « vous pouvez parler », can you speak.' },
-          { about: ['un', 'peu', 'plus', 'fort ?'], t: '"A little louder": « un peu » (a little) + « plus fort » (louder).' },
+          { about: ['Le', 'brut,', 'je', 'crois.'], t: 'Your choice first, then « je crois » (I think) tagged on the end.' },
+          { about: ["C'est", 'moins', 'sec ?'], t: '« Moins » (less) goes before the adjective: « moins sec », less dry.' },
         ] },
       { type: 'choice', prompt: '« Nous livrons au Canada. »', en: 'What does she say?', options: [
         { t: 'They deliver to Canada', why: '« Livrer » = to deliver.' },
@@ -2134,7 +2126,7 @@ const LESSONS = [
       { fr: 'Quelle belle maison ! Elle date de quand ?', en: 'What a beautiful house! How old is it?', hint: 'kel BEL meh-ZOHN! el DAT duh KAHN' },
       { fr: "Le brut, je crois. C'est moins sec ?", en: 'The brut, I think. Is it less dry?', hint: 'luh BRÜT, zhuh KRWAH. say mwan SEK' },
       { fr: 'Santé ! Des notes de fraise !', en: 'Cheers! Notes of strawberry!', hint: 'sahn-TAY! day NOT duh FREZ' },
-      { fr: "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?", en: "Sorry, I don't hear very well. Could you speak a little louder?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY par-LAY uhn PUH plü FOR' },
+      { fr: 'Il est très frais… et très fin.', en: "It's very fresh… and very delicate.", hint: 'eel ay tray FRAY… ay tray FAN' },
       { fr: 'Vous livrez au Canada ?', en: 'Do you deliver to Canada?', hint: 'voo lee-VRAY oh kah-nah-DAH' },
       { fr: 'Parfait, on le prend !', en: "Perfect, we'll take it!", hint: 'par-FAY, ohn luh PRAHN' },
     ],
@@ -2421,9 +2413,7 @@ const LESSONS = [
       { who: 'bernard', fr: "Nous sommes à la retraite. Moi, j'étais boulanger !", en: 'We\'re retired. I used to be a baker!', tip: '« À la retraite » = retired. « J\'étais » = I was, I used to be.' },
       { who: 'monique', fr: 'Et vous aimez la Champagne ?', en: 'And do you like Champagne (the region)?', pose: { voisins: 'hello' }, tip: '« La Champagne » (feminine) is the region; « le champagne » (masculine) is the wine.' },
       { who: 'vous', fr: "J'adore ! Et je préfère le rosé.", en: 'I love it! And I prefer the rosé.', tip: 'Liking, from weak to strong: « je n\'aime pas trop » → « j\'aime bien » → « j\'aime » → « j\'adore ». And « je préfère » to choose.' },
-      { who: 'bernard', fr: "Ah, le rosé… c'est le meilleur, hein.", en: "Ah, rosé… it's the best, eh.", tip: 'He mumbles into his glass: hard to catch.' },
-      { who: 'vous', fr: "Pardon ? Vous pouvez répéter un peu plus fort ?", en: 'Sorry? Could you say that again a bit louder?' },
-      { who: 'bernard', fr: "Le rosé, c'est LE MEILLEUR !", en: 'Rosé is THE BEST!', tip: 'Everyone laughs: asking again is never rude.' },
+      { who: 'bernard', fr: "Ah, le rosé… c'est le meilleur, hein !", en: "Ah, rosé… it's the best, eh!", tip: '« Le meilleur » = the best. « Hein ? » on the end is like "eh?" or "right?": very everyday.' },
       { who: 'monique', fr: 'Je m\'appelle Monique, et voici Bernard. Santé !', en: "I'm Monique, and this is Bernard. Cheers!", pose: { voisins: 'noms', sj: 'cheers' }, tip: 'First names, but they keep « vous »: most adults do with people they\'ve just met. Wait for them to suggest « tu ».' },
       { who: 'vous', fr: 'Enchantés ! Moi, c\'est Stéphanie, et voici Jamie. Santé, et bonne soirée !', en: "Pleased to meet you! I'm Stéphanie, and this is Jamie. Cheers, and have a good evening!", tip: '« Enchantés » with an s: you\'re speaking for the two of you.' },
     ],
@@ -2435,7 +2425,6 @@ const LESSONS = [
       { emoji: '👨‍👩‍👧‍👦', en: 'We have two children', fr: 'Nous avons deux enfants.', hint: 'nooz ah-VOHN duhz ahn-FAHN' },
       { emoji: '💼', en: "What do you do for work, if it's not too personal?", fr: "Vous travaillez dans quoi, si ce n'est pas indiscret ?", hint: 'voo trah-vah-YAY dahn KWAH, see suh nay pah zan-dee-SKRAY' },
       { emoji: '❤️', en: 'I love it! I prefer the rosé', fr: "J'adore ! Je préfère le rosé.", hint: 'zhah-DOR! zhuh pray-FAIR luh roh-ZAY' },
-      { emoji: '👂', en: 'Could you say that again a bit louder?', fr: 'Vous pouvez répéter un peu plus fort ?', hint: 'voo poo-VAY ray-pay-TAY uhn PUH plü FOR' },
       { emoji: '🤝', en: "I'm Monique, and this is Bernard", fr: "Je m'appelle Monique, et voici Bernard.", hint: 'zhuh mah-PEL moh-NEEK, ay vwah-SEE bair-NAR',
         alts: [
           { t: "Je m'appelle Bernard, et voici Monique.", why: 'Names swapped: that\'s Bernard talking.' },
@@ -2505,7 +2494,6 @@ const LESSONS = [
       { fr: 'Oui, nous venons du Canada.', en: "Yes, we're from Canada.", hint: 'WEE, noo vuh-NOHN dü kah-nah-DAH' },
       { fr: 'Nous avons deux enfants. Et vous ?', en: 'We have two children. And you?', hint: 'nooz ah-VOHN duhz ahn-FAHN. ay VOO' },
       { fr: "J'adore ! Et je préfère le rosé.", en: 'I love it! And I prefer the rosé.', hint: 'zhah-DOR! ay zhuh pray-FAIR luh roh-ZAY' },
-      { fr: 'Pardon ? Vous pouvez répéter un peu plus fort ?', en: 'Sorry? Could you say that again a bit louder?', hint: 'par-DOHN? voo poo-VAY ray-pay-TAY uhn PUH plü FOR' },
       { fr: 'Enchantés ! Bonne soirée !', en: 'Pleased to meet you! Have a good evening!', hint: 'ahn-shahn-TAY! bun swah-RAY' },
     ],
   },
@@ -2542,8 +2530,7 @@ const LESSONS = [
       { who: 'concierge', fr: 'Vingt heures, ou vingt heures trente ?', en: '8 pm, or 8.30 pm?' },
       { who: 'vous', fr: "Vingt heures trente, c'est parfait.", en: '8.30 is perfect.' },
       { who: 'concierge', fr: "Un instant… Allô, bonjour ! C'est le concierge de l'hôtel. Pour deux personnes, vers vingt heures trente…", en: "One moment… Hello! It's the hotel concierge. For two people, around 8.30…", pose: { concierge: 'tel' }, tip: '« Allô » is only for the phone.' },
-      { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I can't hear very well. Could you write it down for me?", tip: 'Asking for it in writing is completely normal: concierges do it all the time.' },
-      { who: 'concierge', fr: "Bien sûr ! Voilà, je vous l'ai écrit. C'est noté, au nom de B-W.", en: "Of course! There, I've written it down for you. It's booked, under the name B-W.", pose: { concierge: 'carte', sj: 'merci' }, tip: '« C\'est noté » = it\'s noted, it\'s booked. « Au nom de » = under the name of.' },
+      { who: 'concierge', fr: "Voilà, je vous l'ai écrit. C'est noté, au nom de B-W.", en: "There, I've written it down for you. It's booked, under the name B-W.", pose: { concierge: 'carte', sj: 'merci' }, tip: '« C\'est noté » = it\'s noted, it\'s booked. « Au nom de » = under the name of. « Je vous l\'ai écrit » = I\'ve written it for you.' },
       { who: 'vous', fr: 'Et un taxi pour demain matin, pour Épernay ?', en: 'And a taxi for tomorrow morning, to Épernay?', pose: { sj: 'demande' } },
       { who: 'concierge', fr: 'À quelle heure ?', en: 'At what time?', pose: { concierge: 'hello' } },
       { who: 'vous', fr: 'À neuf heures et demie.', en: 'At half past nine.', tip: '« Et demie » = half past. You could also say « neuf heures trente ».' },
@@ -2562,7 +2549,6 @@ const LESSONS = [
       { emoji: '🏷️', en: 'In the name of…', fr: 'Au nom de…', hint: 'oh NOHM duh' },
       { emoji: '🚕', en: 'A taxi for tomorrow morning', fr: 'Un taxi pour demain matin.', hint: 'uhn tak-SEE poor duh-MAN mah-TAN' },
       { emoji: '🕤', en: 'At half past nine', fr: 'À neuf heures et demie.', hint: 'ah nuh VUR ay duh-MEE' },
-      { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER' },
       { emoji: '📒', en: "It's booked", fr: "C'est noté.", hint: 'say noh-TAY' },
       { emoji: '🙏', en: "You're very kind", fr: 'Vous êtes très gentil.', hint: 'vooz ET tray zhahn-TEE', tip: 'To a woman: « très gentille » (zhahn-TEE-yuh).' },
       { emoji: '🐩', en: "She's adopted us!", fr: 'Elle nous a adoptés !', hint: 'el nooz ah ah-dop-TAY', tip: 'The s of « nous » joins on: nooz-ah. And Julien\'s promise: « Je vais demander dans le village. »' },
@@ -2598,11 +2584,11 @@ const LESSONS = [
           { about: ['nous', 'réserver'], t: '« Nous » (for us) goes right before « réserver ».' },
         ] },
       { type: 'tap', prompt: 'Touchez le téléphone.', en: 'Tap the right thing in the picture.', answer: 'telephone', why: 'Le téléphone: Julien makes the call for you.' },
-      { type: 'choice', prompt: 'You didn\'t catch the details on the phone. You say…', en: 'The best thing to ask…', options: [
-        { t: "Vous pouvez me l'écrire ?", why: 'Could you write it down for me? Completely normal to ask.' },
-        { t: 'C\'est noté.', why: 'That\'s what HE says once it\'s booked.' },
-        { t: 'Vous êtes très gentil.', why: 'Kind, but it won\'t tell you the time!' },
-      ], answer: "Vous pouvez me l'écrire ?" },
+      { type: 'choice', prompt: '« Allô ! »', en: 'When do you say it?', options: [
+        { t: 'Answering or starting a phone call', why: '« Allô » is only for the phone.' },
+        { t: 'Walking into a shop', why: 'In a shop it\'s « Bonjour ! ».' },
+        { t: 'Leaving a friend', why: 'That would be « Salut ! » or « Au revoir ! ».' },
+      ], answer: 'Answering or starting a phone call' },
       { type: 'listen', who: 'concierge', line: 'Vingt heures, ou vingt heures trente ?', lineEn: '8 pm, or 8.30 pm?',
         prompt: 'What is he asking?', en: 'Écoutez · listen first, then choose.', options: [
         { t: '8 or 8.30?', why: '« Vingt heures » = 8 pm; « vingt heures trente » = 8.30 pm.' },
@@ -2619,7 +2605,7 @@ const LESSONS = [
     sayIt: [
       { fr: 'Bonjour, Julien. Pouvez-vous nous réserver une table pour ce soir ?', en: 'Good morning, Julien. Could you book us a table for tonight?', hint: 'bohn-ZHOOR, zhü-LYAN. poo-vay-VOO noo ray-zair-VAY ün TAHBL poor suh SWAHR' },
       { fr: 'Pour deux, vers vingt heures.', en: 'For two, around 8 pm.', hint: 'poor DUH, vair van TUR' },
-      { fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I can't hear very well. Could you write it down for me?", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN. voo poo-VAY muh lay-KREER' },
+      { fr: "Vingt heures trente, c'est parfait.", en: '8.30 is perfect.', hint: 'van TUR TRAHNT, say par-FAY' },
       { fr: 'Et un taxi pour demain matin ?', en: 'And a taxi for tomorrow morning?', hint: 'ay uhn tak-SEE poor duh-MAN mah-TAN' },
       { fr: 'À neuf heures et demie.', en: 'At half past nine.', hint: 'ah nuh VUR ay duh-MEE' },
       { fr: 'Merci beaucoup, vous êtes très gentil !', en: "Thank you so much, you're very kind!", hint: 'mair-SEE boh-KOO, vooz ET tray zhahn-TEE' },
@@ -2670,11 +2656,11 @@ const LESSONS = [
     // review: « Les 8 phrases de la Champagne », the best of lessons 0–12 (exact wordings), plus the birthday one
     cards: [
       { emoji: '🎂', en: "We're celebrating early!", fr: 'On le fête en avance !', hint: 'ohn luh FET ahn ah-VAHNS', tip: 'New tonight. « En retard » = late.' },
-      { emoji: '🔁', en: 'Could you repeat that, please?', fr: "Pourriez-vous répéter, s'il vous plaît ?", hint: 'poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'Review: the quiet table.' },
+      { emoji: '🔁', en: 'Could you repeat that, please?', fr: "Pourriez-vous répéter, s'il vous plaît ?", hint: 'poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'Review: the very first lesson.' },
       { emoji: '👂', en: "I don't hear very well", fr: "Je n'entends pas très bien.", hint: 'zhuh nahn-TAHN pah tray BYAN', tip: 'Review: say it once at the start.' },
       { emoji: '🧾', en: 'The bill, please', fr: "L'addition, s'il vous plaît.", hint: 'lah-dee-SYOHN, seel voo PLAY', tip: 'Review: the first restaurant.' },
       { emoji: '🍓', en: "I'd like a kilo of strawberries, please", fr: "Je voudrais un kilo de fraises, s'il vous plaît.", hint: 'zhuh voo-DRAY uhn kee-LOH duh FREZ', tip: 'Review: the market. « Je voudrais » is the polite "I\'d like".' },
-      { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Review: the concierge.' },
+      { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Review: the tourist office.' },
       { emoji: '📒', en: "It's booked", fr: "C'est noté.", hint: 'say noh-TAY', tip: 'Review: the concierge.' },
       { emoji: '🍁', en: 'We come from Canada', fr: 'Nous venons du Canada.', hint: 'noo vuh-NOHN dü kah-nah-DAH', tip: 'Review: the cheese shop.' },
     ],
@@ -2966,12 +2952,9 @@ const PHRASE_CATS = {
     { id: 'entendre', fr: 'Pardon ?', en: "When you didn't catch it", list: [
       "Pardon, je n'ai pas bien compris. Pourriez-vous répéter, s'il vous plaît ?",
       "Je n'entends pas très bien. Vous avez une table au calme, s'il vous plaît ?",
-      "Pardon, pourriez-vous répéter, s'il vous plaît ?",
-      "Pardon, je n'entends pas très bien. Vous pouvez parler un peu plus fort ?",
       "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?",
       "Pardon, je n'entends pas très bien. Vous pouvez me montrer sur le plan ?",
       'Pardon, vous pouvez parler un peu plus fort ?', "Pardon ? Je n'entends pas très bien, avec la machine…",
-      'Pardon ? Vous pouvez répéter un peu plus fort ?', "Pardon, je n'entends pas très bien. Vous pouvez me montrer ?",
       "Pardon, je n'entends pas très bien. Combien ?",
       "Pardon, je n'entends pas très bien. Plus lentement, s'il vous plaît !"] },
     { id: 'resto', fr: 'Au restaurant et au café', en: 'Restaurant and café', list: [
@@ -2985,7 +2968,7 @@ const PHRASE_CATS = {
     { id: 'champagne', fr: 'Le champagne et la cave', en: 'Champagne and the cellars', list: [
       'Quel champagne rosé nous conseillez-vous ?', 'Il fait frais ici !', 'Combien de bouteilles y a-t-il ?',
       'Je peux goûter ?', 'Je sens des notes de brioche.', "C'est quel cépage ?", 'On peut en acheter ?',
-      'Quelle belle maison ! Elle date de quand ?', "Le brut, je crois. C'est moins sec ?",
+      'Quelle belle maison ! Elle date de quand ?', "Le brut, je crois. C'est moins sec ?", 'Il est très frais… et très fin.',
       'Santé ! Des notes de fraise !', 'Vous livrez au Canada ?', 'Parfait, on le prend !',
       "La visite, c'est à quelle heure ?"] },
     { id: 'courses', fr: 'Les courses', en: 'Shops, markets and money', list: [
@@ -2998,7 +2981,10 @@ const PHRASE_CATS = {
     { id: 'hotel', fr: "À l'hôtel", en: 'At the hotel', list: [
       'Bonjour ! Nous avons une réservation au nom de B-W.', 'Le petit-déjeuner est à quelle heure ?',
       'Quel est le code du wifi ?', 'Bonjour, Julien. Pouvez-vous nous réserver une table pour ce soir ?',
-      'Pour deux, vers vingt heures.', 'Et un taxi pour demain matin ?', 'À neuf heures et demie.',
+      'Pour deux, vers vingt heures.', "Vingt heures trente, c'est parfait.", 'Et un taxi pour demain matin ?', 'À neuf heures et demie.',
+      // v1.141-2: Lesson 17, the spa
+      'Bonjour ! On peut aller à la piscine ?', 'Il faut un bonnet de bain ?', "Le sauna est ouvert jusqu'à quelle heure ?",
+      'Les chiens sont acceptés ?', 'On peut avoir une tisane au bord de la piscine ?', 'Merci, Luana ! On va se détendre !',
       "Pourriez-vous nous apporter un oreiller de plus, s'il vous plaît ?", 'Il nous faut deux serviettes.',
       'La climatisation ne marche pas.', 'Pourriez-vous nous réveiller à sept heures ?', 'Quelle vue magnifique !'] },
     { id: 'route', fr: 'En route', en: 'Getting around', list: [
