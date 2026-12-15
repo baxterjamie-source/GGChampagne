@@ -633,6 +633,7 @@ const FORK_FACES = frontCloseShot({ dur: 0.85, img: 'carFront', light: 0.18, mat
 
 // (v1.40: two opening shots now come first, so every shot number in the comments below is 2 lower than
 // its index: "shot 0" the roadside chat is SHOTS[2], ?shot=2.)
+const DOLLY_AT = 3.0;   // shot 15 holds on the windscreen this long before the dolly out of the car (the user, 15 Dec)
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
     // (its clock follows the video, which pauses during the cut-away at 4.8 s, so it really runs EARTH_DUR + CUT.dur)
@@ -969,9 +970,12 @@ const SHOTS = [
     }),
   },
   { // 15. Dolly forward through the windscreen; the title in the sky; the "!" bottle pops
-    name: 'dolly-title', fy: t => U.lerp(0.5, 0.2, U.ease(U.clamp(t / 2.6))), dur: 9,
+    // v1.143 (the user, 15 Dec: "start the dolly animation out of the car at 3.0s"): the shot holds on the windscreen
+    // framing for DOLLY_AT seconds, then everything below runs as before on the shifted clock (so 9 s became 12 s).
+    name: 'dolly-title', fy: t => U.lerp(0.5, 0.2, U.ease(U.clamp((t - DOLLY_AT) / 2.6))), dur: 9 + DOLLY_AT,
     enter: (S, L) => { L.title = layoutTitle(S.ctx); },
-    draw: (ctx, t, dt, S, L) => {
+    draw: (ctx, t0, dt, S, L) => {
+      const t = Math.max(0, t0 - DOLLY_AT);
       const T = L.title;
       // the camera pulls back from the windscreen framing to the whole panorama
       const zk = U.ease(U.clamp(t / 2.6));
@@ -1006,8 +1010,7 @@ const SHOTS = [
           }
         }
       }
-      drawRisingBubbles(ctx, t, 30, U.clamp((t - 2) / 2));
-    },
+      drawRisingBubbles(ctx, t, 30, U.clamp((t - 2) / 2));    },
   },
   { // 16. The couple, cheers! Then the menu appears.
     name: 'toast', fy: 0.95, dur: 5.5, hold: true,
