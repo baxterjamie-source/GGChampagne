@@ -233,6 +233,8 @@ const Tweak = {
       e.stopPropagation();
     });
     addEventListener('keydown', e => {
+      // never steal keys from a text box (the space bar did nothing in Lesson 21's typing answers under ?tweak)
+      const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.key === ' ') { e.preventDefault(); this.setPaused(!this.paused); }
       else if (e.key === 'ArrowRight') { if (!this.paused) this.setPaused(true); this.stepBy = 0.1; }
       else if (e.key === 'ArrowUp' || e.key === 'PageDown') this.jump(Intro.idx + 1);

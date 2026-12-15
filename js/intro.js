@@ -1033,8 +1033,13 @@ const SHOTS = [
       drawSetTable(ctx, cx, gy - 0.12 * m, m * 0.9, true);                   // 0.75 m further: a touch higher, smaller; v1.91: bottle open, no glasses
       drawSetChair(ctx, cx - SET.chairZ * m * 1.15, gy, m, 1, 'back');
       drawSetChair(ctx, cx + SET.chairZ * m * 1.15, gy, m, 1, 'back');
+      // v1.123: Cliquot, the lost poodle (cliquot.js): once the menu is up she trots in from the left to the grass
+      // beside S & J (the user's arrow on images/screenshots/miniature_poodle_first_appearance.jpg), a step behind them
+      // well behind them, so smaller (the user, 14 Dec: "a little too big, perspective would make her smaller": 0.25 -> 0.17)
+      // and higher; drawn before them so they'd overlap her, not the other way round
+      if (typeof Cliquot !== 'undefined') Cliquot.drawMenu(ctx, t, { x: 560 - w * 0.45, ground: Y - h * 0.3, size: h * 0.17 });
       const intro = U.easeOut(U.clamp(t / 0.9));
-      const nod = Math.sin(t * 2.4) * 0.012 * U.clamp(t - 0.8) * Math.exp(-Math.max(0, t - 3) * 0.4);
+      const nod =Math.sin(t * 2.4) * 0.012 * U.clamp(t - 0.8) * Math.exp(-Math.max(0, t - 3) * 0.4);
       ctx.save();
       ctx.translate(560, Y + (1 - intro) * 40); ctx.rotate(nod); ctx.scale(0.96 + intro * 0.04, 0.96 + intro * 0.04);
       ctx.globalAlpha = U.clamp(t / 0.5);
