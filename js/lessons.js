@@ -223,6 +223,7 @@ const Lessons = (() => {
     svg = sceneBox.querySelector('svg');
     if (SCENE_TOUCHUPS[L.scene]) svg.insertAdjacentHTML('beforeend', SCENE_TOUCHUPS[L.scene]());   // v1.121: words + blockers on top
     LESSON_SCENES.prepare(svg);   // keys the green-screen layers, then shows them
+    if (L.cliquot && typeof Cliquot !== 'undefined') Cliquot.scene(svg, L.cliquot);   // v1.126: the lost poodle (cliquot.js)
     svg.addEventListener('click', e => {
       const hits = hitsAt(e);
       if (onObj) onObj(hits); else bonusChip(hits);

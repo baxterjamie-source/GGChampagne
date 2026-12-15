@@ -12,6 +12,8 @@ const LESSONS = [
     week: 0, unlock: '2026-12-25T07:00:00', scene: 'terrasse', music: 'accordion',
     titleFr: 'Bonsoir !', titleEn: 'Greetings and thank-yous',
     dialogueView: { x: 320, y: 170, w: 680, h: 425 },
+    // v1.126: Cliquot, the lost poodle (cliquot.js), on the tiles between J's chair and Henri; S & J on her left
+    cliquot: { x: 715, ground: 616, size: 130, sj: 'left', from: 'right' },
 
     // Step 1: the scene. Tappable things, each linked to a phrase.
     objects: [
@@ -36,6 +38,9 @@ const LESSONS = [
       { who: 'serveur', fr: 'Voilà, madame.', en: 'Here you are, madam.', pose: { sj: 'table', serveur: 'bow' } },
       { who: 'vous', fr: 'Merci beaucoup !', en: 'Thank you very much!' },
       { who: 'serveur', fr: 'Je vous en prie. Bonne soirée !', en: "You're welcome. Have a lovely evening!" },
+      // v1.126: the Cliquot storyline begins: a little poodle has followed them onto the terrace (DESIGN.md)
+      { who: 'vous', fr: "Pardon, monsieur… C'est votre chien ?", en: 'Excuse me… Is this your dog?', pose: { cliquot: 'stranger' }, tip: '« Le chien » is the dog. « C\'est votre… ? » (is this your…?) works for anything: « C\'est votre sac ? »' },
+      { who: 'serveur', fr: "Non, madame. Ce n'est pas mon chien !", en: "No, madam. It's not my dog!", pose: { cliquot: 'sj' }, tip: 'To say "not", French wraps the verb: « ce N\'est PAS ». « C\'est mon chien » → « Ce n\'est pas mon chien ».' },
       { who: 'vous', fr: 'Santé !', en: 'Cheers!', pose: { sj: 'cheers' } },
     ],
 
@@ -49,6 +54,7 @@ const LESSONS = [
       { emoji: '👋', en: 'Goodbye', fr: 'Au revoir', hint: 'oh ruh-VWAHR' },
       { emoji: '✨', en: 'Have a lovely evening', fr: 'Bonne soirée', hint: 'bun swah-RAY' },
       { emoji: '🥂', en: 'Cheers!', fr: 'Santé !', hint: 'sahn-TAY', tip: 'Look each other in the eye as you clink, or it\'s seven years of bad luck!' },
+      { emoji: '🐩', en: 'Is this your dog?', fr: "C'est votre chien ?", hint: 'say VOH-truh SHYAN', tip: 'Our little poodle (« le caniche ») has no tag. Keep asking: someone in Champagne must know her!' },
       { emoji: '🐢', en: "Sorry, I didn't catch that. Could you repeat, please?", fr: "Pardon, je n'ai pas bien compris. Pourriez-vous répéter, s'il vous plaît ?", hint: 'par-DOHN, zhuh nay pah byan kohm-PREE. poo-ree-AY voo ray-pay-TAY, seel voo PLAY', tip: 'The most useful sentence of the trip! Add « plus lentement » to ask them to go more slowly. And here, tap 🐢 to hear any phrase slowly.' },
       // v1.27: names, and how the French use them (every character in the lessons now has one)
       { emoji: '🙋', en: "What's your name?", fr: 'Comment vous appelez-vous ?', hint: 'koh-MAHN voo zah-play VOO', tip: 'Polite and warm at the END of a nice exchange (with a waiter, a guide). With officials, just « madame » / « monsieur ».' },

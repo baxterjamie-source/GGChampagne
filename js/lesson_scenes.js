@@ -313,6 +313,8 @@ const LESSON_SCENES = {
   /* Show a pose per layer, e.g. { sj: 'ordering', serveur: 'bow' }. null = the scene's defaults (data-pose on the svg). */
   pose(svg, p) {
     if (!svg) return;
+    // v1.126: Cliquot isn't a picture layer: { cliquot: 'stranger' | 'sj' } turns her (cliquot.js); the defaults = back to S & J
+    if (typeof Cliquot !== 'undefined') Cliquot.face(svg, (p && p.cliquot) || (p ? null : 'sj'));
     p = p || JSON.parse(svg.dataset.pose || '{"sj":"table","serveur":"tray"}');
     for (const layer of Object.keys(p)) {
       svg.querySelectorAll(`.layer-${layer} .pose`).forEach(im => im.classList.toggle('on', im.dataset.pose === p[layer]));

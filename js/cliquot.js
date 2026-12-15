@@ -129,5 +129,81 @@ const Cliquot = (() => {
     drawPose(ctx, open ? 'curl_open' : 'curl', { x: x - size * 0.05, ground, size, flip, hop: hopAt(z, 0, 6, 0.25), tilt: breathe });
   }
 
-  return { load, drawPose, drawMenu, get ready() { return ready; } };
+  /* ---- in a lesson scene (SVG, viewBox 0 0 1000 625; v1.126) ----
+     A lesson opts in with `cliquot: { x, ground, size, sj: 'left' | 'right', from: 'left' | 'right' }` in lesson_data.js:
+     where she sits (viewBox units: her centre, her feet, the 512² picture's size), which side S & J are on, and which
+     edge she trots in from. Each time the lesson opens she trots in, does one trick, then sits facing S & J.
+     Dialogue lines turn her with pose: { cliquot: 'stranger' } (she stands and looks at whoever they're asking) or
+     { cliquot: 'sj' } (back to S & J, sitting); LESSON_SCENES.pose passes it here. */
+  const urls = {};   // pose -> blob URL of the keyed picture (made once)
+  async function poseUrl(k) {
+    if (!urls[k]) urls[k] = new Promise(res => P[k].c.toBlob(b => res(URL.createObjectURL(b)), 'image/png'));
+    return urls[k];
+  }
+  const SCENES = new WeakMap();   // svg -> its state
+  function scene(svg, opt) {
+    if (!svg || !opt) return;
+    load();
+    const NS = 'http://www.w3.org/2000/svg';
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'layer-cliquot'); g.style.pointerEvents = 'none';
+    const shadow = document.createElementNS(NS, 'ellipse'); shadow.setAttribute('fill', 'rgba(28,24,12,.3)');
+    const im = document.createElementNS(NS, 'image');
+    g.append(shadow, im);
+    // above the people and the painting, under the tap shapes (the first .obj), so taps still reach the words
+    const firstObj = svg.querySelector('.obj');
+    firstObj ? svg.insertBefore(g, firstObj) : svg.append(g);
+    const st = { svg, opt, g, im, shadow, t0: performance.now(), face: 'sj', turnAt: -9, trick: TRICKS[Math.floor(Math.random() * TRICKS.length)], shown: null };
+    SCENES.set(svg, st);
+    const tick = () => {
+      if (!svg.isConnected) return;   // the lesson closed or another opened
+      if (ready) frame(st, (performance.now() - st.t0) / 1000);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // the dialogue replays every line's poses from the start each time (sync in lessons.js), so only the state that's
+  // left when the next frame comes counts: she turns (with a hop) only when it really changed
+  function face(svg, who) {
+    const st = SCENES.get(svg); if (st && who) st.want = who;
+  }
+  function frame(st, t) {
+    if (st.want && st.want !== st.face) { st.face = st.want; st.turnAt = t; }
+    const { opt } = st, size = opt.size, sjLeft = opt.sj !== 'right';
+    const toSJ = !sjLeft, toStranger = sjLeft;   // flip (face right) when the one she looks at is on the right
+    let pose = 'sit', x = opt.x, hop = 0, tilt = 0, flip = toSJ;
+    const ENTER = 0.6, WALK = 2.2;
+    if (t < ENTER) { st.im.style.display = st.shadow.style.display = 'none'; return; }
+    st.im.style.display = st.shadow.style.display = '';
+    const u = t - ENTER;
+    if (u < WALK) {                                     // trotting in from the edge, easing to a stop
+      const from = opt.from || 'right', x0 = from === 'right' ? 1000 + size * 0.5 : -size * 0.5;
+      const k = U.easeOut(u / WALK);
+      x = U.lerp(x0, opt.x, k);
+      pose = Math.floor(u / 0.13) % 2 ? 'walk2' : 'walk1';
+      hop = Math.abs(Math.sin(u * Math.PI / 0.13)) * 4 * (1 - k * 0.6);
+      flip = from === 'left';                           // trotting rightwards = facing right
+    } else if (u < WALK + 2.2) {                        // one trick, facing S & J
+      const w = u - WALK;
+      if (st.trick === 'bark') { pose = ((w > 0.3 && w < 0.7) || (w > 1.1 && w < 1.5)) ? 'bark' : 'stand'; hop = hopAt(w, 0.3, 5, 0.16) + hopAt(w, 1.1, 5, 0.16); }
+      else if (st.trick === 'wag') { pose = 'wag'; hop = hopAt(w, 0, 8); tilt = Math.sin(w * 18) * 0.025; }
+      else { pose = st.trick; hop = hopAt(w, 0, 12, 0.28) + Math.abs(Math.sin(w * 3)) * 2.5; tilt = Math.sin(w * 4) * 0.03; }
+    } else if (st.face === 'stranger') {                // listening to the stranger: up on her feet, looking at them
+      pose = 'stand'; flip = toStranger; hop = hopAt(t, st.turnAt, 7, 0.2);
+    } else {                                            // back with S & J: sitting, a wag now and then
+      const s = t - Math.max(ENTER + WALK + 2.2, st.turnAt), c = s % 12;
+      hop = hopAt(t, st.turnAt, 7, 0.2) + hopAt(s, 0, 5, 0.2);
+      if (c > 8 && c < 9.4) { pose = 'wag'; tilt = Math.sin(c * 18) * 0.02; }
+    }
+    const p = P[pose]; if (!p) return;
+    const k = size * (SCALE[pose] || 1) / p.c.width;
+    if (st.shown !== pose) { st.shown = pose; poseUrl(pose).then(u => { if (st.shown === pose) st.im.setAttribute('href', u); }); }
+    st.im.setAttribute('width', p.c.width * k); st.im.setAttribute('height', p.c.height * k);
+    st.im.setAttribute('x', -p.cx * k); st.im.setAttribute('y', -p.bottom * k);
+    st.im.setAttribute('transform', `translate(${x.toFixed(1)} ${(opt.ground - hop).toFixed(1)}) rotate(${(tilt * 57.3).toFixed(2)})${flip ? ' scale(-1 1)' : ''}`);
+    const sw = Math.max(18, p.w * k * 0.42) * (1 - Math.min(0.4, hop / 40));
+    st.shadow.setAttribute('cx', x.toFixed(1)); st.shadow.setAttribute('cy', opt.ground);
+    st.shadow.setAttribute('rx', sw.toFixed(1)); st.shadow.setAttribute('ry', (sw * 0.18).toFixed(1));
+  }
+
+  return { load, drawPose, drawMenu, scene, face, get ready() { return ready; } };
 })();
