@@ -26,7 +26,8 @@ const LESSONS = [
       { id: 'verre', fr: 'la flûte', en: 'the champagne flute', hint: 'lah FLÜT', link: { fr: 'Santé !', en: 'Cheers! (literally "health")' } },
       { id: 'eglise', fr: "l'église", g: 'f', en: 'the church', hint: 'lay-GLEEZ', tip: 'Every village in Champagne has one. The bells ring the hours, even across the vines.', link: { fr: "C'est magnifique !", en: "It's beautiful!" } },
       { id: 'terrasse', fr: 'la terrasse', en: 'the terrace', hint: 'lah teh-RASS', tip: 'Sitting outside at a café or restaurant is "en terrasse".', link: { fr: 'On peut s\'asseoir en terrasse ?', en: 'Can we sit outside?' } },
-      { id: 'store', fr: 'le store', en: 'the awning', hint: 'luh STOR', tip: 'A café awning is "le store" (or "l\'auvent"). Inside a house, "le store" is a window blind.' },
+      // v1.128: Cliquot replaces the awning (now a bonus word, VOCAB.store); her tap shape follows her (cliquot.js)
+      { id: 'chien', fr: 'le chien', en: 'the dog', hint: 'luh SHYAN', tip: 'A little poodle is « un caniche ». She\'s a girl, so strictly « une chienne », but « le chien » works for any dog. Pink collar, no tag… whose is she?', link: { fr: "C'est votre chien ?", en: 'Is this your dog?' } },
       { id: 'guirlande', fr: 'la guirlande', en: 'the string of lights', hint: 'lah geer-LAHND', tip: 'In full: "une guirlande lumineuse". At Christmas, "une guirlande" is also tinsel.', link: { fr: 'Quelle belle soirée !', en: 'What a lovely evening!' } },
     ],
 
@@ -2739,6 +2740,8 @@ const VOCAB = {
   portemanteau: { fr: 'le portemanteau', en: 'the coat stand', hint: 'luh port-mahn-TOH', tip: '« Porter » (to carry) + « manteau » (coat). The same word came into English: a portmanteau word carries two words in one.' },
   store: { fr: 'le store', en: 'the awning', hint: 'luh STOR', tip: 'A striped café awning. Indoors, « un store » is a window blind.' },
   fleurs: { fr: 'les fleurs', g: 'f', en: 'the flowers', hint: 'lay FLUR', tip: 'A bunch of flowers is « un bouquet ». Lilies are « des lys », peonies « des pivoines ».' },
+  // v1.128: Cliquot in every scene she follows them into (cliquot.js makes her tap shape)
+  chien: { fr: 'le chien', en: 'the dog', hint: 'luh SHYAN', tip: 'Our little poodle (« le caniche ») again! A female dog is « une chienne ».' },
 };
 
 /* The word page (v1.22, ?lesson=mots or ?lesson=99): every word of the open lessons (their objects plus the bonus

@@ -116,6 +116,7 @@ function loadVideos() {
 const SOUND_FILES = {
   idle: 'car-tractor-idling.mp3',
   jet: 'commercial_jet.mp3',        // v1.42: the Earth fly-over (louder during the cut-away beside the plane)
+  bark: 'bark.mp3',                 // v1.128: Cliquot's little bark (cliquot.js). PLACEHOLDER: the user is finding a small-dog bark; drop it in reveal_app\sounds\. Silent until then.
 };
 const RAW = {};   // HTMLImageElements
 const A = {};     // processed canvases
@@ -598,6 +599,15 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.connect(g); src.start(); l.src = src;
     g.gain.setTargetAtTime(vol, this.t, fade / 3);
+  },
+  // v1.128: a recorded one-shot (SOUND_FILES), e.g. once('bark'). Quietly does nothing if the file isn't there yet.
+  async once(key, vol = 0.6) {
+    if (!this.ctx) return;
+    let buf;
+    try { buf = await this.sample(key); } catch { delete this.samples[key]; return; }
+    const g = this.ctx.createGain(); g.gain.value = vol; g.connect(this.master);
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.connect(g); src.start();
+    src.onended = () => g.disconnect();
   },
   loopVol(key, vol, fade = 1) {                      // v1.42: change a running loop's volume
     const l = this.loops[key];

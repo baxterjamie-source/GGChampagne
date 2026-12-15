@@ -5,8 +5,11 @@
    Every pose is drawn with its feet on the given ground line and its body centred on x, so poses swap in place.
 
    On the menu (intro.js shot 16 'toast'): once the menu is up she trots in from the left edge towards S & J, stops,
-   does one trick (wag, beg, hind legs or a bark: a different one each time, at random), then sits quietly. Every so
-   often she wags or barks; after a while sitting she curls up asleep and now and then blinks her eyes open. */
+   does one trick (wag, beg, hind legs or a bark: a different one each time, at random), sits a few seconds, then
+   curls up and stays curled, now and then opening her eyes for a moment.
+   v1.128 (the user, 15 Dec: "too much movement … looks a bit like fidgeting"): no more wags and barks while she sits.
+   The sit picture leans one way (tail on the left) and wag / stand / bark lean the other, so every swap read as her
+   flipping from side to side. She only livens up when someone talks about her or she's tapped. */
 const Cliquot = (() => {
   // sync_assets.ps1 copies every quoted image path in this file: keep one literal path per pose
   const FILES = {
@@ -31,11 +34,11 @@ const Cliquot = (() => {
       const img = await loadImage(f), c = keyGreen(img);
       // the opaque box: feet = lowest opaque row, centre = middle of the opaque columns
       const x = c.getContext('2d', { willReadFrequently: true }), d = x.getImageData(0, 0, c.width, c.height).data;
-      let x0 = c.width, x1 = 0, y1 = 0;
+      let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0;
       for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
-        if (d[(y * c.width + xx) * 4 + 3] > 140) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; y1 = y; }
+        if (d[(y * c.width + xx) * 4 + 3] > 140) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; y1 = y; }
       }
-      P[k] = { c, bottom: y1 + 1, cx: (x0 + x1) / 2, w: x1 - x0 };
+      P[k] = { c, bottom: y1 + 1, top: y0, cx: (x0 + x1) / 2, w: x1 - x0 };
     })).then(() => { ready = true; }).catch(e => console.warn('Cliquot:', e.message));
   }
 
@@ -62,10 +65,14 @@ const Cliquot = (() => {
 
   /* ---- the menu ---- */
   const TRICKS = ['wag', 'beg', 'hind', 'bark'];
+  // v1.128 (the user): a real bark (SOUND_FILES.bark, a placeholder until the file is found) plays ONCE on the menu,
+  // as she arrives, and once each time a lesson line talks about her. Silent with ?mute or while the file is missing.
+  const bark = () => { if (typeof SFX !== 'undefined') SFX.once('bark', 0.5); };
+  const QUIET_TRICKS = ['wag', 'beg', 'hind'];   // the barks are kept for those moments, so a trick is never a bark
   let menu = null;   // the plan for this showing of the menu
   function newMenuPlan() {
-    const trick = TRICKS[Math.floor(Math.random() * TRICKS.length)];
-    return { trick, start: 6.3, walk: 2.8 };
+    const trick = QUIET_TRICKS[Math.floor(Math.random() * QUIET_TRICKS.length)];
+    return { trick, start: 6.3, walk: 2.8, barked: false };
   }
   // a little hop each time she changes pose, so the swap reads as a movement, not a jump cut
   const hopAt = (t, t0, hgt = 10, dur = 0.22) => (t >= t0 && t < t0 + dur) ? Math.sin(Math.PI * (t - t0) / dur) * hgt : 0;
@@ -88,10 +95,15 @@ const Cliquot = (() => {
       return;
     }
     const v = u - m.walk;
-    // 2. stands a moment
-    if (v < 0.6) { drawPose(ctx, 'stand', { x, ground, size, flip, hop: hopAt(v, 0, 4, 0.18) }); return; }
+    // 2. stands, and barks once (the one bark of the menu)
+    if (v < 0.9) {
+      const b = v > 0.2 && v < 0.6;
+      if (b && !m.barked) { m.barked = true; bark(); }
+      drawPose(ctx, b ? 'bark' : 'stand', { x, ground, size, flip, hop: hopAt(v, 0, 4, 0.18) + hopAt(v, 0.2, 6, 0.16) });
+      return;
+    }
     // 3. the trick
-    const w = v - 0.6, TRICK = 2.2;
+    const w = v - 0.9, TRICK = 2.2;
     if (w < TRICK) {
       if (m.trick === 'bark') {
         // two barks: a jolt on each
@@ -105,25 +117,12 @@ const Cliquot = (() => {
       }
       return;
     }
-    // 4. sits quietly; now and then a wag, sometimes a bark; after a while she curls up asleep
-    const s = w - TRICK, SLEEP = 42;
-    if (s < SLEEP) {
-      const c = s % 11;                      // every 11 s...
-      const n = Math.floor(s / 11);
-      if (s > 0.5 && c > 7.5 && c < 8.9) {
-        if (n % 3 === 2) {                   // ...every third time a bark, the others a wag
-          drawPose(ctx, (c > 7.8 && c < 8.3) ? 'bark' : 'stand', { x, ground, size, flip, hop: hopAt(c, 7.5, 6, 0.2) + hopAt(c, 7.8, 5, 0.15) });
-        } else {
-          drawPose(ctx, 'wag', { x, ground, size, flip, hop: hopAt(c, 7.5, 6, 0.2), tilt: Math.sin(c * 18) * 0.02 });
-        }
-        return;
-      }
-      drawPose(ctx, 'sit', { x, ground, size, flip, hop: hopAt(s, 0, 8) + hopAt(c, 8.9, 5, 0.2) });
-      return;
-    }
-    // 5. curled up asleep, eyes closed; every ~9 s she opens them for a moment, then dozes off again
-    const z = s - SLEEP, e = z % 9;
-    const open = z > 3 && e > 6 && e < 7.6;
+    // 4. sits quietly a few seconds, still (v1.128: was 42 s of sitting with a wag or bark every 11 s)
+    const s = w - TRICK, SLEEP = 6;
+    if (s < SLEEP) { drawPose(ctx, 'sit', { x, ground, size, flip, hop: hopAt(s, 0, 8) }); return; }
+    // 5. curled up, and she stays curled; every ~14 s she opens her eyes for a couple of seconds
+    const z = s - SLEEP, e = z % 14;
+    const open = z > 4 && e > 9 && e < 11.5;
     // a slow breathing rise and fall
     const breathe = Math.sin(z * 1.6) * 0.006;
     drawPose(ctx, open ? 'curl_open' : 'curl', { x: x - size * 0.05, ground, size, flip, hop: hopAt(z, 0, 6, 0.25), tilt: breathe });
@@ -134,7 +133,10 @@ const Cliquot = (() => {
      where she sits (viewBox units: her centre, her feet, the 512² picture's size), which side S & J are on, and which
      edge she trots in from. Each time the lesson opens she trots in, does one trick, then sits facing S & J.
      Dialogue lines turn her with pose: { cliquot: 'stranger' } (she stands and looks at whoever they're asking) or
-     { cliquot: 'sj' } (back to S & J, sitting); LESSON_SCENES.pose passes it here. */
+     { cliquot: 'sj' } (back to S & J); LESSON_SCENES.pose passes it here.
+     v1.128: after her trick she sits ~5 s, then curls up and stays curled (eyes open now and then). When a line talks
+     about her (the 'stranger' / 'sj' cues sit on the « chien » lines) or she's tapped, she perks up, wags, then curls
+     up again. She is also a tappable word: an .obj « chien » that follows her (on top, so she wins the tap). */
   const urls = {};   // pose -> blob URL of the keyed picture (made once)
   async function poseUrl(k) {
     if (!urls[k]) urls[k] = new Promise(res => P[k].c.toBlob(b => res(URL.createObjectURL(b)), 'image/png'));
@@ -152,7 +154,13 @@ const Cliquot = (() => {
     // above the people and the painting, under the tap shapes (the first .obj), so taps still reach the words
     const firstObj = svg.querySelector('.obj');
     firstObj ? svg.insertBefore(g, firstObj) : svg.append(g);
-    const st = { svg, opt, g, im, shadow, t0: performance.now(), face: 'sj', turnAt: -9, trick: TRICKS[Math.floor(Math.random() * TRICKS.length)], shown: null };
+    // v1.128: her tap shape, « le chien », last in the svg so it's the topmost word; hidden until she's in view
+    const hitG = document.createElementNS(NS, 'g'); hitG.setAttribute('class', 'obj off'); hitG.dataset.id = 'chien';
+    const hl = document.createElementNS(NS, 'ellipse'); hl.setAttribute('class', 'hl');
+    const hit = document.createElementNS(NS, 'ellipse'); hit.setAttribute('fill', '#000'); hit.setAttribute('fill-opacity', '0');
+    hitG.append(hl, hit); svg.append(hitG);
+    const st = { svg, opt, g, im, shadow, hitG, hl, hit, t0: performance.now(), face: 'sj', turnAt: -9, pokeAt: -9, trick: QUIET_TRICKS[Math.floor(Math.random() * QUIET_TRICKS.length)], shown: null };
+    hitG.addEventListener('click', () => { st.pokeAt = (performance.now() - st.t0) / 1000; });   // tapped: she perks up
     SCENES.set(svg, st);
     const tick = () => {
       if (!svg.isConnected) return;   // the lesson closed or another opened
@@ -167,13 +175,16 @@ const Cliquot = (() => {
     const st = SCENES.get(svg); if (st && who) st.want = who;
   }
   function frame(st, t) {
-    if (st.want && st.want !== st.face) { st.face = st.want; st.turnAt = t; }
+    // a turn only ever comes from a line that talks about her (« C'est votre chien ? »…): she barks once, with the sound
+    if (st.want && st.want !== st.face) { st.face = st.want; st.turnAt = t; bark(); }
+    const barking = t - st.turnAt >= 0.1 && t - st.turnAt < 0.5;
     const { opt } = st, size = opt.size, sjLeft = opt.sj !== 'right';
     const toSJ = !sjLeft, toStranger = sjLeft;   // flip (face right) when the one she looks at is on the right
     let pose = 'sit', x = opt.x, hop = 0, tilt = 0, flip = toSJ;
-    const ENTER = 0.6, WALK = 2.2;
-    if (t < ENTER) { st.im.style.display = st.shadow.style.display = 'none'; return; }
+    const ENTER = 0.6, WALK = 2.2, TRICK = 2.2, SIT = 5, PERK = 1.8;
+    if (t < ENTER) { st.im.style.display = st.shadow.style.display = 'none'; st.hitG.classList.add('off'); return; }
     st.im.style.display = st.shadow.style.display = '';
+    st.hitG.classList.remove('off');
     const u = t - ENTER;
     if (u < WALK) {                                     // trotting in from the edge, easing to a stop
       const from = opt.from || 'right', x0 = from === 'right' ? 1000 + size * 0.5 : -size * 0.5;
@@ -182,20 +193,34 @@ const Cliquot = (() => {
       pose = Math.floor(u / 0.13) % 2 ? 'walk2' : 'walk1';
       hop = Math.abs(Math.sin(u * Math.PI / 0.13)) * 4 * (1 - k * 0.6);
       flip = from === 'left';                           // trotting rightwards = facing right
-    } else if (u < WALK + 2.2) {                        // one trick, facing S & J
+    } else if (u < WALK + TRICK) {                      // one trick, facing S & J
       const w = u - WALK;
       if (st.trick === 'bark') { pose = ((w > 0.3 && w < 0.7) || (w > 1.1 && w < 1.5)) ? 'bark' : 'stand'; hop = hopAt(w, 0.3, 5, 0.16) + hopAt(w, 1.1, 5, 0.16); }
       else if (st.trick === 'wag') { pose = 'wag'; hop = hopAt(w, 0, 8); tilt = Math.sin(w * 18) * 0.025; }
       else { pose = st.trick; hop = hopAt(w, 0, 12, 0.28) + Math.abs(Math.sin(w * 3)) * 2.5; tilt = Math.sin(w * 4) * 0.03; }
     } else if (st.face === 'stranger') {                // listening to the stranger: up on her feet, looking at them
-      pose = 'stand'; flip = toStranger; hop = hopAt(t, st.turnAt, 7, 0.2);
-    } else {                                            // back with S & J: sitting, a wag now and then
-      const s = t - Math.max(ENTER + WALK + 2.2, st.turnAt), c = s % 12;
-      hop = hopAt(t, st.turnAt, 7, 0.2) + hopAt(s, 0, 5, 0.2);
-      if (c > 8 && c < 9.4) { pose = 'wag'; tilt = Math.sin(c * 18) * 0.02; }
+      pose = barking ? 'bark' : 'stand'; flip = toStranger; hop = hopAt(t, st.turnAt, 7, 0.2) + hopAt(t, st.turnAt + 0.1, 5, 0.15);
+    } else if (barking) {                               // back to S & J, with her bark
+      pose = 'bark'; hop = hopAt(t, st.turnAt + 0.1, 6, 0.16);
+    } else {                                            // with S & J, settled
+      const base = ENTER + WALK + TRICK;
+      const wake = Math.max(st.turnAt, st.pokeAt), sw = t - wake;   // the last time she was talked about or tapped
+      if (sw >= 0 && sw < PERK) {                       // perks up: a wag, then settles again
+        pose = 'wag'; hop = hopAt(sw, 0, 7, 0.2); tilt = Math.sin(sw * 18) * 0.02;
+      } else {
+        const curlAt = wake > base ? wake + PERK : base + SIT;
+        if (t < curlAt) { hop = hopAt(t, base, 5, 0.2); }   // sitting quietly, still
+        else {                                          // curled up; eyes open for a couple of seconds every ~14 s
+          const z = t - curlAt, e = z % 14;
+          pose = z > 4 && e > 9 && e < 11.5 ? 'curl_open' : 'curl';
+          hop = hopAt(z, 0, 5, 0.25); tilt = Math.sin(z * 1.6) * 0.006;
+          x -= size * 0.05;
+        }
+      }
     }
     const p = P[pose]; if (!p) return;
     const k = size * (SCALE[pose] || 1) / p.c.width;
+    st.g.dataset.pose = pose + (flip ? ' >' : ' <');   // for testing: her pose and the way she faces
     if (st.shown !== pose) { st.shown = pose; poseUrl(pose).then(u => { if (st.shown === pose) st.im.setAttribute('href', u); }); }
     st.im.setAttribute('width', p.c.width * k); st.im.setAttribute('height', p.c.height * k);
     st.im.setAttribute('x', -p.cx * k); st.im.setAttribute('y', -p.bottom * k);
@@ -203,6 +228,13 @@ const Cliquot = (() => {
     const sw = Math.max(18, p.w * k * 0.42) * (1 - Math.min(0.4, hop / 40));
     st.shadow.setAttribute('cx', x.toFixed(1)); st.shadow.setAttribute('cy', opt.ground);
     st.shadow.setAttribute('rx', sw.toFixed(1)); st.shadow.setAttribute('ry', (sw * 0.18).toFixed(1));
+    // her tap shape and glow follow her (a little bigger than her, so she's easy to tap on a phone)
+    const bw = p.w * k / 2, bh = (p.bottom - p.top) * k / 2, cy = opt.ground - hop - bh;
+    const rx = Math.max(28, bw * 1.05), ry = Math.max(28, bh * 1.05);
+    for (const [e, f] of [[st.hit, 1], [st.hl, 1.3]]) {
+      e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', cy.toFixed(1));
+      e.setAttribute('rx', (rx * f).toFixed(1)); e.setAttribute('ry', (ry * f).toFixed(1));
+    }
   }
 
   return { load, drawPose, drawMenu, scene, face, get ready() { return ready; } };

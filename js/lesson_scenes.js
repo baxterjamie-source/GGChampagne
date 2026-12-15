@@ -382,7 +382,7 @@ ${extras([
 <g class="obj" data-id="terrasse">
   <ellipse class="hl" cx="170" cy="560" rx="190" ry="70"/><rect x="0" y="484" width="1000" height="141" ${hit}/>
 </g>
-<g class="obj" data-id="store">
+<g class="obj extra" data-id="store">
   <ellipse class="hl" cx="500" cy="50" rx="560" ry="80"/><rect x="0" y="0" width="1000" height="104" ${hit}/>
 </g>
 <g class="obj" data-id="guirlande">
