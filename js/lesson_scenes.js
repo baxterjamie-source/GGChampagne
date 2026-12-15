@@ -2154,7 +2154,7 @@ LESSON_SCENES.bavarde = function () {
   const bulbs = BULBS.map(([x, y], i) => `<circle class="bulb" cx="${x}" cy="${y}" r="9" fill="url(#t-bulb)" style="animation-delay:${(i % 5) * .4}s"/>`).join('');
   const wire = 'M' + BULBS.map(([x, y]) => `${x} ${y - 6}`).join(' L');
 
-  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A café terrace among the vines at sunset, with a friendly older couple at the next table" data-pose='{"sj":"table","voisins":"hello"}'>
+  return `<svg class="art" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A café terrace among the vines at sunset, with a friendly older couple at the next table" data-pose='{"sj":"table","voisins":"chat"}'>
 <defs>
   <radialGradient id="t-bulb"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".9"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
   <radialGradient id="hl-gold"><stop offset="0" stop-color="#FFF0C4" stop-opacity=".85"/><stop offset=".6" stop-color="#F2C14E" stop-opacity=".5"/><stop offset="1" stop-color="#F2A900" stop-opacity="0"/></radialGradient>
@@ -2163,7 +2163,8 @@ LESSON_SCENES.bavarde = function () {
 </defs>
 <image href="${bg}" x="0" y="0" width="1000" height="625" preserveAspectRatio="none"/>
 ${bulbs}
-<g class="layer-voisins">${vImg('v_hello', 'hello', true)}${vImg('v_chat', 'chat')}${vImg('v_noms', 'noms')}</g>
+<!-- v1.144 (the user, 15 Dec): Monique's arms are up ('hello') only for the return of Cliquot; the scene rests on 'chat' -->
+<g class="layer-voisins">${vImg('v_hello', 'hello')}${vImg('v_chat', 'chat', true)}${vImg('v_noms', 'noms')}</g>
 <g class="layer-sj">${sjImg('sj_table', 'table', true)}${sjImg('sj_bavarde', 'bavarde')}${sjImg('sj_cheers', 'cheers')}</g>
 ${extras([
   ['ciel', [['r', 0, 104, 1000, 150]]],

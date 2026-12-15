@@ -313,7 +313,49 @@ const Lessons = (() => {
   function heading(fr, en) { panel.append(el('p', 'lead', nb(fr))); if (en) panel.append(el('p', 'en', en)); }
 
   /* ---------- 1. La scène: tap the glowing things ---------- */
+  /* v1.144 (the user, 15 Dec, Lesson 18: the return of Cliquot "should happen before the find-it sequence"): a lesson
+     with `prologue: { lines: N, then: {pose} }` plays its first N dialogue lines here first, on the dialogue framing;
+     then the scene takes the `then` pose and the find-it words start. The dialogue step shows those N lines as already
+     said and carries on from line N. Coming back to this step from the dialogue (atEnd) skips the prologue. */
   function stepScene(atEnd) {
+    if (!L.prologue || atEnd) return stepFindIt(atEnd);
+    const D = L.dialogue, P = L.prologue.lines;
+    zoomTo(L.dialogueView || FULL);
+    panel.append(el('p', 'en small', 'Tap a line to see the English.'));
+    const list = el('div', 'chat'); panel.append(list);
+    let i = 0;
+    const done = () => {
+      panel.innerHTML = ''; foot.innerHTML = '';
+      LESSON_SCENES.pose(svg, null);
+      for (let k = 0; k < P; k++) if (D[k].pose) LESSON_SCENES.pose(svg, D[k].pose);
+      if (L.prologue.then) LESSON_SCENES.pose(svg, L.prologue.then);
+      stepFindIt(false);
+    };
+    const btn = next('Suivant ›', () => { if (i < P) add(); else done(); });
+    const add = () => {
+      const d = D[i++];
+      list.append(bubbleFor(d));
+      if (d.pose) LESSON_SCENES.pose(svg, d.pose);
+      svg.querySelectorAll('.obj.talking').forEach(g => g.classList.remove('talking'));
+      const speaker = d.who !== 'vous' ? obj(d.who) : null;
+      if (speaker) { void speaker.getBBox(); speaker.classList.add('talking'); }
+      btn.innerHTML = i >= P ? 'Les objets ›' : 'Suivant ›';
+      list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      Voice.say(d.fr);
+    };
+    stepNav = {
+      next: () => { if (i < P) add(); else done(); return true; },
+      prev: () => { if (i <= 1) return false; list.lastElementChild.remove(); i--; LESSON_SCENES.pose(svg, null); for (let k = 0; k < i; k++) if (D[k].pose) LESSON_SCENES.pose(svg, D[k].pose); btn.innerHTML = 'Suivant ›'; return true; },
+    };
+    add();
+  }
+  function bubbleFor(d) {
+    const b = el('div', `bubble ${d.who}`, `<span class="who">${WHO[d.who] || d.who}</span><span class="fr">${nb(d.fr)}</span><span class="en">${d.en}</span>${d.tip ? `<span class="tip">💡 ${d.tip}</span>` : ''}`);
+    b.querySelector('.who').append(sayBtn(d.fr));
+    b.onclick = () => b.classList.toggle('show-en');
+    return b;
+  }
+  function stepFindIt(atEnd) {
     zoomTo(FULL);
     const seen = new Set(), objs = L.objects;
     let cur = -1, popped = false;   // cur: the thing shown, -1 = the whole scene
@@ -406,17 +448,15 @@ const Lessons = (() => {
     function addLine(quiet) {
       const d = D[i++];
       progress(i / D.length);
-      const b = el('div', `bubble ${d.who}`, `<span class="who">${WHO[d.who] || d.who}</span><span class="fr">${nb(d.fr)}</span><span class="en">${d.en}</span>${d.tip ? `<span class="tip">💡 ${d.tip}</span>` : ''}`);
-      b.querySelector('.who').append(sayBtn(d.fr));
-      b.onclick = () => b.classList.toggle('show-en');
-      list.append(b);
+      list.append(bubbleFor(d));
       if (!quiet) { sync(true); Voice.say(d.fr); }
     }
+    const P = L.prologue ? L.prologue.lines : 0;   // v1.144: lines already played on the scene step, shown as said
     stepNav = {
       next: () => { if (i >= D.length) return false; addLine(); return true; },
-      prev: () => { if (i <= 1) return false; list.lastElementChild.remove(); i--; sync(false); return true; },
+      prev: () => { if (i <= P + 1) return false; list.lastElementChild.remove(); i--; sync(false); return true; },
     };
-    if (atEnd) { while (i < D.length) addLine(true); sync(false); } else addLine();
+    if (atEnd) { while (i < D.length) addLine(true); sync(false); } else { while (i < P) addLine(true); addLine(); }
   }
 
   /* v1.121: the typed-answer check for the cards (the user chose "forgiving"). Three levels:
@@ -759,7 +799,8 @@ const Lessons = (() => {
           let all = true;
           const wrongWords = new Set();
           slots.forEach((s, i) => {
-            const b = s.firstChild, ok = b.dataset.w === parts[i].w;
+            // v1.144: case-blind, since « La … la » / « Deux … deux » tiles look identical (Lessons 10, 20: swapping them was marked wrong)
+            const b = s.firstChild, ok = b.dataset.w.toLowerCase() === parts[i].w.toLowerCase();
             b.classList.toggle('right', ok); b.classList.toggle('wrong', !ok); all = all && ok;
             if (!ok) { wrongWords.add(key(b.dataset.w)); wrongWords.add(key(parts[i].w)); }
           });

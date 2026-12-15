@@ -1102,7 +1102,8 @@ const LESSONS = [
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
     // v1.136: Cliquot's cameo (no lines): dogs wait outside food shops, so she sits OUTSIDE on the street, seen through
     // the bottom of the big window just left of S, small (further back). No « chien » line, so she settles and curls up.
-    cliquot: { x: 200, ground: 400, size: 55, sj: 'right', from: 'left' },
+    // v1.144 (the user, 15 Dec: "Yes, enlarge her"): size 55 was ~15 px on a phone; now 80
+    cliquot: { x: 192, ground: 400, size: 80, sj: 'right', from: 'left' },
 
     // the shop: the window on the left, the shelves of cheese in the middle, the cheesemonger behind her counter
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: fromages, ardoise, panier, rue
@@ -2382,6 +2383,8 @@ const LESSONS = [
     dialogueView: { x: 30, y: 60, w: 960, h: 565 },
     // Cliquot on the tiles between the two tables; she comes with S & J from the left, then turns to her owners
     cliquot: { x: 520, ground: 605, size: 112, sj: 'left', from: 'left' },
+    // v1.144 (the user, 15 Dec): the return comes first, before the find-it words; then Monique sits back calm
+    prologue: { lines: 4, then: { voisins: 'chat' } },
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: tablevoisine, casquette, guirlande
       { id: 'voisins', fr: 'les voisins de table', g: 'm', en: 'the people at the next table', hint: 'lay vwah-ZAN duh TAHBL', tip: '« Un voisin, une voisine » = a neighbour, at home or at the next table. Chatting with them is easy on a terrace.', link: { fr: 'Bonsoir !', en: 'Good evening!' } },
@@ -2396,22 +2399,24 @@ const LESSONS = [
 
     // poses: sj table (looking at each other) | bavarde (turned to the neighbours) | cheers (toast);
     // voisins hello (Monique waves) | chat (Bernard asks, Monique nudges him) | noms (their toast, names)
+    // v1.144 (the user, 15 Dec): Monique's arms are up only for the return (« Oh ! Cliquot ! » to « Tout le plaisir… »);
+    // the scene and the find-it step rest on 'chat', and the small talk goes back to it
     dialogue: [
       { who: 'monique', fr: 'Oh ! Cliquot ! Te voilà, ma chérie !', en: 'Oh! Cliquot! There you are, darling!', pose: { sj: 'bavarde', voisins: 'hello', cliquot: 'stranger' }, tip: 'Her name at last: « Cliquot »! « Te voilà ! » = there you are! Monique says « te » because people talk to their dog with « tu ».' },
       { who: 'vous', fr: "Bonsoir ! C'est votre chienne ?", en: 'Good evening! Is she your dog?', tip: 'Back to Lesson 0: « C\'est votre chien ? », and this time the answer is yes! She\'s a girl, so « votre chienne ».' },
       { who: 'bernard', fr: "Oui ! Merci mille fois d'avoir gardé notre petite Cliquot !", en: 'Yes! A thousand thanks for looking after our little Cliquot!', tip: '« Merci mille fois » = thanks a thousand times. « D\'avoir gardé » = for having looked after: « garder » = to keep, to look after (« garder un chien », « garder les enfants »).' },
       { who: 'vous', fr: 'Tout le plaisir était pour nous ! Elle est adorable.', en: 'The pleasure was all ours! She\'s adorable.', tip: 'The warm French reply to big thanks: « Tout le plaisir était pour nous » = the pleasure was all ours. « Adorable » is the same word in English.' },
-      { who: 'bernard', fr: 'Vous êtes en vacances ?', en: 'Are you on holiday?', tip: 'Holidays and where you come from are the safe first topics.' },
+      { who: 'bernard', fr: 'Vous êtes en vacances ?', en: 'Are you on holiday?', pose: { voisins: 'chat' }, tip: 'Holidays and where you come from are the safe first topics.' },
       { who: 'vous', fr: 'Oui, nous venons du Canada.', en: "Yes, we're from Canada." },
       { who: 'monique', fr: 'Du Canada ! On parle français, là-bas !', en: 'From Canada! They speak French over there!' },
       { who: 'vous', fr: 'Oui, au Québec. Nous, on apprend !', en: "Yes, in Quebec. We're learning!", tip: '« On » = we, in everyday speech: « on apprend » = we\'re learning.' },
       { who: 'monique', fr: 'Vous avez des enfants ?', en: 'Do you have children?' },
       { who: 'vous', fr: 'Oui, nous avons deux enfants. Et vous ?', en: 'Yes, we have two children. And you?', tip: '« Et vous ? » turns the question back: the easiest way to keep a chat going.' },
       { who: 'monique', fr: 'Trois, et cinq petits-enfants !', en: 'Three, and five grandchildren!', tip: '« Les petits-enfants » = grandchildren (the "little children").' },
-      { who: 'bernard', fr: "Et vous travaillez dans quoi, si ce n'est pas indiscret ?", en: "And what do you do for work, if it's not too personal?", pose: { voisins: 'chat' }, tip: 'Asking a near-stranger about their job is a bit personal in France, so Bernard softens it: « si ce n\'est pas indiscret ».' },
+      { who: 'bernard', fr: "Et vous travaillez dans quoi, si ce n'est pas indiscret ?", en: "And what do you do for work, if it's not too personal?", tip: 'Asking a near-stranger about their job is a bit personal in France, so Bernard softens it: « si ce n\'est pas indiscret ».' },
       { who: 'vous', fr: 'Je suis professeur. Et vous ?', en: "I'm a teacher. And you?" },
       { who: 'bernard', fr: "Nous sommes à la retraite. Moi, j'étais boulanger !", en: 'We\'re retired. I used to be a baker!', tip: '« À la retraite » = retired. « J\'étais » = I was, I used to be.' },
-      { who: 'monique', fr: 'Et vous aimez la Champagne ?', en: 'And do you like Champagne (the region)?', pose: { voisins: 'hello' }, tip: '« La Champagne » (feminine) is the region; « le champagne » (masculine) is the wine.' },
+      { who: 'monique', fr: 'Et vous aimez la Champagne ?', en: 'And do you like Champagne (the region)?', tip: '« La Champagne » (feminine) is the region; « le champagne » (masculine) is the wine.' },
       { who: 'vous', fr: "J'adore ! Et je préfère le rosé.", en: 'I love it! And I prefer the rosé.', tip: 'Liking, from weak to strong: « je n\'aime pas trop » → « j\'aime bien » → « j\'aime » → « j\'adore ». And « je préfère » to choose.' },
       { who: 'bernard', fr: "Ah, le rosé… c'est le meilleur, hein !", en: "Ah, rosé… it's the best, eh!", tip: '« Le meilleur » = the best. « Hein ? » on the end is like "eh?" or "right?": very everyday.' },
       { who: 'monique', fr: 'Je m\'appelle Monique, et voici Bernard. Santé !', en: "I'm Monique, and this is Bernard. Cheers!", pose: { voisins: 'noms', sj: 'cheers' }, tip: 'First names, but they keep « vous »: most adults do with people they\'ve just met. Wait for them to suggest « tu ».' },
