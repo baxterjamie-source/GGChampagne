@@ -169,10 +169,15 @@ function drawPano(ctx, zoom = 1, k = 0) {
     const c = makeCanvas(A.pano.width, A.pano.height), x = c.getContext('2d');
     x.filter = LANDSCAPE_FILTER; x.drawImage(A.pano, 0, 0); A.panoF = c;
   }
-  const img = A.panoF, sc = Math.max(W / img.width, H / img.height) * zoom, w = img.width * sc, h = img.height * sc, fy = 0.42;
+  const r = panoRect(zoom, k);
+  ctx.drawImage(A.panoF, r.x, r.y, r.w, r.h);
+}
+// where drawPano puts the panorama on the frame (also used to keep the birds pinned to the sky as the camera moves)
+function panoRect(zoom = 1, k = 0) {
+  const img = A.panoF || A.pano, sc = Math.max(W / img.width, H / img.height) * zoom, w = img.width * sc, h = img.height * sc, fy = 0.42;
   const x = U.lerp(WINDSCREEN.cx - w * 0.5, (W - w) * 0.5, k);
   const y = Math.min(0, Math.max(H - h, U.lerp(WINDSCREEN.cy - h * fy, (H - h) * fy, k)));
-  ctx.drawImage(img, x, y, w, h);
+  return { x, y, w, h, sc };
 }
 
 function sideShot(o) {
@@ -472,13 +477,17 @@ function drawButterfly(ctx, t) {
   ctx.moveTo(0, -sz * 0.55); ctx.quadraticCurveTo(sz * 0.2, -sz * 1.0, sz * 0.35, -sz * 1.15); ctx.stroke();           // antennae
   ctx.restore();
 }
-/* Shot 14 (user 27 Nov): three swallows far off across the sky in the windscreen, right to left, wings beating. */
-function drawBirds(ctx, t) {
+/* Shots 15–16 (user 27 Nov; 15 Dec): three swallows far off across the sky in the windscreen, right to left, wings
+   beating. They carry on through the cut into the dolly out: t runs on from shot 15's start, and the positions
+   (laid out in shot 15's framing, pano zoom 1.03) are pinned to the panorama as the camera moves (zoom, k). */
+function drawBirds(ctx, t, zoom = 1.03, k = 0) {
   // [start, height, size]: in the strip of sky above the horizon, mostly clear of the rear-view mirror
   const birds = [[0.6, 258, 1.3], [1.0, 244, 1.05], [1.3, 270, 1.15]];
-  ctx.save(); ctx.strokeStyle = 'rgba(40,38,44,.85)'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const a0 = panoRect(1.03, 0), a = panoRect(zoom, k), s = a.sc / a0.sc;
+  ctx.save(); ctx.translate(a.x, a.y); ctx.scale(s, s); ctx.translate(-a0.x, -a0.y);
+  ctx.strokeStyle = 'rgba(40,38,44,.85)'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   birds.forEach(([t0, y0, k], i) => {
-    const u = t - t0; if (u < 0 || u > 4) return;
+    const u = t - t0; if (u < 0 || u > 8) return;                    // long enough to fly off the left edge
     const x = 1180 - u * 190, y = y0 + Math.sin(u * 2 + i) * 8, w = 13 * k, beat = Math.sin(u * 14 + i * 2);
     ctx.lineWidth = 2.2 * k;
     ctx.beginPath(); ctx.moveTo(x - w, y - beat * w * 0.5); ctx.quadraticCurveTo(x - w * 0.4, y - w * 0.15, x, y + 2);
@@ -633,7 +642,10 @@ const FORK_FACES = frontCloseShot({ dur: 0.85, img: 'carFront', light: 0.18, mat
 
 // (v1.40: two opening shots now come first, so every shot number in the comments below is 2 lower than
 // its index: "shot 0" the roadside chat is SHOTS[2], ?shot=2.)
-const DOLLY_AT = 3.0;   // shot 15 holds on the windscreen this long before the dolly out of the car (the user, 15 Dec)
+// v1.145 (the user, 15 Dec): "shot 15 to end at 3 seconds, and shot 16 to dolly out at the very beginning … birds
+// continue flight". v1.143 had put the 3 s hold at the start of shot 16 instead, on top of shot 15's 5 s.
+const LANDSCAPE_DUR = 3;   // shot 15 (tweak bar numbering), inside the car looking at the view
+const DOLLY_AT = 0.1;      // shot 16 starts its dolly out of the car this soon (3.1 s after shot 15 began)
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
     // (its clock follows the video, which pauses during the cut-away at 4.8 s, so it really runs EARTH_DUR + CUT.dur)
@@ -952,10 +964,10 @@ const SHOTS = [
     draw: frontCloseShot({ dur: 2, img: 'frontAwe', bg: 'sunlit', light: 1.55, rain: 0, zoom: () => 2.06, bob: 0 }),   // static
   },
   { // 14. Inside: the champagne landscape, a muddy grass track, a church… and a rainbow
-    name: 'inside-landscape', dur: 5,
+    name: 'inside-landscape', dur: LANDSCAPE_DUR,
     enter: S => { SFX.setRain(0); SFX.sparkle(); },
     draw: insideShot({
-      dur: 5, speed: 0, cabin: 'inHands', light: 1.6, rain: 0, hazeMax: 0.4, refill: 0, wipers: false,   // inHands: holding hands (Batch 3)
+      dur: LANDSCAPE_DUR, speed: 0, cabin: 'inHands', light: 1.6, rain: 0, hazeMax: 0.4, refill: 0, wipers: false,   // inHands: holding hands (Batch 3)
       outside: (ctx, t, dt, S, L) => {
         S.inGlass.hx.globalCompositeOperation = 'destination-out';
         S.inGlass.hx.globalAlpha = dt * 0.8; S.inGlass.hx.fillRect(0, 0, W, H);
@@ -964,14 +976,14 @@ const SHOTS = [
         // framing the next shot starts from, so the cut into the pull-back is seamless.
         drawPano(ctx, 1.03);
         // (no table and chairs here: they're just below the bonnet, out of sight)
-        drawRainbow(ctx, U.ease(U.clamp((t - 0.8) / 3)), 1150, 560, 330);
+        drawRainbow(ctx, U.ease(U.clamp((t - 0.4) / 2.4)), 1150, 560, 330);   // full by 2.8 s, before the cut (shot 16 draws it whole)
         drawBirds(ctx, t);                                            // a few swallows across the sky, for charm
       },
     }),
   },
   { // 15. Dolly forward through the windscreen; the title in the sky; the "!" bottle pops
-    // v1.143 (the user, 15 Dec: "start the dolly animation out of the car at 3.0s"): the shot holds on the windscreen
-    // framing for DOLLY_AT seconds, then everything below runs as before on the shifted clock (so 9 s became 12 s).
+    // The shot holds on the windscreen framing for DOLLY_AT seconds (0.1 s since v1.145), then everything below runs
+    // on the shifted clock. Shot 15's birds carry on across the cut (drawBirds).
     name: 'dolly-title', fy: t => U.lerp(0.5, 0.2, U.ease(U.clamp((t - DOLLY_AT) / 2.6))), dur: 9 + DOLLY_AT,
     enter: (S, L) => { L.title = layoutTitle(S.ctx); },
     draw: (ctx, t0, dt, S, L) => {
@@ -979,8 +991,10 @@ const SHOTS = [
       const T = L.title;
       // the camera pulls back from the windscreen framing to the whole panorama
       const zk = U.ease(U.clamp(t / 2.6));
-      drawPano(ctx, 1.03 + U.easeOut(U.clamp(t / 9)) * 0.08, zk);
+      const pz = 1.03 + U.easeOut(U.clamp(t / 9)) * 0.08;
+      drawPano(ctx, pz, zk);
       drawRainbow(ctx, 1, U.lerp(1150, 1200, zk), U.lerp(560, 800, zk), U.lerp(330, 600, zk));
+      drawBirds(ctx, LANDSCAPE_DUR + t0, pz, zk);                    // shot 15's swallows fly on through the cut
       // the cabin grows and falls away as we pass through the windscreen
       const c = U.ease(U.clamp(t / 1.8));
       if (c < 1) drawInterior(ctx, A.inHands, 1.6, { alpha: 1 - c, scale: 1 + c * 2.4 });
