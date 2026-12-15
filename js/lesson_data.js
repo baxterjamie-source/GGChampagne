@@ -266,6 +266,8 @@ const LESSONS = [
     week: 4, unlock: '2027-01-22T07:00:00', scene: 'marche', music: 'accordion',
     titleFr: 'Au marché', titleEn: 'Days, times and shopping',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
+    // v1.129: Cliquot on the cobbles between J and Josiane; S & J on her left; she follows them in from the left
+    cliquot: { x: 462, ground: 622, size: 112, sj: 'left', from: 'left' },
 
     // a Saturday-morning market on the village square
     objects: [
@@ -295,8 +297,11 @@ const LESSONS = [
       { who: 'marchande', fr: "Ça fait quinze euros, s'il vous plaît.", en: "That's fifteen euros, please.", pose: { sj: 'paying', marchande: 'rest' } },
       { who: 'vous', fr: "Voilà. Le marché, c'est tous les samedis ?", en: 'Here you are. Is the market every Saturday?' },
       { who: 'marchande', fr: 'Oui, tous les samedis, de huit heures à une heure. Et le mercredi matin aussi !', en: 'Yes, every Saturday, from eight o\'clock to one. And Wednesday mornings too!', pose: { marchande: 'clock' }, tip: 'Days of the week have no capital in French: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.' },
+      // v1.129: Cliquot (DESIGN.md arc): still following them; Josiane notices the pink collar
+      { who: 'vous', fr: 'Pardon, madame… Vous connaissez ce petit chien ?', en: 'Excuse me, madam… Do you know this little dog?', pose: { cliquot: 'stranger', marchande: 'rest' }, tip: '« Connaître » is to know a person, a place or an animal: « Vous connaissez… ? ». To know a fact it\'s « savoir »: « Je ne sais pas » (I don\'t know).' },
+      { who: 'marchande', fr: "Non, désolée… Elle n'a pas de médaille, juste un collier rose. Demandez à la mairie !", en: "No, sorry… She has no tag, just a pink collar. Ask at the town hall!", pose: { cliquot: 'sj' }, tip: '« La médaille » is a dog\'s name tag; « le collier » her collar. In France a found dog is reported to the town hall: every commune has to have a pound, « une fourrière ». Here it\'s right across the square!' },
       { who: 'vous', fr: 'Et quelle heure est-il ?', en: 'And what time is it?' },
-      { who: 'marchande', fr: 'Il est dix heures. Vous avez le temps ! Bonne journée !', en: "It's ten o'clock. You have time! Have a lovely day!" },
+      { who: 'marchande', fr: 'Il est dix heures. Vous avez le temps ! Bonne journée !', en: "It's ten o'clock. You have time! Have a lovely day!", pose: { marchande: 'clock' } },
       { who: 'vous', fr: 'Merci, bonne journée ! Mmm… elles sont délicieuses !', en: 'Thank you, have a lovely day! Mmm… they\'re delicious!', pose: { sj: 'tasting', marchande: 'hello' } },
       { who: 'marchande', fr: 'Merci ! Et revenez samedi prochain : moi, c\'est Josiane !', en: "Thank you! And come back next Saturday: I'm Josiane!", tip: 'Stallholders love regulars. Once she\'s given you her first name, use it: « Bonjour, Josiane ! »' },
     ],
@@ -306,6 +311,7 @@ const LESSONS = [
       { emoji: '🍓', en: "I'd like a kilo of strawberries, please", fr: "Je voudrais un kilo de fraises, s'il vous plaît.", hint: 'zhuh voo-DRAY uhn kee-LOH duh FREZ', tip: '« Je voudrais » (I would like) is much politer than « je veux » (I want).' },
       { emoji: '➕', en: 'Anything else?', fr: 'Et avec ceci ?', hint: 'ay ah-VEK suh-SEE', tip: "You'll hear it at every stall and in every shop." },
       { emoji: '✋', en: "That's all, thank you", fr: "C'est tout, merci.", hint: 'say TOO, mair-SEE' },
+      { emoji: '🐩', en: 'Do you know this little dog?', fr: 'Vous connaissez ce petit chien ?', hint: 'voo koh-neh-SAY suh puh-TEE SHYAN', tip: 'Works for people too: « Vous connaissez Josiane ? ». The answer if they do: « Oui, je la connais ! » (yes, I know her!).' },
       { emoji: '🕙', en: 'What time is it?', fr: 'Quelle heure est-il ?', hint: 'kel UR ay-TEEL', tip: 'The answer: « Il est dix heures » (it\'s ten o\'clock). « Midi » is noon.' },
       { emoji: '📅', en: 'The market is on Saturdays', fr: "Le marché, c'est le samedi.", hint: 'luh mar-SHAY, say luh sahm-DEE', tip: '« Le samedi » = on Saturdays, every week. « Samedi » alone = this Saturday. The days: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.' },
       { emoji: '☀️', en: "It's June", fr: 'Nous sommes en juin.', hint: 'noo SUM ahn ZHWAN', tip: 'Months take « en » and no capital: janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre.' },

@@ -137,7 +137,9 @@ const Lessons = (() => {
     const from = { ...vb }, t0 = performance.now();
     cancelAnimationFrame(vbRaf);
     const tick = now => {
-      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      // v1.129: clamped at 0 too: at page load the first frame's timestamp can be older than t0, and a negative k
+      // gave one frame a negative viewBox (a console error when a lesson opened straight on the dialogue)
+      const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       for (const p of ['x', 'y', 'w', 'h']) vb[p] = from[p] + (t[p] - from[p]) * e;
       setVB();
       if (k < 1) vbRaf = requestAnimationFrame(tick);
