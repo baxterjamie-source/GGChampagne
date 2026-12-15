@@ -2008,6 +2008,9 @@ const LESSONS = [
     week: 8, unlock: '2027-02-19T07:00:00', scene: 'maison', music: 'accordion',
     titleFr: 'La maison de champagne', titleEn: 'A champagne tasting',
     dialogueView: { x: 130, y: 120, w: 870, h: 544 },
+    // v1.132: Cliquot's cameo (no lines): she waits in the arched doorway on the right, beyond the tasting bar, so
+    // further back and smaller. S & J are on her left. No « chien » line here, so she just settles and curls up.
+    cliquot: { x: 962, ground: 497, size: 64, sj: 'left', from: 'right' },
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: tableau, flutes, seau, casiers, lustre
       { id: 'sommeliere', fr: 'la sommelière', en: 'the sommelier', hint: 'lah soh-muh-LYAIR', tip: 'Camille: hosts at a tasting give their first name, and so can you. The man is « le sommelier ».', link: { fr: 'Merci, Camille !', en: 'Thank you, Camille!' } },
