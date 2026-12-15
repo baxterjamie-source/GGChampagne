@@ -172,9 +172,10 @@ const LESSON_ART = {
     sj_table: 'lessons/terrasse/sj_table.jpg',
     sj_bavarde: 'lessons/terrasse/sj_table_bavarde.jpg',
     sj_cheers: 'lessons/terrasse/sj_table_cheers.jpg',
-    v_hello: 'lessons/terrasse/voisins.jpg',
-    v_chat: 'lessons/terrasse/voisins_chat.jpg',
-    v_noms: 'lessons/terrasse/voisins_noms.jpg',
+    // v1.139: the Cliquot rewrite: no Biscuit, their pink leash on the table (ART_PROMPTS_v2 § ZZ-B2; same framing)
+    v_hello: 'lessons/terrasse/voisins_laisse.jpg',
+    v_chat: 'lessons/terrasse/voisins_laisse_chat.jpg',
+    v_noms: 'lessons/terrasse/voisins_laisse_noms.jpg',
   },
   concierge: {
     bg: 'lessons/concierge/concierge_bg.jpg',
@@ -2136,7 +2137,7 @@ ${obj('tablevoisine', [rV(440, 450, 740, 760)])}
 ${obj('verres', [eV(525, 392, 26, 50), eV(640, 392, 26, 50)])}
 ${obj('olives', [rV(552, 392, 618, 438)])}
 ${obj('casquette', [rV(312, 78, 468, 162)])}
-${obj('chien', [rV(75, 510, 300, 812)])}
+${obj('laisse', [rV(540, 438, 670, 555)])}
 ${extras([
   ['moustache', [eV(380, 212, 40, 14)]],
   ['collier', [eV(787, 283, 44, 32)]],

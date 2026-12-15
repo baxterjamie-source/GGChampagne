@@ -859,6 +859,8 @@ const LESSONS = [
     week: 16, unlock: '2027-04-16T07:00:00', scene: 'chambre', music: 'accordion',
     titleFr: 'Dans la chambre', titleEn: 'In our room',
     dialogueView: { x: 140, y: 150, w: 760, h: 475 },
+    // v1.138: Cliquot curled up ON the bed, on the duvet below the pillows; already there when the room opens (from: 'none')
+    cliquot: { x: 545, ground: 400, size: 88, sj: 'left', from: 'none' },
 
     // the room: the balcony on the left, the bed in the middle, the waitress and her trolley by the door
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: chariot, croissants
@@ -886,6 +888,9 @@ const LESSONS = [
       { who: 'vous', fr: 'Et il nous faut deux serviettes.', en: 'And we need two towels.', tip: '« Il nous faut… » = we need…. « Une serviette » is a towel AND a napkin.' },
       { who: 'serveuse', fr: 'Bien sûr ! Je reviens tout de suite.', en: "Of course! I'll be right back.", tip: '« Tout de suite » = right away. You\'ll hear it everywhere.' },
       { who: 'serveuse', fr: 'Voici vos serviettes et votre oreiller.', en: 'Here are your towels and your pillow.', pose: { serveuse: 'towels' }, tip: '« Vos » for several things (the towels), « votre » for one (the pillow).' },
+      // v1.138: Cliquot (DESIGN.md arc): the barman said in 15 her owners are back on Saturday; today's the day
+      { who: 'serveuse', fr: 'Oh, un chien sur le lit ! Il est à vous ?', en: 'Oh, a dog on the bed! Is he yours?', pose: { cliquot: 'stranger' }, tip: 'Maryse says « il » because she says « un chien ». « Il est à vous ? » = is he yours? (Lesson 1\'s « être à »).' },
+      { who: 'vous', fr: "Non, elle n'est pas à nous… On la rend à ses maîtres ce soir !", en: "No, she isn't ours… We're giving her back to her owners tonight!", pose: { cliquot: 'sj' }, tip: '« Rendre » = to give back: « on la rend » = we\'re giving her back. « Ses maîtres » = her owners (two of them, so « ses »). « Ce soir » = this evening.' },
       { who: 'vous', fr: 'Merci beaucoup ! Pourriez-vous nous réveiller à sept heures demain ?', en: 'Thank you so much! Could you wake us at seven tomorrow?', tip: 'A wake-up call is « un réveil téléphonique ». An alarm clock is « un réveil ».' },
       { who: 'serveuse', fr: "C'est noté. Bonne journée !", en: "Noted. Have a lovely day!", pose: { serveuse: 'hello' }, tip: '« C\'est noté » = I\'ve made a note of it. « Bonne journée » = have a good day.' },
       { who: 'vous', fr: 'Quelle vue magnifique !', en: 'What a magnificent view!', pose: { sj: 'breakfast' }, tip: '« Quelle… ! » = what a…! « Vue » is feminine, so « quelle ».' },
@@ -900,6 +905,7 @@ const LESSONS = [
       { emoji: '❄️', en: "The air conditioning isn't working", fr: 'La climatisation ne marche pas.', hint: 'lah klee-mah-tee-zah-SYOHN nuh MARSH PAH', tip: '« Marcher » = to walk, and also to work (for machines). Usually just « la clim ».' },
       { emoji: '⏰', en: 'Could you wake us at seven?', fr: 'Pourriez-vous nous réveiller à sept heures ?', hint: 'poo-ryay-VOO noo ray-vay-YAY ah SET UR' },
       { emoji: '🌄', en: 'What a magnificent view!', fr: 'Quelle vue magnifique !', hint: 'kel VÜ mahn-yee-FEEK' },
+      { emoji: '🐩', en: "We're giving her back to her owners tonight", fr: 'On la rend à ses maîtres ce soir.', hint: 'ohn lah RAHN ah say METR suh SWAHR', tip: '« On » = we, in everyday French. Last night with our little friend…' },
     ],
 
     quiz: [
@@ -1094,6 +1100,9 @@ const LESSONS = [
     week: 12, unlock: '2027-03-19T07:00:00', scene: 'fromagerie', music: 'accordion',
     titleFr: 'À la fromagerie', titleEn: 'At the cheese shop',
     dialogueView: { x: 130, y: 125, w: 800, h: 500 },
+    // v1.136: Cliquot's cameo (no lines): dogs wait outside food shops, so she sits OUTSIDE on the street, seen through
+    // the bottom of the big window just left of S, small (further back). No « chien » line, so she settles and curls up.
+    cliquot: { x: 200, ground: 400, size: 55, sj: 'right', from: 'left' },
 
     // the shop: the window on the left, the shelves of cheese in the middle, the cheesemonger behind her counter
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: fromages, ardoise, panier, rue
@@ -1340,6 +1349,8 @@ const LESSONS = [
     week: 10, unlock: '2027-03-05T07:00:00', scene: 'marche', music: 'accordion', sceneOpts: { board: 'plan' },
     titleFr: 'Dans le village', titleEn: 'Asking the way',
     dialogueView: { x: 50, y: 145, w: 760, h: 475 },
+    // v1.135: Cliquot back on Lesson 4's spot, on the cobbles between J and Josiane (same scene, same view)
+    cliquot: { x: 462, ground: 622, size: 112, sj: 'left', from: 'left' },
 
     // where things are: each link teaches one direction word or a place word (devant, sous, derrière, en face de…)
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: marchande, mairie, horloge, parasol, lanterne
@@ -1367,6 +1378,9 @@ const LESSONS = [
       { who: 'marchande', fr: "L'église est au bout de la rue, tout droit. Vous ne pouvez pas la manquer !", en: "The church is at the end of the street, straight on. You can't miss it!", tip: '« Au bout de » = at the end of. « Vous ne pouvez pas la manquer » = you can\'t miss it.' },
       { who: 'vous', fr: 'Et la gare, on peut y aller à pied ?', en: 'And the station, can we walk there?', tip: '« Y » = there. « On peut y aller à pied ? » = can we go there on foot?' },
       { who: 'marchande', fr: "Oh non, c'est loin ! Prenez un taxi, ou le bus devant la mairie.", en: "Oh no, it's far! Take a taxi, or the bus in front of the town hall.", pose: { marchande: 'clock' } },
+      // v1.135: Cliquot (DESIGN.md arc). Josiane met her in Lesson 4 and sent them to the mairie; lead-in "following us everywhere"
+      { who: 'vous', fr: 'Et regardez, la petite chienne du marché… Elle nous suit partout !', en: "And look, the little dog from the market… She follows us everywhere!", pose: { cliquot: 'stranger', marchande: 'rest' }, tip: '« Suivre » = to follow: « elle nous suit » = she follows us. « Partout » = everywhere. In Lesson 0 it was « ce petit chien nous suit »; now you know she\'s a girl: « la petite chienne », « elle ».' },
+      { who: 'marchande', fr: 'Ha ha ! Elle vous a adoptés !', en: "Ha ha! She's adopted you!", pose: { cliquot: 'sj', marchande: 'hello' }, tip: '« Adopter » = to adopt. « Elle vous a adoptés » = she has adopted you: the extra s on « adoptés » because « vous » is two people.' },
       { who: 'vous', fr: 'Merci beaucoup, Josiane. Bonne journée !', en: 'Thank you very much, Josiane. Have a good day!', pose: { sj: 'browsing', marchande: 'hello' } },
       { who: 'marchande', fr: 'Bonne promenade !', en: 'Enjoy your walk!', tip: '« Une promenade » = a walk, a stroll. « Se promener » = to go for a walk.' },
     ],
@@ -1380,6 +1394,7 @@ const LESSONS = [
       { emoji: '🚶', en: "Five minutes' walk", fr: 'À cinq minutes à pied', hint: 'ah SANK mee-NÜT ah PYAY' },
       { emoji: '🗺️', en: 'Can you show me on the map?', fr: 'Vous pouvez me montrer sur le plan ?', hint: 'voo poo-VAY muh mohn-TRAY sür luh PLAHN', tip: 'The best question there is when the answer is hard to hear.' },
       { emoji: '🔚', en: 'At the end of the street', fr: 'Au bout de la rue', hint: 'oh BOO duh lah RÜ' },
+      { emoji: '🐩', en: 'She follows us everywhere!', fr: 'Elle nous suit partout !', hint: 'el noo SWEE par-TOO', tip: 'And the reply: « Elle vous a adoptés ! » (she\'s adopted you!). Still no owner…' },
     ],
 
     quiz: [
@@ -2133,6 +2148,8 @@ const LESSONS = [
     week: 15, unlock: '2027-04-09T07:00:00', scene: 'cafe', music: 'accordion',
     titleFr: 'Au café', titleEn: 'At the café',
     dialogueView: { x: 130, y: 81, w: 870, h: 544 },
+    // v1.137: Cliquot on the tiles in front of the counter, under the barman's eye (he spots her collar); S & J on her left
+    cliquot: { x: 567, ground: 610, size: 110, sj: 'left', from: 'left' },
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: comptoir, ardoise, terrasse
       { id: 'barman', fr: 'le barman', en: 'the barman', hint: 'luh bar-MAN', tip: 'Café staff don\'t give their name: you call him « Monsieur ». The old word for him is « le garçon », but never call out « Garçon ! »: it sounds rude today.', link: { fr: "S'il vous plaît, monsieur !", en: 'Excuse me, sir!' } },
@@ -2163,6 +2180,11 @@ const LESSONS = [
       { who: 'barman', fr: 'Neuf euros quarante.', en: 'Nine euros forty.', tip: 'Check the board: 3,40 + 2,60 + 2 × 1,70 = 9,40 €.' },
       { who: 'vous', fr: 'Voilà dix euros. Gardez la monnaie !', en: "Here's ten euros. Keep the change!", tip: 'Service is always included in France. Leaving the small coins is a kind gesture, never required.' },
       { who: 'barman', fr: "Merci, c'est gentil ! Bonne journée !", en: "Thank you, that's kind! Have a good day!" },
+      // v1.137: Cliquot (DESIGN.md arc): the breakthrough. Julien asked around the village (11); the barman knows her
+      // collar. Her NAME is NOT said here (the user, 15 Dec): Monique and Bernard say it themselves in 18.
+      { who: 'vous', fr: 'Une question, monsieur… Cette petite chienne nous suit depuis une semaine. Vous la connaissez ?', en: "One question… This little dog has been following us for a week. Do you know her?", pose: { cliquot: 'stranger' }, tip: '« Depuis une semaine » = for a week (and still going): French uses the present tense, « elle nous suit depuis… », where English says "has been following". « Vous la connaissez ? » = do you know her? (Lesson 4\'s « connaître », with « la » for her.)' },
+      { who: 'barman', fr: "Mais oui ! Le collier rose… C'est le chien de Monique et Bernard ! Ils rentrent samedi !", en: "Why yes! The pink collar… It's Monique and Bernard's dog! They're back on Saturday!", pose: { cliquot: 'sj', barman: 'hello' }, tip: '« Le chien de Monique » = Monique\'s dog: French has no \'s, so it\'s "the dog OF Monique". « Rentrer » = to come back home.' },
+      { who: 'vous', fr: 'Enfin ! Merci, monsieur !', en: 'At last! Thank you!', pose: { sj: 'cremes' }, tip: '« Enfin ! » = at last! Said with a sigh of relief.' },
     ],
 
     cards: [
@@ -2179,6 +2201,7 @@ const LESSONS = [
       { emoji: '💶', en: 'How much do I owe you?', fr: 'Je vous dois combien ?', hint: 'zhuh voo DWAH kohm-BYAN' },
       { emoji: '🪙', en: 'Keep the change', fr: 'Gardez la monnaie.', hint: 'gar-DAY lah moh-NAY' },
       { emoji: '👂', en: "Sorry, I can't hear very well, with the machine", fr: "Pardon, je n'entends pas très bien, avec la machine.", hint: 'par-DOHN, zhuh nahn-TAHN pah tray BYAN, ah-VEK lah mah-SHEEN' },
+      { emoji: '🐩', en: 'She has been following us for a week', fr: 'Elle nous suit depuis une semaine.', hint: 'el noo SWEE duh-PWEE ün suh-MEN', tip: 'And the news at last: « C\'est le chien de Monique et Bernard ! »' },
     ],
 
     quiz: [
@@ -2244,13 +2267,19 @@ const LESSONS = [
     // table; « Monique et Bernard », a retired couple from Reims, at the next table with their dog (section ZZ-B).
     // Family and work are kept GENERIC on purpose (the user, 8 Dec): « deux enfants », « professeur »: change freely.
     // Bernard softens the work question (« si ce n'est pas indiscret »): asking a near-stranger's job is personal in France.
+    // v1.139 (the user, 15 Dec): the end of Cliquot's story. Monique and Bernard are her owners: they meet S & J on the
+    // terrace to take her home, thank them, and only now is her NAME said (« Cliquot »). Biscuit the terrier is gone
+    // (new art, ART_PROMPTS_v2 § ZZ-B2); their pink leash on the table is the find-it word « la laisse ». Return first,
+    // then the usual small talk (the user chose).
     week: 18, unlock: '2027-04-30T07:00:00', scene: 'bavarde', music: 'accordion',
     titleFr: 'On bavarde', titleEn: 'Small talk',
     dialogueView: { x: 30, y: 60, w: 960, h: 565 },
+    // Cliquot on the tiles between the two tables; she comes with S & J from the left, then turns to her owners
+    cliquot: { x: 520, ground: 605, size: 112, sj: 'left', from: 'left' },
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: tablevoisine, casquette, guirlande
       { id: 'voisins', fr: 'les voisins de table', g: 'm', en: 'the people at the next table', hint: 'lay vwah-ZAN duh TAHBL', tip: '« Un voisin, une voisine » = a neighbour, at home or at the next table. Chatting with them is easy on a terrace.', link: { fr: 'Bonsoir !', en: 'Good evening!' } },
-      { id: 'chien', fr: 'le chien', en: 'the dog', hint: 'luh SHYAN', tip: 'Dogs are welcome on most café terraces (and often inside). Complimenting one is the easiest way to start a chat.', link: { fr: 'Il est mignon, votre chien !', en: 'Your dog is cute!' } },
+      { id: 'laisse', fr: 'la laisse', en: 'the leash', hint: 'lah LESS', tip: 'Her pink leash: her owners brought it to take her home. Signs in parks say « Chiens tenus en laisse » (dogs on a leash).', link: { fr: 'Voilà sa laisse !', en: "Here's her leash!" } },
       { id: 'verres', fr: 'les verres de vin blanc', g: 'm', en: 'the glasses of white wine', hint: 'lay VAIR duh van BLAHN', tip: 'The evening drink before dinner is « l\'apéro » (short for « l\'apéritif »). Often a glass of white wine, or a « kir ».', link: { fr: "C'est l'heure de l'apéro !", en: "It's apéritif time!" } },
       { id: 'olives', fr: 'les olives', g: 'f', en: 'the olives', hint: 'layz oh-LEEV', tip: 'Little nibbles with the apéro: « des amuse-bouches » or just « de quoi grignoter » (something to nibble).', link: { fr: 'Servez-vous !', en: 'Help yourselves!' } },
       { id: 'veste', fr: 'la veste', en: 'the jacket (his sport coat)', hint: 'lah VEST', tip: 'Any smart jacket is « une veste »; a whole suit is « un costume ». Careful: a vest (undershirt) is « un débardeur », and a waistcoat is « un gilet ».', link: { fr: 'Elle est très belle, votre veste !', en: 'Your jacket is very nice!' } },
@@ -2262,8 +2291,11 @@ const LESSONS = [
     // poses: sj table (looking at each other) | bavarde (turned to the neighbours) | cheers (toast);
     // voisins hello (Monique waves) | chat (Bernard asks, Monique nudges him) | noms (their toast, names)
     dialogue: [
-      { who: 'vous', fr: 'Bonsoir ! Il est mignon, votre chien !', en: 'Good evening! Your dog is cute!', pose: { sj: 'bavarde', voisins: 'hello' }, tip: 'The classic opener: a compliment on the dog. « Mignon » = cute.' },
-      { who: 'bernard', fr: "Merci ! Il s'appelle Biscuit. Vous êtes en vacances ?", en: "Thanks! He's called Biscuit. Are you on holiday?", tip: 'Holidays and where you come from are the safe first topics.' },
+      { who: 'monique', fr: 'Oh ! Cliquot ! Te voilà, ma chérie !', en: 'Oh! Cliquot! There you are, darling!', pose: { sj: 'bavarde', voisins: 'hello', cliquot: 'stranger' }, tip: 'Her name at last: « Cliquot »! « Te voilà ! » = there you are! Monique says « te » because people talk to their dog with « tu ».' },
+      { who: 'vous', fr: "Bonsoir ! C'est votre chienne ?", en: 'Good evening! Is she your dog?', tip: 'Back to Lesson 0: « C\'est votre chien ? », and this time the answer is yes! She\'s a girl, so « votre chienne ».' },
+      { who: 'bernard', fr: "Oui ! Merci mille fois d'avoir gardé notre petite Cliquot !", en: 'Yes! A thousand thanks for looking after our little Cliquot!', tip: '« Merci mille fois » = thanks a thousand times. « D\'avoir gardé » = for having looked after: « garder » = to keep, to look after (« garder un chien », « garder les enfants »).' },
+      { who: 'vous', fr: 'Tout le plaisir était pour nous ! Elle est adorable.', en: 'The pleasure was all ours! She\'s adorable.', tip: 'The warm French reply to big thanks: « Tout le plaisir était pour nous » = the pleasure was all ours. « Adorable » is the same word in English.' },
+      { who: 'bernard', fr: 'Vous êtes en vacances ?', en: 'Are you on holiday?', tip: 'Holidays and where you come from are the safe first topics.' },
       { who: 'vous', fr: 'Oui, nous venons du Canada.', en: "Yes, we're from Canada." },
       { who: 'monique', fr: 'Du Canada ! On parle français, là-bas !', en: 'From Canada! They speak French over there!' },
       { who: 'vous', fr: 'Oui, au Québec. Nous, on apprend !', en: "Yes, in Quebec. We're learning!", tip: '« On » = we, in everyday speech: « on apprend » = we\'re learning.' },
@@ -2283,7 +2315,8 @@ const LESSONS = [
     ],
 
     cards: [
-      { emoji: '🐶', en: 'Your dog is cute!', fr: 'Il est mignon, votre chien !', hint: 'eel ay mee-NYOHN, VOTR SHYAN' },
+      { emoji: '🐩', en: 'Thank you so much for looking after her!', fr: "Merci mille fois de l'avoir gardée !", hint: 'mair-SEE meel FWAH duh lah-VWAHR gar-DAY', tip: '« La » = her, so « gardée » takes an e. Bernard said it with her name: « d\'avoir gardé notre petite Cliquot ».' },
+      { emoji: '💛', en: 'The pleasure was all ours!', fr: 'Tout le plaisir était pour nous !', hint: 'too luh play-ZEER ay-TAY poor NOO', tip: 'Just one person? « Tout le plaisir était pour moi ! »' },
       { emoji: '🏖️', en: 'Are you on holiday?', fr: 'Vous êtes en vacances ?', hint: 'vooz ET ahn vah-KAHNSS' },
       { emoji: '👨‍👩‍👧‍👦', en: 'We have two children', fr: 'Nous avons deux enfants.', hint: 'nooz ah-VOHN duhz ahn-FAHN' },
       { emoji: '💼', en: "What do you do for work, if it's not too personal?", fr: "Vous travaillez dans quoi, si ce n'est pas indiscret ?", hint: 'voo trah-vah-YAY dahn KWAH, see suh nay pah zan-dee-SKRAY' },
@@ -2303,14 +2336,20 @@ const LESSONS = [
         prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
         { t: 'Oui, nous venons du Canada.', why: 'Yes, and where you\'re from: the perfect follow-up.' },
         { t: 'Je préfère le rosé.', why: 'That answers « Vous aimez le champagne ? ».' },
-        { t: 'Il est mignon, votre chien !', why: 'That\'s how YOU started the chat.' },
+        { t: 'Tout le plaisir était pour nous !', why: 'That answers their thanks for looking after Cliquot, not this question.' },
       ], answer: 'Oui, nous venons du Canada.' },
       { type: 'choice', prompt: '« Si ce n\'est pas indiscret… »', en: 'What does Bernard mean?', options: [
         { t: "If it's not too personal…", why: 'A polite softener before a personal question.' },
         { t: "If you don't mind the noise…", why: 'Noise is « le bruit ».' },
         { t: "If you're not in a hurry…", why: 'That would be « si vous n\'êtes pas pressés ».' },
       ], answer: "If it's not too personal…" },
-      { type: 'tap', prompt: 'Touchez le chien.', en: 'Tap the right thing in the picture.', answer: 'chien', why: 'Le chien: Biscuit, the best way to start a conversation.' },
+      { type: 'tap', prompt: 'Touchez la laisse.', en: 'Tap the right thing in the picture.', answer: 'laisse', why: 'La laisse: Cliquot\'s pink leash, on the table. She\'s going home!' },
+      { type: 'listen', who: 'bernard', reply: true, line: "Merci mille fois d'avoir gardé notre petite Cliquot !", lineEn: 'A thousand thanks for looking after our little Cliquot!',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Tout le plaisir était pour nous !', why: 'The pleasure was all ours: the warm reply to big thanks.' },
+        { t: 'Je vous en prie, bonne nuit !', why: '« Je vous en prie » works for a small thanks, but « bonne nuit » is only for bedtime.' },
+        { t: "Ce n'est pas notre chien !", why: 'True, she isn\'t, but they just said so themselves: answer their thanks.' },
+      ], answer: 'Tout le plaisir était pour nous !' },
       { type: 'listen', who: 'monique', line: 'Trois, et cinq petits-enfants !', lineEn: 'Three, and five grandchildren!',
         prompt: 'How many grandchildren?', en: 'Écoutez · listen first, then choose.', options: [
         { t: 'Five', why: '« Cinq petits-enfants ». Three is how many children they have.' },
@@ -2322,10 +2361,11 @@ const LESSONS = [
         { t: "J'aime bien", why: 'I quite like it: « bien » actually makes « aimer » weaker!' },
         { t: "Je n'aime pas trop", why: "I don't really like it." },
       ], answer: "J'adore" },
-      { type: 'order', prompt: 'Your dog is cute!', en: 'Tap the words in order.', words: ['Il', 'est', 'mignon,', 'votre', 'chien', '!'], why: '« Il est mignon » (he is cute) + « votre chien » (your dog): French often names the thing at the end.',
+      { type: 'order', prompt: 'The pleasure was all ours!', en: 'Tap the words in order.', words: ['Tout', 'le', 'plaisir', 'était', 'pour', 'nous !'], why: '« Tout le plaisir » (all the pleasure) + « était » (was) + « pour nous » (for us).',
         hints: [
-          { about: ['Il', 'est', 'mignon,'], t: 'Start with « Il est mignon »: he\'s cute.' },
-          { about: ['votre', 'chien', '!'], t: 'Then say who: « votre chien » (your dog).' },
+          { about: ['Tout', 'le', 'plaisir'], t: '« Tout » (all) comes before « le plaisir »: « tout le plaisir », like "all the pleasure".' },
+          { about: ['était'], t: '« Était » = was, from « être ».' },
+          { about: ['pour', 'nous !'], t: 'It ends with who it was for: « pour nous » (for us).' },
         ] },
       { type: 'choice', prompt: 'Monique and Bernard give their first names. You say…', en: 'Tu or vous?', options: [
         { t: 'Keep « vous » until they suggest « tu »', why: 'First names and « vous » go together happily in France.' },
@@ -2347,7 +2387,7 @@ const LESSONS = [
     ],
 
     sayIt: [
-      { fr: 'Bonsoir ! Il est mignon, votre chien !', en: 'Good evening! Your dog is cute!', hint: 'bohn-SWAHR! eel ay mee-NYOHN, VOTR SHYAN' },
+      { fr: 'Tout le plaisir était pour nous !', en: 'The pleasure was all ours!', hint: 'too luh play-ZEER ay-TAY poor NOO' },
       { fr: 'Oui, nous venons du Canada.', en: "Yes, we're from Canada.", hint: 'WEE, noo vuh-NOHN dü kah-nah-DAH' },
       { fr: 'Nous avons deux enfants. Et vous ?', en: 'We have two children. And you?', hint: 'nooz ah-VOHN duhz ahn-FAHN. ay VOO' },
       { fr: "J'adore ! Et je préfère le rosé.", en: 'I love it! And I prefer the rosé.', hint: 'zhah-DOR! ay zhuh pray-FAIR luh roh-ZAY' },
@@ -2363,6 +2403,8 @@ const LESSONS = [
     week: 11, unlock: '2027-03-12T07:00:00', scene: 'concierge', music: 'accordion',
     titleFr: 'Le concierge', titleEn: 'Booking with the concierge',
     dialogueView: { x: 280, y: 130, w: 720, h: 450 },
+    // v1.136: Cliquot on the marble floor between J and Julien's desk; S & J on her left; in through the open door
+    cliquot: { x: 640, ground: 565, size: 100, sj: 'left', from: 'left' },   // ground < 580: the dialogue view's bottom edge
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: telephone, sonnette, depliants, horloge
       { id: 'concierge', fr: 'le concierge', en: 'the concierge', hint: 'luh kohn-SYAIRZH', tip: 'Julien: hotel staff give their first name. He books tables, taxis and tours: ask him anything.', link: { fr: 'Bonjour, Julien. Vous pouvez nous aider ?', en: 'Hello, Julien. Can you help us?' } },
@@ -2392,6 +2434,11 @@ const LESSONS = [
       { who: 'concierge', fr: 'À quelle heure ?', en: 'At what time?', pose: { concierge: 'hello' } },
       { who: 'vous', fr: 'À neuf heures et demie.', en: 'At half past nine.', tip: '« Et demie » = half past. You could also say « neuf heures trente ».' },
       { who: 'concierge', fr: "Parfait. Le taxi vous attendra devant l'hôtel à neuf heures et demie.", en: 'Perfect. The taxi will wait for you in front of the hotel at half past nine.', tip: '« Devant » = in front of.' },
+      // v1.136: Cliquot (DESIGN.md arc). Lead-in "she's adopted us" (Josiane's words in 10, now in their mouth).
+      // NO vet reading her chip (the user, 15 Dec: it would solve the mystery too early): Julien asks around instead,
+      // which sets up Lesson 15, where the barman recognises her collar.
+      { who: 'vous', fr: "Et cette petite chienne… Elle nous a adoptés ! Vous pouvez nous aider à trouver son maître ?", en: "And this little dog… She's adopted us! Can you help us find her owner?", pose: { cliquot: 'stranger' }, tip: 'Josiane said « Elle VOUS a adoptés »; about yourselves it\'s « Elle NOUS a adoptés ». « Son maître » = her owner: Henri\'s word in Lesson 7. « Aider à » + verb = help to: « aider à trouver ».' },
+      { who: 'concierge', fr: "Bien sûr ! Je vais demander dans le village. Quelqu'un la connaît sûrement !", en: "Of course! I'll ask around the village. Someone's sure to know her!", pose: { cliquot: 'sj' }, tip: '« Je vais demander » = I\'m going to ask: « aller » + a verb is the easy way to talk about the future. « Sûrement » = surely, certainly.' },
       { who: 'vous', fr: 'Merci beaucoup, vous êtes très gentil !', en: "Thank you so much, you're very kind!", pose: { sj: 'merci' }, tip: 'A tip isn\'t expected; a few euros (or €10–20 in an expensive hotel) if he got you a hard-to-get table.' },
     ],
 
@@ -2404,6 +2451,7 @@ const LESSONS = [
       { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER' },
       { emoji: '📒', en: "It's booked", fr: "C'est noté.", hint: 'say noh-TAY' },
       { emoji: '🙏', en: "You're very kind", fr: 'Vous êtes très gentil.', hint: 'vooz ET tray zhahn-TEE', tip: 'To a woman: « très gentille » (zhahn-TEE-yuh).' },
+      { emoji: '🐩', en: "She's adopted us!", fr: 'Elle nous a adoptés !', hint: 'el nooz ah ah-dop-TAY', tip: 'The s of « nous » joins on: nooz-ah. And Julien\'s promise: « Je vais demander dans le village. »' },
     ],
 
     quiz: [
@@ -2856,7 +2904,7 @@ const PHRASE_CATS = {
       'Nous arrivons le jeudi dix-sept juin.', 'Quel est votre numéro de téléphone ?'] },
     { id: 'bavarder', fr: 'On bavarde', en: 'Small talk', list: [
       'Nous venons du Canada.', "C'est notre premier séjour en Champagne.", 'On le fête en avance !',
-      'Je lève mon verre à Stephanie !', 'Bonsoir ! Il est mignon, votre chien !', 'Oui, nous venons du Canada.',
+      'Je lève mon verre à Stephanie !', 'Tout le plaisir était pour nous !', 'Oui, nous venons du Canada.',
       'Nous avons deux enfants. Et vous ?', "J'adore ! Et je préfère le rosé.", 'Vos vignes sont magnifiques !'] },
     { id: 'sante', fr: 'La santé', en: 'Health', list: [
       "J'ai mal à la tête.", 'Vous avez quelque chose contre le mal de tête ?', 'Je suis allergique à la pénicilline.',

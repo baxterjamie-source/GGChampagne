@@ -129,7 +129,8 @@ const Cliquot = (() => {
   }
 
   /* ---- in a lesson scene (SVG, viewBox 0 0 1000 625; v1.126) ----
-     A lesson opts in with `cliquot: { x, ground, size, sj: 'left' | 'right', from: 'left' | 'right' }` in lesson_data.js:
+     A lesson opts in with `cliquot: { x, ground, size, sj: 'left' | 'right', from: 'left' | 'right' | 'none' }` in lesson_data.js
+     ('none', v1.138: already there, curled up, no entrance):
      where she sits (viewBox units: her centre, her feet, the 512² picture's size), which side S & J are on, and which
      edge she trots in from. Each time the lesson opens she trots in, does one trick, then sits facing S & J.
      Dialogue lines turn her with pose: { cliquot: 'stranger' } (she stands and looks at whoever they're asking) or
@@ -181,7 +182,9 @@ const Cliquot = (() => {
     const { opt } = st, size = opt.size, sjLeft = opt.sj !== 'right';
     const toSJ = !sjLeft, toStranger = sjLeft;   // flip (face right) when the one she looks at is on the right
     let pose = 'sit', x = opt.x, hop = 0, tilt = 0, flip = toSJ;
-    const ENTER = 0.6, WALK = 2.2, TRICK = 2.2, SIT = 5, PERK = 1.8;
+    // v1.138: from: 'none' = she's already there when the scene opens (curled on the bed in Lesson 16): no trot, no trick
+    const still = opt.from === 'none';
+    const ENTER = still ? 0 : 0.6, WALK = still ? 0 : 2.2, TRICK = still ? 0 : 2.2, SIT = still ? 0 : 5, PERK = 1.8;
     if (t < ENTER) { st.im.style.display = st.shadow.style.display = 'none'; st.hitG.classList.add('off'); return; }
     st.im.style.display = st.shadow.style.display = '';
     st.hitG.classList.remove('off');
