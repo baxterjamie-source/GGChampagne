@@ -120,6 +120,7 @@ const LESSONS = [
     week: 1, unlock: '2027-01-01T07:00:00', scene: 'restaurant', music: 'accordion',
     titleFr: 'Au restaurant', titleEn: 'Menus, the bill and the bathroom',
     dialogueView: { x: 110, y: 150, w: 720, h: 450 },
+    cliquot: { x: 628, ground: 606, size: 118, sj: 'left', from: 'right' },   // v1.127: between J's chair and Henri
 
     // a cosy village restaurant at night: each thing linked to a restaurant phrase. The scene shows the meal
     // (the menus, the bill and the card machine appear in the dialogue instead)
@@ -148,6 +149,9 @@ const LESSONS = [
       { who: 'serveur', fr: 'La potée champenoise, sans hésiter !', en: 'The potée champenoise, without a doubt!', tip: 'La potée champenoise: the region\'s hearty stew of pork, sausage, cabbage and vegetables.' },
       { who: 'vous', fr: "Alors deux potées, s'il vous plaît !", en: 'Two potées then, please!' },
       { who: 'serveur', fr: 'Voilà. Bon appétit !', en: 'Here you are. Enjoy your meal!', pose: { sj: 'meal', serveur: 'bow' }, tip: 'Reply with a simple « Merci ! ».' },
+      // v1.127: Cliquot (DESIGN.md): the little poodle from the terrace has followed them in
+      { who: 'vous', fr: 'Encore elle ! Elle est à qui, cette petite chienne ?', en: 'Her again! Whose is this little dog?', pose: { cliquot: 'stranger' }, tip: '« Être à… » = to belong to: « Elle est à qui ? » = whose is she? « C\'est à moi » = it\'s mine. A female dog is « une chienne ».' },
+      { who: 'serveur', fr: "Je ne sais pas, madame… mais elle aime la potée !", en: "I don't know, madam… but she likes the potée!", pose: { cliquot: 'sj' }, tip: 'Dogs are welcome in most French restaurants, as long as they stay quietly under the table.' },
       { who: 'vous', fr: 'Excusez-moi, où sont les toilettes ?', en: 'Excuse me, where are the toilets?' },
       { who: 'serveur', fr: 'Au fond, à droite.', en: 'At the back, on the right.', tip: 'Look at the picture: the door at the back, on the right!' },
       { who: 'vous', fr: "Tout était délicieux ! L'addition, s'il vous plaît.", en: 'Everything was delicious! The bill, please.' },
@@ -170,6 +174,7 @@ const LESSONS = [
       { emoji: '🧾', en: 'The bill, please', fr: "L'addition, s'il vous plaît.", hint: 'lah-dee-SYOHN, seel voo PLAY', tip: 'The waiter won\'t bring it until you ask: rushing you would be rude.' },
       { emoji: '💳', en: 'By card. Can you bring the machine?', fr: 'Par carte. Vous pouvez apporter la machine ?', hint: 'par KART. voo poo-VAY ah-por-TAY lah mah-SHEEN' },
       { emoji: '☀️', en: 'Can we sit outside?', fr: "On peut s'asseoir en terrasse ?", hint: 'ohn puh sah-SWAHR ahn teh-RASS' },
+      { emoji: '🐩', en: 'Whose is she?', fr: 'Elle est à qui ?', hint: 'el ay tah KEE', tip: 'Works for anything: « C\'est à qui, ce sac ? » = whose bag is this? The answer: « C\'est à moi ! »' },
     ],
 
     quiz: [
