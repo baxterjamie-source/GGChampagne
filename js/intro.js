@@ -646,6 +646,11 @@ const FORK_FACES = frontCloseShot({ dur: 0.85, img: 'carFront', light: 0.18, mat
 // continue flight". v1.143 had put the 3 s hold at the start of shot 16 instead, on top of shot 15's 5 s.
 const LANDSCAPE_DUR = 3;   // shot 15 (tweak bar numbering), inside the car looking at the view
 const DOLLY_AT = 0.1;      // shot 16 starts its dolly out of the car this soon (3.1 s after shot 15 began)
+// v1.146 (the user, 15 Dec): "play the accordion music fade in at shot 16 at 1s and fade out just before Cliquot makes
+// her entrance". The 30 s track (the lessons' accordion.mp3) plays from shot 16 at `in` and fades out over `fade` s
+// from shot 17 'toast' at `out`; Cliquot starts trotting in at 6.3 s of that shot (cliquot.js), so it's gone by then.
+// Timed on the film's clock (so ?tweak's pause holds it); Passer/stopAll stops it. vol 0.5 ≈ the jet's loudness.
+const ACCORDION = { in: 1, fadeIn: 2, out: 4.1, fade: 2, vol: 0.5 };
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
     // (its clock follows the video, which pauses during the cut-away at 4.8 s, so it really runs EARTH_DUR + CUT.dur)
@@ -965,7 +970,7 @@ const SHOTS = [
   },
   { // 14. Inside: the champagne landscape, a muddy grass track, a church… and a rainbow
     name: 'inside-landscape', dur: LANDSCAPE_DUR,
-    enter: S => { SFX.setRain(0); SFX.sparkle(); },
+    enter: S => { SFX.setRain(0); },   // v1.146: no sparkle chime (the user: "remove all tinkles")
     draw: insideShot({
       dur: LANDSCAPE_DUR, speed: 0, cabin: 'inHands', light: 1.6, rain: 0, hazeMax: 0.4, refill: 0, wipers: false,   // inHands: holding hands (Batch 3)
       outside: (ctx, t, dt, S, L) => {
@@ -989,6 +994,7 @@ const SHOTS = [
     draw: (ctx, t0, dt, S, L) => {
       const t = Math.max(0, t0 - DOLLY_AT);
       const T = L.title;
+      once(L, 'accordion', t0 >= ACCORDION.in, () => SFX.loop('accordion', ACCORDION.vol, ACCORDION.fadeIn));
       // the camera pulls back from the windscreen framing to the whole panorama
       const zk = U.ease(U.clamp(t / 2.6));
       const pz = 1.03 + U.easeOut(U.clamp(t / 9)) * 0.08;
@@ -1001,7 +1007,6 @@ const SHOTS = [
       // title
       const tt = t - 2.3;
       if (tt > 0) {
-        once(L, 'chime', true, () => SFX.sparkle());
         drawTitle(ctx, T, tt, -300 + ((tt - 2.2) % 5) * 700);
         // the "!" is a bottle of Veuve
         const b = T.bottle, appear = U.clamp((tt - T.count * 0.065) / 0.6);
@@ -1030,6 +1035,7 @@ const SHOTS = [
     name: 'toast', fy: 0.95, dur: 5.5, hold: true,
     enter: S => { setTimeout(() => SFX.clink(), 1900); },
     draw: (ctx, t, dt, S, L) => {
+      once(L, 'accordionOut', t >= ACCORDION.out, () => SFX.stopLoop('accordion', ACCORDION.fade));   // gone before Cliquot
       drawCover(ctx, A.panoF || A.pano, 1.18, 0.6, 0.75);
       drawRainbow(ctx, 1 - U.seg(t, 5.0, 7.5), 1200, 800, 600);          // fades away as the menu comes up
       drawRisingBubbles(ctx, t + 9, 34, 0.9);

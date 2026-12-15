@@ -116,6 +116,7 @@ function loadVideos() {
 const SOUND_FILES = {
   idle: 'car-tractor-idling.mp3',
   jet: 'commercial_jet.mp3',        // v1.42: the Earth fly-over (louder during the cut-away beside the plane)
+  accordion: 'accordion.mp3',       // v1.146: the film's last stretch, shot 16 + 1 s until just before Cliquot trots in (intro.js ACCORDION)
   bark: 'bark.mp3',                 // v1.128: Cliquot's little bark (cliquot.js). v1.140: the user's recording (0.35 s) is in reveal_app\sounds\.
 };
 const RAW = {};   // HTMLImageElements

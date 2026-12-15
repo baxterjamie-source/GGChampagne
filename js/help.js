@@ -282,8 +282,11 @@ const Help = (() => {
     if (fb || !document.querySelector('#menu.active')) return;
     const box = el('div', 'guide-float'); box.setAttribute('role', 'button'); box.setAttribute('aria-label', 'Débouchez-moi · uncork me: how this app works'); box.tabIndex = 0;
     const cv = el('canvas', 'guide-float-cv'); cv.width = 600; cv.height = 800;
-    const hint = el('span', 'guide-float-hint', 'Tap ×4');
-    box.append(cv, hint);
+    // v1.147 (the user, 15 Dec): no « Tap ×4 » label any more ("let the user figure it out"); instead a finger points
+    // at the bottle for ~2 s once it has floated in, then fades away for good (CSS .guide-finger)
+    const finger = el('span', 'guide-finger', '👈'); finger.setAttribute('aria-hidden', 'true');
+    finger.addEventListener('animationend', () => finger.remove());
+    box.append(cv, finger);
     document.querySelector('#menu').append(box);
     const base = makeOpenBottle(), x = cv.getContext('2d');
     let taps = 0, lift = 0, target = 0, gone = false;
@@ -304,7 +307,6 @@ const Help = (() => {
       if (taps < 4) {
         cv.classList.add('tap' + taps); target = [0, 3, 7, 13][taps];
         SFX.tick(0.08 + taps * 0.05); SFX.hiss(taps); if (navigator.vibrate) navigator.vibrate(12 * taps);
-        hint.textContent = ['', 'Tap ×3', 'Tap ×2', 'One more!'][taps];
         return;
       }
       gone = true; draw();

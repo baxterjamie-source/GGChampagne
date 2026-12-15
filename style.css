@@ -933,8 +933,19 @@ html, body {
 .guide-float-cv.tap1 { --amp: 1;   animation: jostle .45s ease-out, tremble .16s linear .45s infinite; }
 .guide-float-cv.tap2 { --amp: 2;   animation: jostle .5s ease-out,  tremble .11s linear .5s infinite; }
 .guide-float-cv.tap3 { --amp: 3.4; animation: jostle .55s ease-out, tremble .07s linear .55s infinite; }
-.guide-float-hint { position: absolute; left: 72%; top: 30%; white-space: nowrap;
-  font: 700 .72rem var(--sans); color: var(--black); background: var(--gold-hi); padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+/* v1.147: the finger that points at it for ~2 s (after the 1.1 s float in), then fades away; never blocks a tap */
+.guide-finger { position: absolute; left: 78%; top: 38%; font-size: 2.4rem; line-height: 1; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.guide-float.in .guide-finger { animation: finger-cue 2.6s ease 1.2s forwards; }
+@keyframes finger-cue {
+  0% { opacity: 0; transform: translateX(14px); }
+  12% { opacity: 1; transform: translateX(0); }
+  30% { transform: translateX(-6px); } 45% { transform: translateX(0); }
+  60% { transform: translateX(-6px); } 75% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) { .guide-float.in .guide-finger { animation-name: finger-cue-still; } }
+@keyframes finger-cue-still { 0%, 100% { opacity: 0; } 12%, 75% { opacity: 1; } }
 @keyframes guide-hover { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
 .guide-pop { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 70; pointer-events: none; }
 /* the guide: large, over the menu, not full screen */
