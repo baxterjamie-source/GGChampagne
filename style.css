@@ -219,6 +219,20 @@ html, body {
    v1.85: five again (Notez-le ! now lives inside Le voyage): 3 + 2 from 560 px, five in a row from 760 px */
 @media (min-width: 760px) { .menu-cards { max-width: 980px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } }
 @media (min-width: 760px) and (max-width: 1000px) { .menu-cards .card { padding: 12px; } .menu-cards .card-title { font-size: 1rem; } }
+/* v1.124: a phone held upright (main.js placeMenu adds .stacked and --pic-top, the top of the picture): « Cette semaine »
+   and « Leçon de français » move up into the black space above the picture, side by side, their bottoms just above it;
+   the other three share one row at the bottom, so less of the picture (S & J, Cliquot) is covered */
+#menu.stacked .menu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#menu.stacked .menu-cards .card-reveal, #menu.stacked .menu-cards .card-french {
+  position: absolute; top: calc(var(--pic-top) - 10px); transform: translateY(-100%);
+  width: calc(50% - 22px);
+}
+#menu.stacked .menu-cards .card-reveal { left: 16px; }
+#menu.stacked .menu-cards .card-french { right: 16px; }
+#menu.stacked .menu-cards .card-reveal:hover, #menu.stacked .menu-cards .card-french:hover,
+#menu.stacked .menu-cards .card-reveal:focus-visible, #menu.stacked .menu-cards .card-french:focus-visible { transform: translateY(calc(-100% - 2px)); }
+#menu.stacked .menu-cards .card { padding: 12px; }
+#menu.stacked .menu-cards .card-title { font-size: 1rem; }
 /* the version, small and faint in the bottom right corner; bump it with every push so it's easy to see on the phone
    whether the new build has loaded. v1.58 (the user): on every screen, fixed, over everything, the number only */
 .ver {

@@ -28,6 +28,19 @@ function resize() {
   const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
   stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
   $('#rotate-hint').hidden = !(Intro.running && !Intro.menuShown && h > w);
+  placeMenu();
+}
+/* v1.124 (the user: "on my phone, in portrait mode, the menu buttons block the main image (and Cliquot) while there is
+   unused space above the picture, so lets move the top two buttons above the picture"): where the film frame sits on
+   screen, with the same fill as mode.frame below. When there's room for a row of cards between the round buttons at
+   the top and the picture, #menu gets .stacked and the first two cards sit there, just above the picture (style.css). */
+function placeMenu() {
+  const m = $('#menu'); if (!m) return;
+  const cw = stage.clientWidth || innerWidth, ch = stage.clientHeight || innerHeight;
+  const sc = cw / ch >= W / H ? cw / W : Math.min(ch / H, (cw / W) * 1.25), spare = ch - H * sc;
+  const top = spare > 0 ? spare / 2 : 0;
+  m.style.setProperty('--pic-top', top + 'px');
+  m.classList.toggle('stacked', ch > cw && top >= 175);   // round buttons ~60 px + a row of cards ~110 px
 }
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 250));
@@ -297,6 +310,7 @@ function showMenu() {
   $('#skip').hidden = true; $('#rotate-hint').hidden = true; $('#intro-pause').hidden = true;
   const m = $('#menu');
   m.classList.add('active'); m.classList.remove('standalone');
+  placeMenu();
   requestAnimationFrame(() => m.classList.add('shown'));
   updateNextReveal();
   Help.menuShown();   // v1.81: the first time, a bottle floats beside S & J; uncorking it opens « Comment ça marche ? »

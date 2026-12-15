@@ -1037,7 +1037,9 @@ const SHOTS = [
       // beside S & J (the user's arrow on images/screenshots/miniature_poodle_first_appearance.jpg), a step behind them
       // well behind them, so smaller (the user, 14 Dec: "a little too big, perspective would make her smaller": 0.25 -> 0.17)
       // and higher; drawn before them so they'd overlap her, not the other way round
-      if (typeof Cliquot !== 'undefined') Cliquot.drawMenu(ctx, t, { x: 560 - w * 0.45, ground: Y - h * 0.3, size: h * 0.17 });
+      // (v1.124, the user: "move Cliquot back a bit on that flat spot because the menu blocks her in landscape mode":
+      //  further up the verge, so higher on screen, and a touch smaller again)
+      if (typeof Cliquot !== 'undefined') Cliquot.drawMenu(ctx, t, { x: 560 - w * 0.48, ground: Y - h * 0.4, size: h * 0.15 });
       const intro = U.easeOut(U.clamp(t / 0.9));
       const nod =Math.sin(t * 2.4) * 0.012 * U.clamp(t - 0.8) * Math.exp(-Math.max(0, t - 3) * 0.4);
       ctx.save();
