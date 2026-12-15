@@ -1446,6 +1446,8 @@ const LESSONS = [
     week: 9, unlock: '2027-02-26T07:00:00', scene: 'tourisme', music: 'accordion',
     titleFr: "À l'office de tourisme", titleEn: 'Numbers, prices and times',
     dialogueView: { x: 150, y: 94, w: 850, h: 531 },
+    // v1.134: Cliquot on the floorboards between J and Lucas's desk; S & J on her left; she follows them in from the door
+    cliquot: { x: 560, ground: 600, size: 105, sj: 'left', from: 'left' },
 
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: horloge, tableau, porte
       { id: 'conseiller', fr: 'le conseiller', en: 'the adviser', hint: 'luh kohn-say-YAY', tip: 'From « conseiller », to advise. A woman is « la conseillère ».', link: { fr: 'Bonjour ! Je peux vous aider ?', en: 'Hello! Can I help you?' } },
@@ -1473,6 +1475,9 @@ const LESSONS = [
       { who: 'conseiller', fr: "C'est le zéro trois, cinquante-trois, zéro un, quarante-deux, dix-sept.", en: "It's 03 53 01 42 17.", tip: 'Numbers come in pairs, quickly. That\'s hard to catch for anyone.' },
       { who: 'vous', fr: "Pardon, je n'entends pas très bien. Vous pouvez me l'écrire ?", en: "Sorry, I don't hear very well. Could you write it down for me?", pose: { sj: 'ecrire' }, tip: '« Me l\'écrire » = write it for me. A pen and paper beat any amount of repeating.' },
       { who: 'conseiller', fr: "Bien sûr ! Je vous l'écris.", en: "Of course! I'll write it down for you.", pose: { conseiller: 'ecrire' } },
+      // v1.134: Cliquot (DESIGN.md arc). Lead-in "not ours" (the user: vary the lead-in each time); Lucas is still writing
+      { who: 'vous', fr: "Autre chose : nous avons trouvé un chien perdu. Ce n'est pas notre chien !", en: "One more thing: we've found a lost dog. She's not our dog!", pose: { cliquot: 'stranger' }, tip: '« Nous avons trouvé » = we found / we\'ve found: « avoir » + « trouvé ». « Notre » = our: Henri said « ce n\'est pas MON chien », and now it\'s « pas NOTRE chien ».' },
+      { who: 'conseiller', fr: "Pauvre petite ! Je mets une affiche : « Chien trouvé » !", en: 'Poor little thing! I\'ll put up a poster: "Dog found"!', pose: { cliquot: 'sj' }, tip: '« Une affiche » = a poster or notice. Look for « chien perdu » (lost dog) and « chien trouvé » (found dog) on boards in shops and town halls.' },
       { who: 'vous', fr: "Merci ! Et quelle heure est-il, s'il vous plaît ?", en: 'Thank you! And what time is it, please?' },
       { who: 'conseiller', fr: 'Il est quatre heures moins le quart. Voilà le dépliant, et bonne visite !', en: "It's a quarter to four. Here's the leaflet, and enjoy your visit!", pose: { conseiller: 'depliant' }, tip: 'Look at the clock: « moins le quart » = a quarter to.' },
       { who: 'vous', fr: 'Parfait, merci beaucoup ! À jeudi !', en: 'Perfect, thank you very much! See you on Thursday!', pose: { sj: 'merci' }, tip: '« À jeudi ! » = see you Thursday! Works with any day: « À samedi ! »' },
@@ -1486,6 +1491,7 @@ const LESSONS = [
       { emoji: '🔢', en: '70, 80, 90', fr: 'Soixante-dix, quatre-vingts, quatre-vingt-dix', hint: 'swah-sahnt-DEESS, katr-VAN, katr-van-DEESS', tip: 'Literally sixty-ten, four-twenties, four-twenty-ten! (Belgium and Switzerland say « septante » and « nonante ».)' },
       { emoji: '📞', en: 'What is your phone number?', fr: 'Quel est votre numéro de téléphone ?', hint: 'kel ay VOTR nü-may-ROH duh tay-lay-FON' },
       { emoji: '✍️', en: 'Could you write it down for me?', fr: "Vous pouvez me l'écrire ?", hint: 'voo poo-VAY muh lay-KREER', tip: 'Perfect for prices, times and phone numbers.' },
+      { emoji: '🐩', en: "We've found a lost dog", fr: 'Nous avons trouvé un chien perdu.', hint: 'nooz ah-VOHN troo-VAY uhn SHYAN pair-DÜ', tip: 'The s of « nous » joins on: nooz-ah-VOHN. Still no owner… someone in Champagne must know her!' },
       { emoji: '🗓️', en: 'We arrive on Thursday 17 June', fr: 'Nous arrivons le jeudi dix-sept juin.', hint: 'nooz ah-ree-VOHN luh zhuh-DEE dee-SET ZHWAN', tip: 'Dates: « le » + day + number + month. No capitals on days or months.',
         alts: [
           { t: 'Nous arrivons le mardi dix-sept juin.', why: '« Mardi » = Tuesday. Thursday is « jeudi ».' },
