@@ -1139,9 +1139,10 @@ const Lessons = (() => {
   }
   function openFromMenu() { const l = current(); if (!l) return false; open(l); return true; }
   function menuLabel() {
-    const n = pending().length, l = current();
-    if (!l) return 'First lesson on Christmas Day';
-    return `Leçon ${l.week}${n ? ` · ${n} à dire` : ''}`;
+    // v1.149 (the user: "why does lecon de francaise have lecon 22 underneath?, change to a brief tag line"):
+    // was « Leçon N · n à dire » (the latest unlocked lesson, so 22 under ?preview)
+    if (!current()) return 'First lesson on Christmas Day';
+    return 'Ready to chat like a local in June';   // (« week by week » is already on two other cards)
   }
 
   // finished = the quiz was done (it leads straight into À dire, the last step); used by the « Leçon de français » list

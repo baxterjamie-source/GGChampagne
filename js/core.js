@@ -532,10 +532,12 @@ const SFX = {
     // v1.34 (the user): no birdsong while reading or using the new screens, however they were opened
     // (from the menu, or straight from an email link)
     if (document.querySelector('#history.active, #ratings.active, #tripmap.active, #follow.active')) return;
+    if (this.hush) return;               // v1.148: none while the film's accordion plays (intro.js ACCORDION)
     const t = this.t + when;
     const base = 2600 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 4);
     for (let i = 0; i < n; i++) {
-      const o = this.ctx.createOscillator(), g = this.env(0.06, 0.01, 0.08, t + i * 0.11);
+      // v1.148 (the user, 15 Dec: "the birds are too loud"): 0.06 → 0.035
+      const o = this.ctx.createOscillator(), g = this.env(0.035, 0.01, 0.08, t + i * 0.11);
       o.frequency.setValueAtTime(base, t + i * 0.11);
       o.frequency.exponentialRampToValueAtTime(base * (Math.random() > .5 ? 1.5 : 0.7), t + i * 0.11 + 0.08);
       this.chain(o, g); o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.12);
@@ -543,6 +545,7 @@ const SFX = {
   },
   // v1.28 (the user): the menu's ♪ button turns the ambient birdsong off and on; remembered on the phone
   ambientOff: (() => { try { return localStorage.getItem('gg.ambient') === 'off'; } catch { return false; } })(),
+  hush: false,   // v1.148: true while the film's accordion plays: no chirps at all (set by intro.js)
   birdsGap: 0,   // the gap of the birdsong that was last asked for (0 = none), to restart it when sound comes back on
   setAmbient(on) {
     this.ambientOff = !on;
@@ -644,7 +647,7 @@ const SFX = {
   },
   stopAll() {
     if (!this.ctx) return;
-    this.setRain(0); this.setEngine(0); this.birds(false);
+    this.setRain(0); this.setEngine(0); this.birds(false); this.hush = false;
     Object.keys(this.loops).forEach(k => this.stopLoop(k, 0.3));
   },
 };

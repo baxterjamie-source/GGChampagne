@@ -650,7 +650,8 @@ const DOLLY_AT = 0.1;      // shot 16 starts its dolly out of the car this soon 
 // her entrance". The 30 s track (the lessons' accordion.mp3) plays from shot 16 at `in` and fades out over `fade` s
 // from shot 17 'toast' at `out`; Cliquot starts trotting in at 6.3 s of that shot (cliquot.js), so it's gone by then.
 // Timed on the film's clock (so ?tweak's pause holds it); Passer/stopAll stops it. vol 0.5 ≈ the jet's loudness.
-const ACCORDION = { in: 1, fadeIn: 2, out: 4.1, fade: 2, vol: 0.5 };
+// v1.148 (the user): vol +10 % (0.5 → 0.55), and no birdsong at all from its start until its fade is done (SFX.hush).
+const ACCORDION = { in: 1, fadeIn: 2, out: 4.1, fade: 2, vol: 0.55 };
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
     // (its clock follows the video, which pauses during the cut-away at 4.8 s, so it really runs EARTH_DUR + CUT.dur)
@@ -994,7 +995,7 @@ const SHOTS = [
     draw: (ctx, t0, dt, S, L) => {
       const t = Math.max(0, t0 - DOLLY_AT);
       const T = L.title;
-      once(L, 'accordion', t0 >= ACCORDION.in, () => SFX.loop('accordion', ACCORDION.vol, ACCORDION.fadeIn));
+      once(L, 'accordion', t0 >= ACCORDION.in, () => { SFX.hush = true; SFX.loop('accordion', ACCORDION.vol, ACCORDION.fadeIn); });
       // the camera pulls back from the windscreen framing to the whole panorama
       const zk = U.ease(U.clamp(t / 2.6));
       const pz = 1.03 + U.easeOut(U.clamp(t / 9)) * 0.08;
@@ -1033,9 +1034,10 @@ const SHOTS = [
   },
   { // 16. The couple, cheers! Then the menu appears.
     name: 'toast', fy: 0.95, dur: 5.5, hold: true,
-    enter: S => { setTimeout(() => SFX.clink(), 1900); },
+    enter: S => { SFX.hush = true; setTimeout(() => SFX.clink(), 1900); },   // still under the accordion (Intro.go cleared hush)
     draw: (ctx, t, dt, S, L) => {
       once(L, 'accordionOut', t >= ACCORDION.out, () => SFX.stopLoop('accordion', ACCORDION.fade));   // gone before Cliquot
+      once(L, 'birdsBack', t >= ACCORDION.out + ACCORDION.fade, () => { SFX.hush = false; });
       drawCover(ctx, A.panoF || A.pano, 1.18, 0.6, 0.75);
       drawRainbow(ctx, 1 - U.seg(t, 5.0, 7.5), 1200, 800, 600);          // fades away as the menu comes up
       drawRisingBubbles(ctx, t + 9, 34, 0.9);
@@ -1124,6 +1126,7 @@ const Intro = {
     if (prev && prev.leave) prev.leave(this.S, this.L);   // e.g. the Earth video stops when we move on
     this.idx = i; this.t = 0;
     this.L = { fired: {} };
+    SFX.hush = false;                                      // v1.148: only the accordion's shots hush the birds
     const sh = SHOTS[i];
     sh.enter && sh.enter(this.S, this.L);
   },

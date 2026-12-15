@@ -327,13 +327,28 @@ function showMenu() {
 }
 function hideMenu() { const m = $('#menu'); m.classList.remove('active', 'shown'); $('#menu-toast').hidden = true; }
 
+/* v1.149: « Cette semaine »'s icon, a tear-off calendar page in the Clicquot palette showing today's date
+   (orange header with the French month, cream page, black day number, gold binder rings, a pink folded corner). */
+function calendarIcon(d = new Date()) {
+  const mon = d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '').toUpperCase();
+  return `<svg class="cal-ico" viewBox="0 0 32 34" aria-label="${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}">
+    <rect x="1.5" y="4" width="29" height="28.5" rx="4" fill="#FBF5E9" stroke="#121212" stroke-width="1.2"/>
+    <path d="M1.5 8a4 4 0 0 1 4-4h21a4 4 0 0 1 4 4v4.5h-29z" fill="#F2A900" stroke="#121212" stroke-width="1.2"/>
+    <text x="16" y="11.2" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="5.6" fill="#121212" letter-spacing=".3">${mon}</text>
+    <text x="16" y="28.2" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="14" fill="#121212">${d.getDate()}</text>
+    <path d="M24.5 32.5l6-6v2a4 4 0 0 1-4 4z" fill="#F3C6C0" stroke="#121212" stroke-width=".8"/>
+    <rect x="8" y="1.5" width="2.6" height="5.5" rx="1.3" fill="#C9A13B" stroke="#121212" stroke-width=".8"/>
+    <rect x="21.4" y="1.5" width="2.6" height="5.5" rx="1.3" fill="#C9A13B" stroke="#121212" stroke-width=".8"/>
+  </svg>`;
+}
 function daysUntil(d) { return Math.ceil((d - new Date()) / 86400000); }
 function updateNextReveal() {
   $('#next-reveal').textContent = Weekly.menuLabel();
   $('#french-sub').textContent = Lessons.menuLabel();
   $('#history-sub').textContent = History.menuLabel();
   // v1.65 (the user: "use uncork metaphor and imagery throughout"): locked = an upright corked bottle, open = tipped and bubbling
-  $('#reveal-icon').innerHTML = Weekly.current() >= 0 ? Bottle.open() : Bottle.corked();
+  // v1.149 (the user: "we have the same symbol for Le voyage and Cette semaine, how about a calendar for cette semaine?")
+  $('#reveal-icon').innerHTML = calendarIcon();
   // v1.85: « Le voyage » (with « Notez-le ! » inside it) uncorks week by week
   $('#trip-sub').textContent = Ratings.menuLabel();
   $('#trip-icon').innerHTML = Ratings.menuOpen() ? Bottle.open() : Bottle.corked();

@@ -342,6 +342,8 @@ html, body {
 @keyframes cork-jiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .bottle-ico .bub { animation: none; opacity: .8; } }
 .card-icon .bottle-ico { height: 1.6em; }
+.card-icon .cal-ico { height: 1.25em; width: 1.18em; vertical-align: middle; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }   /* v1.149: « Cette semaine » */
+.card-icon .fr-ico { height: 1.25em; width: 1.6em; vertical-align: middle; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }   /* v1.149: « Leçon de français » */
 .wk-soon { font-style: italic; color: var(--gold); opacity: .55; }
 .wk-none { opacity: .3; }
 .wk-reveal { font: italic 700 .98rem var(--serif); color: var(--gold-hi); }
@@ -934,8 +936,8 @@ html, body {
 .guide-float-cv.tap2 { --amp: 2;   animation: jostle .5s ease-out,  tremble .11s linear .5s infinite; }
 .guide-float-cv.tap3 { --amp: 3.4; animation: jostle .55s ease-out, tremble .07s linear .55s infinite; }
 /* v1.147: the finger that points at it for ~2 s (after the 1.1 s float in), then fades away; never blocks a tap */
-.guide-finger { position: absolute; left: 78%; top: 38%; font-size: 2.4rem; line-height: 1; opacity: 0; pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.guide-finger { position: absolute; left: 74%; top: 44%; font-size: 1.2rem;   /* v1.149: half size (the user: "large") */ line-height: 1; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
 .guide-float.in .guide-finger { animation: finger-cue 2.6s ease 1.2s forwards; }
 @keyframes finger-cue {
   0% { opacity: 0; transform: translateX(14px); }
