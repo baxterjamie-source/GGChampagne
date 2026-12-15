@@ -740,6 +740,8 @@ const LESSONS = [
     week: 6, unlock: '2027-02-05T07:00:00', scene: 'hotel', music: 'accordion',
     titleFr: 'À la réception', titleEn: 'Checking in at the hotel',
     dialogueView: { x: 320, y: 185, w: 680, h: 425 },
+    // v1.130: Cliquot on the floor in front of the reception desk, between J and Priya; S & J on her left
+    cliquot: { x: 800, ground: 620, size: 112, sj: 'left', from: 'left' },
 
     // the reception hall: the staircase and the luggage trolley on the left, the desk on the right
     objects: [   // v1.116: find-it words appear in ONE lesson only (FIND_IT_AUDIT.md); swapped out here: chariot, flutes, tapis
@@ -763,6 +765,9 @@ const LESSONS = [
       { who: 'vous', fr: "Oui, c'est ça.", en: "Yes, that's right." },
       { who: 'receptionniste', fr: 'Une coupe de champagne de bienvenue ?', en: 'A welcome glass of champagne?', tip: 'Look at the little table: the flutes are ready!' },
       { who: 'vous', fr: 'Avec plaisir, merci !', en: 'With pleasure, thank you!' },
+      // v1.130: Cliquot (DESIGN.md arc): why she can stay in the room
+      { who: 'vous', fr: 'Et cette petite chienne… Elle est perdue. Les chiens sont acceptés ?', en: "And this little dog… She's lost. Are dogs allowed?", pose: { cliquot: 'stranger' }, tip: '« Perdu » = lost; for a female, « perdue » (it sounds the same). « Accepté » = allowed: « Les chiens sont acceptés ? », and the s of « sont » joins on: sohn-tak-sep-TAY.' },
+      { who: 'receptionniste', fr: 'Oui, les chiens sont les bienvenus ! Pauvre petite…', en: 'Yes, dogs are welcome! Poor little thing…', pose: { cliquot: 'sj' }, tip: 'Many French hotels take dogs, often for a small extra charge, « un supplément ». When booking, look for « animaux acceptés » (pets allowed).' },
       { who: 'vous', fr: 'Le petit-déjeuner est à quelle heure ?', en: 'What time is breakfast?', tip: '« Le petit-déjeuner » = the "little lunch". Lunch is « le déjeuner », dinner « le dîner ».' },
       { who: 'receptionniste', fr: 'De sept heures à dix heures et demie.', en: 'From seven to half past ten.', tip: '« De… à… » = from… to…. « Et demie » = and a half.' },
       { who: 'vous', fr: 'Et quel est le code du wifi ?', en: "And what's the wifi password?", tip: 'Wifi is said « wee-FEE ». The password is « le code » or « le mot de passe ».' },
@@ -781,6 +786,7 @@ const LESSONS = [
       { emoji: '🔑', en: 'Here is your key', fr: 'Voici votre clé.', hint: 'vwah-SEE VOTR KLAY', tip: '« Votre » = your, for one thing. Several keys: « vos clés ».' },
       { emoji: '⬆️', en: 'On the first floor', fr: 'Au premier étage', hint: 'oh pruh-MYAY ay-TAHZH', tip: 'One floor up from the ground floor, « le rez-de-chaussée ».' },
       { emoji: '🥂', en: 'With pleasure!', fr: 'Avec plaisir !', hint: 'ah-VEK play-ZEER', tip: 'A warm way to say yes to any offer.' },
+      { emoji: '🐩', en: 'Are dogs allowed?', fr: 'Les chiens sont acceptés ?', hint: 'lay SHYAN sohn tak-sep-TAY', tip: 'On a door or a website you\'ll see « chiens acceptés » (dogs allowed) or « chiens interdits » (no dogs).' },
     ],
 
     quiz: [
