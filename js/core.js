@@ -554,6 +554,27 @@ const SFX = {
     if (!this.ctx) return;
     clearTimeout(this.birdsTimer);
     if (!on || this.ambientOff) return;
+    /* v1.141 (the user, 15 Dec: "the bird sound(s) on the menu should only fire 3 times randomly over a span of say
+       2 minutes, then never fires again"): the menu's birdsong (gap ≥ 2) is three phrases at random moments in the
+       first two minutes after the menu first comes up, once per visit to the app. A slot that falls while she's on
+       another page is simply skipped; after the third, or after two minutes, the menu stays quiet. The film's
+       birdsong (gap 1) is unchanged. */
+    if (gap >= 2) {
+      const now = Date.now();
+      if (!this.menuBirdTimes) this.menuBirdTimes = [0, 1, 2].map(() => now + 2000 + Math.random() * 118000).sort((a, b) => a - b);
+      const next = () => {
+        this.menuBirdTimes = this.menuBirdTimes.filter(t => t > Date.now());
+        if (!this.menuBirdTimes.length) return;
+        this.birdsTimer = setTimeout(() => {
+          this.menuBirdTimes.shift();
+          const n = 1 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < n; i++) this.chirp(i * (0.5 + Math.random() * 0.6));
+          next();
+        }, Math.max(0, this.menuBirdTimes[0] - Date.now()));
+      };
+      next();
+      return;
+    }
     const phrase = () => {
       const n = 1 + Math.floor(Math.random() * 3);
       for (let i = 0; i < n; i++) this.chirp(i * (0.5 + Math.random() * 0.6));

@@ -890,7 +890,7 @@ const LESSONS = [
       { who: 'serveuse', fr: 'Voici vos serviettes et votre oreiller.', en: 'Here are your towels and your pillow.', pose: { serveuse: 'towels' }, tip: '« Vos » for several things (the towels), « votre » for one (the pillow).' },
       // v1.138: Cliquot (DESIGN.md arc): the barman said in 15 her owners are back on Saturday; today's the day
       { who: 'serveuse', fr: 'Oh, un chien sur le lit ! Il est à vous ?', en: 'Oh, a dog on the bed! Is he yours?', pose: { cliquot: 'stranger' }, tip: 'Maryse says « il » because she says « un chien ». « Il est à vous ? » = is he yours? (Lesson 1\'s « être à »).' },
-      { who: 'vous', fr: "Non, elle n'est pas à nous… On la rend à ses maîtres ce soir !", en: "No, she isn't ours… We're giving her back to her owners tonight!", pose: { cliquot: 'sj' }, tip: '« Rendre » = to give back: « on la rend » = we\'re giving her back. « Ses maîtres » = her owners (two of them, so « ses »). « Ce soir » = this evening.' },
+      { who: 'vous', fr: "Non, elle n'est pas à nous… On la rend à ses maîtres demain !", en: "No, she isn't ours… We're giving her back to her owners tomorrow!", pose: { cliquot: 'sj' }, tip: '« Rendre » = to give back: « on la rend » = we\'re giving her back. « Ses maîtres » = her owners (two of them, so « ses »). « Demain » = tomorrow.' },
       { who: 'vous', fr: 'Merci beaucoup ! Pourriez-vous nous réveiller à sept heures demain ?', en: 'Thank you so much! Could you wake us at seven tomorrow?', tip: 'A wake-up call is « un réveil téléphonique ». An alarm clock is « un réveil ».' },
       { who: 'serveuse', fr: "C'est noté. Bonne journée !", en: "Noted. Have a lovely day!", pose: { serveuse: 'hello' }, tip: '« C\'est noté » = I\'ve made a note of it. « Bonne journée » = have a good day.' },
       { who: 'vous', fr: 'Quelle vue magnifique !', en: 'What a magnificent view!', pose: { sj: 'breakfast' }, tip: '« Quelle… ! » = what a…! « Vue » is feminine, so « quelle ».' },
@@ -905,7 +905,7 @@ const LESSONS = [
       { emoji: '❄️', en: "The air conditioning isn't working", fr: 'La climatisation ne marche pas.', hint: 'lah klee-mah-tee-zah-SYOHN nuh MARSH PAH', tip: '« Marcher » = to walk, and also to work (for machines). Usually just « la clim ».' },
       { emoji: '⏰', en: 'Could you wake us at seven?', fr: 'Pourriez-vous nous réveiller à sept heures ?', hint: 'poo-ryay-VOO noo ray-vay-YAY ah SET UR' },
       { emoji: '🌄', en: 'What a magnificent view!', fr: 'Quelle vue magnifique !', hint: 'kel VÜ mahn-yee-FEEK' },
-      { emoji: '🐩', en: "We're giving her back to her owners tonight", fr: 'On la rend à ses maîtres ce soir.', hint: 'ohn lah RAHN ah say METR suh SWAHR', tip: '« On » = we, in everyday French. Last night with our little friend…' },
+      { emoji: '🐩', en: "We're giving her back to her owners tomorrow", fr: 'On la rend à ses maîtres demain.', hint: 'ohn lah RAHN ah say METR duh-MAN', tip: '« On » = we, in everyday French. One more day with our little friend…' },
     ],
 
     quiz: [
@@ -2263,6 +2263,120 @@ const LESSONS = [
   },
 
   {
+    // v1.141 (the user, 15 Dec: "the spa lesson is likely worthwhile so lets build that"): the hotel spa's welcome desk,
+    // the indoor pool and the vines behind (CURRICULUM_CHECK.md § 3 "Sketch: Lesson 17", art ART_PROMPTS_v2 § SP).
+    // Unlocks with week 17's secret, "Monday 21 June: the spa and pools". SECRECY: no treatment / massage talk here
+    // (a spa treatment is week 22's secret). The hostess is « Luana » (the user's pick; Camille is Lesson 8's
+    // sommelière). Peignoirs and chaussons are Lesson 16's find-it words, so here they come back in the dialogue only.
+    // Cliquot comes too (the user: "the hotel already said dogs are welcome"): Lesson 16 says they give her back
+    // « demain », so the spa day is her last with them.
+    week: 17, unlock: '2027-04-23T07:00:00', scene: 'spa', music: 'accordion',
+    titleFr: 'Au spa', titleEn: 'Pools, robes and relaxing',
+    dialogueView: { x: 120, y: 75, w: 880, h: 550 },
+    cliquot: { x: 600, ground: 606, size: 100, sj: 'left', from: 'left' },
+
+    objects: [
+      { id: 'hotesse', fr: "l'hôtesse", g: 'f', en: 'the hostess (at the spa desk)', hint: 'loh-TESS', tip: 'Luana: hotel staff give their first name, so « Merci, Luana ! » is just right. A man would be « l\'hôte d\'accueil ». The h is silent.', link: { fr: 'Merci, Luana !', en: 'Thank you, Luana!' } },
+      { id: 'accueil', fr: "l'accueil", g: 'm', en: 'the welcome desk (reception)', hint: 'lah-KUH-y', tip: 'Signs everywhere say « Accueil »: the welcome desk, in a spa, a museum or a town hall. « Accueillir » = to welcome.', link: { fr: "Où est l'accueil du spa ?", en: "Where is the spa's welcome desk?" } },
+      { id: 'piscine', fr: 'la piscine', en: 'the swimming pool', hint: 'lah pee-SEEN', tip: 'An indoor pool is « une piscine intérieure ». In French public pools a swimming cap (« un bonnet de bain ») is usually required, and men need tight trunks, not board shorts: hotel spas are more relaxed.', link: { fr: 'On peut aller à la piscine ?', en: 'May we go to the pool?' } },
+      { id: 'transats', fr: 'les transats', g: 'm', en: 'the loungers (sunbeds)', hint: 'lay trahn-ZAT', tip: 'Short for « transatlantique »: the deckchairs of the great ocean liners. One lounger: « un transat ».', link: { fr: 'On se met sur les transats ?', en: 'Shall we lie on the loungers?' } },
+      { id: 'tisane', fr: 'la tisane', en: 'the herbal tea', hint: 'lah tee-ZAHN', tip: 'Verbena (« verveine »), camomile (« camomille ») or lime blossom (« tilleul »). Real tea is « le thé ».', link: { fr: "Une tisane, s'il vous plaît.", en: 'A herbal tea, please.' } },
+      { id: 'sauna', fr: 'le sauna', en: 'the sauna', hint: 'luh soh-NAH', tip: 'Said the French way: soh-NAH. Dry heat; the steam room next door is the hammam.', link: { fr: "Le sauna est ouvert jusqu'à quelle heure ?", en: 'Until what time is the sauna open?' } },
+      { id: 'hammam', fr: 'le hammam', en: 'the steam room (hammam)', hint: 'luh ah-MAM', tip: 'The h is silent, and there\'s no « l\' »: « le hammam ». A steam bath from North Africa and the Middle East, very popular in France.', link: { fr: 'Le hammam est très chaud !', en: 'The steam room is very hot!' } },
+      { id: 'vestiaires', fr: 'les vestiaires', g: 'm', en: 'the changing rooms', hint: 'lay vess-TYAIR', tip: 'From « la veste », jacket: once the room for coats. A locker is « un casier ».', link: { fr: 'Les vestiaires sont à gauche.', en: 'The changing rooms are on the left.' } },
+      { id: 'orchidee', fr: "l'orchidée", g: 'f', en: 'the orchid', hint: 'lor-kee-DAY', tip: 'The « ch » sounds like k here, as in « chœur » (choir). Feminine, like most flowers ending in -ée.', link: { fr: 'Quelle jolie orchidée !', en: 'What a pretty orchid!' } },
+      { id: 'galets', fr: 'les galets', g: 'm', en: 'the pebbles', hint: 'lay gah-LAY', tip: 'Smooth stones from a river or a beach. Normandy\'s beaches at Étretat are all galets, no sand!' },
+    ],
+
+    // poses: sj arrivee | peignoirs (holding robes + slippers) | detente (in robes, with a tisane);
+    // hotesse hello | peignoirs (holds out robes + slippers) | point (shows the way, to the left)
+    dialogue: [
+      { who: 'hotesse', fr: 'Bonjour et bienvenue au spa ! Je m\'appelle Luana.', en: 'Hello and welcome to the spa! My name is Luana.', pose: { sj: 'arrivee', hotesse: 'hello' }, tip: 'Hotel staff give their first name: you can say « Merci, Luana ».' },
+      { who: 'vous', fr: 'Bonjour ! On peut aller à la piscine ?', en: 'Hello! May we go to the pool?', tip: '« On peut… ? » = may we…? / can we…? The easiest way to ask permission: « On peut » + any verb.' },
+      { who: 'hotesse', fr: 'Bien sûr ! Voici vos peignoirs et vos chaussons.', en: 'Of course! Here are your bathrobes and slippers.', pose: { hotesse: 'peignoirs' }, tip: 'Remember them from the hotel room? « Les peignoirs » and « les chaussons ».' },
+      { who: 'vous', fr: 'Merci ! Ils sont si doux !', en: 'Thank you! They\'re so soft!', pose: { sj: 'peignoirs', hotesse: 'hello' }, tip: '« Ils » because « les peignoirs » is masculine. « Si doux » = so soft.' },
+      { who: 'hotesse', fr: 'Les vestiaires sont à gauche.', en: 'The changing rooms are on the left.', pose: { hotesse: 'point' }, tip: '« À gauche » = on the left, « à droite » = on the right, « tout droit » = straight on.' },
+      { who: 'vous', fr: 'Il faut un bonnet de bain ?', en: 'Do we need a swimming cap?', pose: { hotesse: 'hello' }, tip: '« Il faut… ? » = is … needed? / do we need…? Very handy: « Il faut réserver ? » (do we need to book?).' },
+      { who: 'hotesse', fr: 'Pas ici. Mais dans les piscines publiques, oui !', en: 'Not here. But in public pools, yes!', tip: 'True: most French public pools want a cap, and men need tight trunks (no board shorts).' },
+      { who: 'vous', fr: "Le sauna est ouvert jusqu'à quelle heure ?", en: 'Until what time is the sauna open?', tip: '« Jusqu\'à » = until. « Jusqu\'à quelle heure ? » works for anything: the bar, the shop, the museum.' },
+      { who: 'hotesse', fr: 'Jusqu\'à vingt heures. Le hammam aussi.', en: 'Until eight in the evening. The steam room too.', tip: 'The 24-hour clock again: « vingt heures » = 8 pm.' },
+      { who: 'hotesse', fr: 'Oh, et la petite chienne est la bienvenue !', en: 'Oh, and the little dog is welcome too!', pose: { cliquot: 'stranger' }, tip: '« Être le / la bienvenu(e) » = to be welcome. Many French hotels welcome dogs: ask « Les chiens sont acceptés ? ».' },
+      { who: 'vous', fr: 'Merci ! Elle aussi a besoin de se détendre !', en: 'Thank you! She needs to relax too!', pose: { cliquot: 'sj' }, tip: '« Avoir besoin de » = to need. « Se détendre » = to relax (to un-tense yourself).' },
+      { who: 'vous', fr: 'On peut avoir une tisane au bord de la piscine ?', en: 'May we have a herbal tea by the pool?', pose: { sj: 'detente' }, tip: '« Au bord de » = at the edge of: « au bord de la mer » is at the seaside.' },
+      { who: 'hotesse', fr: 'Avec plaisir ! Détendez-vous bien !', en: 'With pleasure! Have a lovely relax!', tip: '« Détendez-vous » = relax (to you, polite). « Bien » makes it warm: enjoy it properly.' },
+      { who: 'vous', fr: 'Merci, Luana ! On va se détendre !', en: "Thanks, Luana! We're going to relax!", tip: '« On va » + a verb = we\'re going to… The easiest future in French.' },
+    ],
+
+    cards: [
+      { emoji: '🏊', en: 'May we go to the pool?', fr: 'On peut aller à la piscine ?', hint: 'ohn PUH ah-LAY ah lah pee-SEEN',
+        alts: [
+          { t: 'On peut aller au piscine ?', why: '« La piscine » is feminine: « à la piscine ».' },
+          { t: 'On va à la piscine ?', why: 'That\'s "Shall we go to the pool?" (between the two of you), not asking permission.' },
+        ] },
+      { emoji: '🩱', en: 'Do we need a swimming cap?', fr: 'Il faut un bonnet de bain ?', hint: 'eel FOH uhn boh-NAY duh BAN' },
+      { emoji: '🕗', en: 'Until what time is it open?', fr: "C'est ouvert jusqu'à quelle heure ?", hint: 'say too-VAIR zhüs-KAH kel UR' },
+      { emoji: '⬅️', en: 'The changing rooms are on the left', fr: 'Les vestiaires sont à gauche.', hint: 'lay vess-TYAIR sohn ah GOHSH' },
+      { emoji: '🐩', en: 'Are dogs allowed?', fr: 'Les chiens sont acceptés ?', hint: 'lay SHYAN sohn ak-sep-TAY', tip: 'Ask it at hotels, restaurants and shops. On doors: « Chiens acceptés » or « Interdit aux chiens ».' },
+      { emoji: '🍵', en: 'A herbal tea, please', fr: "Une tisane, s'il vous plaît.", hint: 'ün tee-ZAHN, seel voo PLAY' },
+      { emoji: '🌊', en: 'By the pool', fr: 'Au bord de la piscine', hint: 'oh BOR duh lah pee-SEEN' },
+      { emoji: '🧖', en: "We're going to relax!", fr: 'On va se détendre !', hint: 'ohn VAH suh day-TAHNDR' },
+    ],
+
+    quiz: [
+      { type: 'listen', who: 'hotesse', line: "Jusqu'à vingt heures.", lineEn: 'Until eight in the evening.',
+        prompt: 'Until what time is the sauna open?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: '8 pm', why: '« Vingt heures » = 20:00, 8 pm.' },
+        { t: '10 pm', why: 'That would be « vingt-deux heures ».' },
+        { t: '2 pm', why: 'That would be « quatorze heures ».' },
+      ], answer: '8 pm' },
+      { type: 'tap', prompt: 'Touchez la piscine.', en: 'Tap the right thing in the picture.', answer: 'piscine', why: 'La piscine: through the big glass arch.' },
+      { type: 'choice', prompt: '« Un bonnet de bain »', en: 'What is it?', options: [
+        { t: 'A swimming cap', why: '« Un bonnet » is a soft hat; « le bain » the bath, the swim.' },
+        { t: 'A bath towel', why: 'That is « une serviette de bain ».' },
+        { t: 'A bathrobe', why: 'That is « un peignoir ».' },
+      ], answer: 'A swimming cap' },
+      { type: 'order', prompt: 'May we go to the pool?', en: 'Tap the words in order.', words: ['On', 'peut', 'aller', 'à', 'la', 'piscine ?'], why: '« On peut » (may we) + « aller » (go) + « à la piscine » (to the pool).',
+        hints: [
+          { about: ['On', 'peut', 'aller'], t: '« On peut » + a verb in the infinitive: « on peut aller ».' },
+          { about: ['à', 'la', 'piscine ?'], t: '« La piscine » is feminine: « à la piscine ».' },
+        ] },
+      { type: 'listen', who: 'hotesse', line: 'Les vestiaires sont à gauche.', lineEn: 'The changing rooms are on the left.',
+        prompt: 'Where are the changing rooms?', en: 'Écoutez · listen first, then choose.', options: [
+        { t: 'On the left', why: '« À gauche » = on the left.' },
+        { t: 'On the right', why: 'That would be « à droite ».' },
+        { t: 'Straight ahead', why: 'That would be « tout droit ».' },
+      ], answer: 'On the left' },
+      { type: 'tap', prompt: 'Touchez le hammam.', en: 'Tap the right thing in the picture.', answer: 'hammam', why: 'Le hammam: the tiled doorway with the steam, beside the sauna.' },
+      { type: 'listen', who: 'hotesse', reply: true, line: 'Bonjour et bienvenue au spa ! Je peux vous aider ?', lineEn: 'Hello and welcome to the spa! Can I help you?',
+        prompt: 'Listen, then pick your answer.', en: 'Écoutez et répondez · listen and reply.', options: [
+        { t: 'Bonjour ! On peut aller à la piscine ?', why: 'Hello first, then your question: may we go to the pool?' },
+        { t: 'Bonne nuit ! On peut aller à la piscine ?', why: '« Bonne nuit » is for bedtime, not a greeting.' },
+        { t: 'Bonjour ! On va à la piscine.', why: 'That tells her where you\'re going instead of asking.' },
+      ], answer: 'Bonjour ! On peut aller à la piscine ?' },
+      { type: 'order', prompt: 'Do we need a swimming cap?', en: 'Tap the words in order.', words: ['Il', 'faut', 'un', 'bonnet', 'de', 'bain ?'], why: '« Il faut » (is … needed) + « un bonnet de bain » (a swimming cap).',
+        hints: [
+          { about: ['Il', 'faut'], t: '« Il faut » = it is necessary / do we need. It never changes: always « il ».' },
+          { about: ['un', 'bonnet', 'de', 'bain ?'], t: '"Swimming cap" = « un bonnet de bain », a cap of (the) bath.' },
+        ] },
+      { type: 'choice', prompt: '« Détendez-vous bien ! »', en: 'What does Luana mean?', options: [
+        { t: 'Have a lovely relax!', why: '« Se détendre » = to relax.' },
+        { t: 'Take your time!', why: 'That would be « Prenez votre temps ! ».' },
+        { t: 'Behave yourselves!', why: 'That is « Tenez-vous bien ! »: it sounds a little like it.' },
+      ], answer: 'Have a lovely relax!' },
+      { type: 'tap', prompt: 'Touchez la tisane.', en: 'Tap the right thing in the picture.', answer: 'tisane', why: 'La tisane: the glass teapot on the little table by the loungers.' },
+    ],
+
+    sayIt: [
+      { fr: 'Bonjour ! On peut aller à la piscine ?', en: 'Hello! May we go to the pool?', hint: 'bohn-ZHOOR! ohn PUH ah-LAY ah lah pee-SEEN' },
+      { fr: 'Il faut un bonnet de bain ?', en: 'Do we need a swimming cap?', hint: 'eel FOH uhn boh-NAY duh BAN' },
+      { fr: "Le sauna est ouvert jusqu'à quelle heure ?", en: 'Until what time is the sauna open?', hint: 'luh soh-NAH ay too-VAIR zhüs-KAH kel UR' },
+      { fr: 'Les chiens sont acceptés ?', en: 'Are dogs allowed?', hint: 'lay SHYAN sohn ak-sep-TAY' },
+      { fr: 'On peut avoir une tisane au bord de la piscine ?', en: 'May we have a herbal tea by the pool?', hint: 'ohn PUH ah-VWAHR ün tee-ZAHN oh BOR duh lah pee-SEEN' },
+      { fr: 'Merci, Luana ! On va se détendre !', en: "Thanks, Luana! We're going to relax!", hint: 'mair-SEE, lwah-NAH! ohn VAH suh day-TAHNDR' },
+    ],
+  },
+
+  {
     // v1.110: small talk on Lesson 0's terrace at sunset (CURRICULUM_CHECK.md § 3). S & J in the evening outfit at their
     // table; « Monique et Bernard », a retired couple from Reims, at the next table with their dog (section ZZ-B).
     // Family and work are kept GENERIC on purpose (the user, 8 Dec): « deux enfants », « professeur »: change freely.
@@ -2826,15 +2940,15 @@ const VOCAB = {
 const WORD_CATS = {
   byFr: { 'le toit ouvrant': 'voyage', 'le tapis à bagages': 'voyage', 'le tapis': 'maison', 'le chariot à bagages': 'voyage', 'le seau': 'ville', 'le guichet': 'voyage' },
   cats: [
-    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['barman', 'voisins', 'concierge', 'maitre', 'chien', 'pharmacien', 'sommeliere', 'conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
+    { id: 'gens', fr: 'Les gens', en: 'People', ids: ['barman', 'voisins', 'concierge', 'maitre', 'chien', 'pharmacien', 'sommeliere', 'hotesse', 'conseiller', 'vigneronne', 'loueuse', 'boulangere', 'serveur', 'serveuse', 'marchande', 'agente', 'guichetier', 'chauffeur', 'receptionniste', 'guide', 'fromagere', 'cheveux', 'barbe', 'moustache'] },
     { id: 'habits', fr: 'Les vêtements', en: 'Clothes and accessories', ids: ['casquette', 'gants', 'peignoirs', 'chaussons', 'uniforme', 'gilet', 'cardigan', 'cravate', 'veste', 'blouson', 'chemisier', 'costume', 'pyjama', 'boucles', 'foulard', 'echarpe', 'trench', 'robe', 'pull', 'pantalon', 'bottines', 'chaussures', 'tablier', 'noeud', 'lunettes', 'montre', 'sac', 'chapeau', 'bottes', 'bandana', 'bleu', 'mariniere', 'chemise', 'short', 'ballerines', 'mocassins', 'blouse', 'ceinture', 'collier', 'pochette', 'sandales', 'casquette', 'clesor'] },
-    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['gateau', 'baguettes', 'pains', 'croissants', 'tartelettes', 'eclairs', 'painschocolat', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe', 'croissant', 'sucre', 'olives'] },
+    { id: 'manger', fr: 'Manger et boire', en: 'Food and drink', ids: ['gateau', 'baguettes', 'pains', 'croissants', 'tartelettes', 'eclairs', 'painschocolat', 'plat', 'fraises', 'cerises', 'fromage', 'fromages', 'meule', 'croissants', 'jus', 'confiture', 'oeufs', 'carafe', 'croissant', 'sucre', 'olives', 'tisane'] },
     { id: 'table', fr: 'À table', en: 'At the table', ids: ['table', 'chaise', 'chaises', 'nappe', 'bougie', 'verre', 'verres', 'flute', 'flutes', 'bouteille', 'cuillere', 'couteau', 'plateau', 'serviette', 'tasse', 'cafetiere', 'cloche', 'porteverres', 'gueridon'] },
     { id: 'champagne', fr: 'Le champagne', en: 'Champagne and wine', ids: ['casier', 'seau', 'bouteilles', 'pupitre', 'tonneau', 'voute', 'craie', 'galerie', 'vignes', 'secateur', 'casiers', 'magnums'] },
     { id: 'voyage', fr: 'Le voyage', en: 'Travel', ids: ['passeport', 'tampon', 'file', 'panneau', 'arrivees', 'departs', 'avion', 'passerelle', 'valise', 'valises', 'roulettes', 'chariot', 'billet', 'guichet', 'composteur', 'voie', 'quai', 'train', 'limousine', 'portiere', 'pancarte', 'phares', 'immatriculation', 'roue', 'route', 'trottoir', 'voiture', 'chemin', 'carrefour', 'volant', 'pompe', 'cles', 'garage', 'outils'] },
-    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'portrait', 'console', 'portefenetre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal'] },
+    { id: 'maison', fr: "L'hôtel et la maison", en: 'Hotel and home', ids: ['reception', 'sonnette', 'registre', 'lustre', 'portrait', 'console', 'portefenetre', 'escalier', 'lit', 'oreiller', 'chevet', 'couette', 'serviettes', 'balcon', 'rideaux', 'boiseries', 'casiercles', 'cartebienvenue', 'couloir', 'parquet', 'tapis', 'mur', 'sol', 'plafond', 'poutres', 'lampe', 'etagere', 'porte', 'fenetre', 'volets', 'plaque', 'tableau', 'bureau', 'charpente', 'horloge', 'telephone', 'ordinateur', 'stylo', 'carnet', 'carte', 'carrelage', 'fenetres', 'arche', 'agenda', 'ventilateur', 'portemanteau', 'fleurs', 'plan', 'tablevoisine', 'machine', 'journal', 'accueil', 'vestiaires', 'piscine', 'transats', 'sauna', 'hammam', 'galets'] },
     { id: 'ville', fr: 'En ville', en: 'Around town and in the shops', ids: ['terrasse', 'store', 'guirlande', 'eglise', 'clocher', 'mairie', 'maison', 'toit', 'cheminee', 'drapeau', 'lanterne', 'affiche', 'auvent', 'banc', 'muret', 'paves', 'rue', 'horloge', 'parasol', 'etal', 'cagette', 'seauzinc', 'balance', 'panier', 'vitrine', 'papier', 'paquet', 'comptoir', 'caisse', 'terminal', 'ardoise', 'horaires', 'depliants', 'village', 'croix', 'gravier', 'sacs', 'clochette', 'paniers', 'medicaments', 'bocaux', 'boite', 'taxi'] },
-    { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots'] },
+    { id: 'nature', fr: 'La nature', en: 'Nature and sky', ids: ['soleil', 'lune', 'ciel', 'arbre', 'olivier', 'fleurs', 'bouquet', 'rose', 'lavande', 'geraniums', 'coquelicots', 'orchidee'] },
   ],
   other: { id: 'autres', fr: 'Autres choses', en: 'Other things' },
 };

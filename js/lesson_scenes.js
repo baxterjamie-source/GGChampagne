@@ -194,6 +194,15 @@ const LESSON_ART = {
     m_gateau: 'lessons/diner/maitre_gateau.jpg',
     m_salut: 'lessons/diner/maitre_salut.jpg',
   },
+  spa: {   // v1.141: Lesson 17 « Au spa » (ART_PROMPTS_v2 § SP)
+    bg: 'lessons/spa/spa_bg.jpg',
+    sj_arrivee: 'lessons/spa/sj_spa.jpg',
+    sj_peignoirs: 'lessons/spa/sj_spa_peignoirs.jpg',
+    sj_detente: 'lessons/spa/sj_spa_detente.jpg',
+    h_hello: 'lessons/spa/hotesse.jpg',
+    h_peignoirs: 'lessons/spa/hotesse_peignoirs.jpg',
+    h_point: 'lessons/spa/hotesse_point.jpg',
+  },
 };
 
 /* Touch-ups after keying, per picture: glass shapes (in the picture's pixels) where the green seen THROUGH the glass
@@ -1918,6 +1927,43 @@ ${extras([
   ['short', [['r', 322, 440, 80, 60]]],
   ['mocassins', [['r', 312, 572, 92, 42]]],
 ])}`;
+}
+
+/* Lesson 17 « Au spa » (v1.141, the user, 15 Dec): the hotel spa's desk, the indoor pool and the vines behind (art §
+   SP, 1280×800 = 16:10, so the whole picture shows). Generic on purpose: no spa name, and nothing about a treatment
+   (week 22's secret). The hostess is « Luana » (the user's pick), pushed right (pX 870) so the tea table by the
+   loungers stays in view. */
+LESSON_SCENES.spa = () => counterScene({
+  art: 'spa', label: 'A hotel spa: the welcome desk, with the pool and the vines beyond', who: 'hotesse',
+  start: { sj: 'arrivee', hotesse: 'hello' },
+  poses: [['hotesse', 'h_hello', 'hello', true], ['hotesse', 'h_peignoirs', 'peignoirs'], ['hotesse', 'h_point', 'point'],
+    ['sj', 'sj_arrivee', 'arrivee', true], ['sj', 'sj_peignoirs', 'peignoirs'], ['sj', 'sj_detente', 'detente']],
+  paint: SPA_PAINT, taps: SPA_TAPS, pX: 870,
+});
+/* The blank plaques: « Vestiaires » over the frosted door (x 279-356, y 158-182), and the two little plaques by the
+   sauna and steam-room doors across the pool. */
+function SPA_PAINT() {
+  const serif = `font-family="'Playfair Display', Georgia, serif"`;
+  return `<g ${serif} fill="#4A3622" text-anchor="middle" font-style="italic">
+    <text x="317.5" y="174" font-size="11.5" font-weight="700">Vestiaires</text>
+  </g>`;
+}
+/* Tap shapes, in viewBox units (from the contact sheet of spa_bg: ×1000/1280) or the hostess's own pixels (rP). */
+function SPA_TAPS({ rP, obj, extras }) {
+  return `${extras([
+  ['plafond', [['r', 0, 0, 1000, 95]]],
+  ['sol', [['r', 0, 520, 195, 105], ['r', 430, 520, 140, 105]]],
+])}
+${obj('orchidee', [['r', 17, 108, 112, 105]])}
+${obj('vestiaires', [['r', 248, 150, 140, 70]])}
+${obj('piscine', [['r', 483, 340, 250, 47]])}
+${obj('transats', [['r', 556, 388, 108, 78]])}
+${obj('tisane', [['r', 666, 390, 62, 70]])}
+${obj('sauna', [['r', 650, 238, 38, 112]])}
+${obj('hammam', [['r', 716, 176, 64, 140]])}
+${obj('accueil', [rP(61, 640, 770, 1191)])}
+${obj('hotesse', [rP(330, 80, 560, 560)])}
+${obj('galets', [rP(310, 640, 425, 710)])}`;
 }
 
 /* Lesson 17: a champagne house's tasting room. FICTIONAL on purpose: the house visit is an unrevealed surprise
