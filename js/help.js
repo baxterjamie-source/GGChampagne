@@ -324,11 +324,11 @@ const Help = (() => {
      the way it drifts further right, and it never goes under the top buttons or the cards. */
   function placeFloat(box) {
     const st = document.querySelector('#stage'), cw = st.clientWidth || innerWidth, ch = st.clientHeight || innerHeight;
-    const sc = cw / ch >= W / H ? cw / W : Math.min(ch / H, (cw / W) * 1.25), spare = ch - H * sc;
+    const { sc, x0 } = frameFit(cw, ch, true), spare = ch - H * sc;
     const fy = spare >= 0 ? 0.5 : 0.95, top = Math.max(0, -spare * fy / sc), bottom = Math.min(H, top + ch / sc);
     const room = bottom - top, Y = Math.min(860, bottom - 40), h = Math.min(760, room - 50);
     const w = A.cheers ? A.cheers.width * h / A.cheers.height : h * .75;
-    const X = v => (cw - W * sc) / 2 + v * sc, Yp = v => spare * fy + v * sc;
+    const X = v => x0 + v * sc, Yp = v => spare * fy + v * sc;
     const bh = Math.max(64, h * 0.21 * sc), bw = bh * 600 / 800 * 0.62;   // the canvas is 600×800 but the bottle itself is narrower
     let cx = X(560 + w * 0.42 + h * 0.12), cy = Yp(Y - h + 30 + h * 0.3);
     const cards = document.querySelector('.menu-cards')?.getBoundingClientRect();

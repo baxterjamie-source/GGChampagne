@@ -37,14 +37,14 @@ function resize() {
 function placeMenu() {
   const m = $('#menu'); if (!m) return;
   const cw = stage.clientWidth || innerWidth, ch = stage.clientHeight || innerHeight;
-  const sc = cw / ch >= W / H ? cw / W : Math.min(ch / H, (cw / W) * 1.25), spare = ch - H * sc;
+  const { sc } = frameFit(cw, ch, true), spare = ch - H * sc;
   const top = spare > 0 ? spare / 2 : 0;
   m.style.setProperty('--pic-top', top + 'px');
   m.style.setProperty('--pic-h', Math.min(ch, H * sc) + 'px');
   m.classList.toggle('stacked', ch > cw && top >= 175);   // round buttons ~60 px + a row of cards ~110 px
   // v1.125 (the user: "the french lessons button is not the same size as Cette Semaine"): the two cards above the
   // picture take the height of the taller one
-  const pair = [m.querySelector('.card-reveal'), m.querySelector('.card-french')];
+  const pair = [m.querySelector('.card-reveal'), m.querySelector('.card-trip')];   // v1.150: « Le voyage » is up top now
   pair.forEach(c => c && (c.style.height = ''));
   if (m.classList.contains('stacked') && pair[0] && pair[1]) {
     const hgt = Math.max(pair[0].offsetHeight, pair[1].offsetHeight);
@@ -292,13 +292,13 @@ function startIntro(from = 0) {
       // 0 = keep the top, 0.5 = trim evenly, 1 = keep the bottom (a number, or fn(t)).
       // VIEW tells the shots which rows of the 1600x900 frame are actually on screen.
       const cw = stage.width, ch = stage.height;
-      const sc = cw / ch >= W / H ? cw / W : Math.min(ch / H, (cw / W) * 1.25);
+      const { sc, x0 } = frameFit(cw, ch, Intro.idx === SHOTS.length - 1);   // v1.150: the last shot (the menu) fills more of an upright phone
       const sh = SHOTS[Intro.idx] || {}, spare = ch - H * sc;
       const fy = spare >= 0 ? 0.5 : (typeof sh.fy === 'function' ? sh.fy(Intro.t) : (sh.fy ?? 0.5));
       VIEW.top = Math.max(0, -spare * fy / sc); VIEW.bottom = Math.min(H, VIEW.top + ch / sc);
       sctx.setTransform(1, 0, 0, 1, 0, 0);
       sctx.fillStyle = '#000'; sctx.fillRect(0, 0, cw, ch);
-      sctx.setTransform(sc, 0, 0, sc, (cw - W * sc) / 2, spare * fy);
+      sctx.setTransform(sc, 0, 0, sc, x0, spare * fy);
       sctx.save(); sctx.beginPath(); sctx.rect(0, 0, W, H); sctx.clip();
       Intro.frame(sctx, dt);
       sctx.restore();

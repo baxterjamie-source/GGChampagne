@@ -31,6 +31,19 @@ function makeCanvas(w, h) {
 /* Rows of the 1600x900 frame that are on screen right now (main.js trims the height on wide phones). */
 const VIEW = { top: 0, bottom: 900 };
 
+/* How the 1600x900 frame fills a cw x ch screen: scale sc, left edge x0 (screen px). Wider than 16:9: fill the width.
+   Narrower: scale up past "fit" by at most 25%, centred. v1.150 (the user, 16 Dec, Pixel 6a held upright: "considerable
+   unused space ... fill the screen more with the image, don't cut off Cliquot or l'église"): the menu picture (menu =
+   true) on a phone held upright goes to 40%, centred a touch right of the middle (x 825) so it keeps Cliquot (x ~300)
+   and the church (x ~1345) with room to spare (on screen: x ~254 to ~1396). Used by main.js (drawing, placeMenu) and
+   help.js (the floating bottle), so they always agree. */
+function frameFit(cw, ch, menu) {
+  if (cw / ch >= W / H) return { sc: cw / W, x0: 0 };
+  const up = menu && ch > cw, sc = Math.min(ch / H, (cw / W) * (up ? 1.4 : 1.25));
+  const x0 = up ? Math.min(0, Math.max(cw - W * sc, cw / 2 - 825 * sc)) : (cw - W * sc) / 2;
+  return { sc, x0 };
+}
+
 /* ---------- Assets ----------
    Images and sounds live in assets/ next to index.html (copied there from reveal_app/images and
    reveal_app/sounds by tools/sync_assets.ps1). The one-file build puts them all in

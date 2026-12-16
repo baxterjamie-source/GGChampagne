@@ -223,14 +223,16 @@ html, body {
    and « Leçon de français » move up into the black space above the picture, side by side, their bottoms just above it;
    the other three share one row at the bottom, so less of the picture (S & J, Cliquot) is covered */
 #menu.stacked .menu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#menu.stacked .menu-cards .card-reveal, #menu.stacked .menu-cards .card-french {
+/* v1.150 (the user, 16 Dec): « Le voyage » is now the one up top beside « Cette semaine »; « Leçon de français » is in
+   the bottom row */
+#menu.stacked .menu-cards .card-reveal, #menu.stacked .menu-cards .card-trip {
   position: absolute; top: calc(var(--pic-top) - 10px); transform: translateY(-100%);
   width: calc(50% - 22px);
 }
 #menu.stacked .menu-cards .card-reveal { left: 16px; }
-#menu.stacked .menu-cards .card-french { right: 16px; }
-#menu.stacked .menu-cards .card-reveal:hover, #menu.stacked .menu-cards .card-french:hover,
-#menu.stacked .menu-cards .card-reveal:focus-visible, #menu.stacked .menu-cards .card-french:focus-visible { transform: translateY(calc(-100% - 2px)); }
+#menu.stacked .menu-cards .card-trip { right: 16px; }
+#menu.stacked .menu-cards .card-reveal:hover, #menu.stacked .menu-cards .card-trip:hover,
+#menu.stacked .menu-cards .card-reveal:focus-visible, #menu.stacked .menu-cards .card-trip:focus-visible { transform: translateY(calc(-100% - 2px)); }
 /* v1.125 (the user: the title was "too low" below the picture: "maybe we split the text in portrait, some up in the sky
    some across their legs"): the head is laid over the picture: « Steph's » in the sky at the top, « Champagne Birthday »
    and the dates across the bottom, over S & J's legs (--pic-h = the picture's height, from placeMenu) */
