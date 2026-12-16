@@ -226,7 +226,7 @@ html, body {
 /* v1.150 (the user, 16 Dec): « Le voyage » is now the one up top beside « Cette semaine »; « Leçon de français » is in
    the bottom row */
 #menu.stacked .menu-cards .card-reveal, #menu.stacked .menu-cards .card-trip {
-  position: absolute; top: calc(var(--pic-top) - 10px); transform: translateY(-100%);
+  position: absolute; top: var(--top-y, calc(var(--pic-top) - 10px)); transform: translateY(-100%);   /* v1.151: --top-y from placeMenu centres them */
   width: calc(50% - 22px);
 }
 #menu.stacked .menu-cards .card-reveal { left: 16px; }

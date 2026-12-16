@@ -46,9 +46,27 @@ function placeMenu() {
   // picture take the height of the taller one
   const pair = [m.querySelector('.card-reveal'), m.querySelector('.card-trip')];   // v1.150: « Le voyage » is up top now
   pair.forEach(c => c && (c.style.height = ''));
+  const row = m.querySelector('.menu-cards');
+  m.style.removeProperty('--top-y'); if (row) row.style.marginBottom = '';
   if (m.classList.contains('stacked') && pair[0] && pair[1]) {
     const hgt = Math.max(pair[0].offsetHeight, pair[1].offsetHeight);
     if (hgt) pair.forEach(c => c.style.height = hgt + 'px');
+    // v1.151 (the user: "center the buttons in their regions"): the top pair halfway between the round buttons and the
+    // picture (--top-y = the cards' bottom edge, style.css); the bottom row halfway between the dates and the version
+    const mr = m.getBoundingClientRect();
+    if (hgt && mr.height) {
+      const btns = [...m.querySelectorAll(':scope > .round')].map(b => b.getBoundingClientRect()).filter(r => r.height);
+      const above = btns.length ? Math.max(...btns.map(r => r.bottom)) - mr.top : 0;
+      m.style.setProperty('--top-y', Math.min(top - 6, (above + top) / 2 + hgt / 2) + 'px');
+      const sub = m.querySelector('.menu-head .sub')?.getBoundingClientRect(), ver = document.querySelector('.ver')?.getBoundingClientRect();
+      const low = [...row.children].filter(c => !pair.includes(c)).map(c => c.getBoundingClientRect());
+      if (sub && sub.height && low.length) {
+        const rTop = Math.min(...low.map(r => r.top)), rBot = Math.max(...low.map(r => r.bottom));
+        const floor = ver && ver.height ? ver.top : mr.bottom;
+        const shift = (sub.bottom + floor) / 2 - (rTop + rBot) / 2;   // > 0 moves the row down
+        row.style.marginBottom = Math.max(-40, -shift) + 'px';
+      }
+    }
   }
 }
 addEventListener('resize', resize);
