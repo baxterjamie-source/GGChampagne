@@ -577,10 +577,11 @@ function drawCaption(ctx, text, x, y, k, size = 46) {
    One zoom value Z runs through both layers; the picture is anchored on their window.
    Their window's centre in the picture, as fractions of it: */
 const CUT = {
-  at: 4.8,                                   // video time when it cuts away (high over the mid-Atlantic)
+  at: 4.5,                                   // video time when it cuts away (high over the mid-Atlantic); v1.153: 4.8 → 4.5, as the video now runs on through the zooms
   zin: 1.5, hold: 2.3, zout: 1.2,            // seconds: zoom in, hold on the plane, zoom out
   wide: { cx: 0.512, cy: 0.476 },            // plane_window_wide.jpg: their window
   zWide: 3.2,                                // Z where the picture is shown at its own size (the plane fills the frame)
+  slow: 0.35,                                // v1.153: the video's speed as the zoom reaches the window (it keeps moving)
 };
 CUT.dur = CUT.zin + CUT.hold + CUT.zout;
 /* Z at time ct into the cut-away: log-eased in, a gentle drift in on their window during the hold, log-eased out.
@@ -659,7 +660,7 @@ const SHOTS = [
     enter: (S, L) => {
       SFX.setRain(0); SFX.setEngine(0); SFX.loop('jet', JET_VOL, 2);   // v1.42: the airliner, all the way across
       L.v = VID.earth; L.wait = 0; L.cut = null;      // L.cut: the cut-away's own clock while it runs, then 'done'
-      if (L.v) { try { L.v.pause(); L.v.currentTime = 0; } catch (e) { /* not loaded yet */ } L.v.play().catch(() => {}); }
+      if (L.v) { try { L.v.pause(); L.v.currentTime = 0; L.v.playbackRate = 1; } catch (e) { /* not loaded yet */ } L.v.play().catch(() => {}); }
     },
     leave: () => { if (VID.earth) VID.earth.pause(); SFX.stopLoop('jet', 1.5); },   // the jet fades as the map comes in
     draw: (ctx, t, dt, S, L) => {
@@ -676,12 +677,23 @@ const SHOTS = [
       const vt = v.currentTime;
       Intro.t = v.ended ? EARTH_DUR : Math.min(vt, EARTH_DUR - 0.001);
       // v1.41: the cut-away to S & J at their window. The video waits (paused) while it runs on its own clock.
-      if (L.cut == null && vt >= CUT.at && A.cutWide) { v.pause(); L.cut = 0; SFX.loopVol('jet', 0.4, 1.2); }   // the jet swells: we're right beside it
+      // v1.153 (the user, 16 Dec: "we are looking at them in flight, so when we zoom in the plane is still moving ...
+      // same while zooming back out"): the video no longer freezes for the zooms. It keeps playing (the globe keeps
+      // turning under the plane), easing down to CUT.slow speed as we reach the window and back up to full speed as we
+      // zoom out; it only waits (paused) during the hold, when the painting fills the frame.
+      if (L.cut == null && vt >= CUT.at && A.cutWide) { L.cut = 0; SFX.loopVol('jet', 0.4, 1.2); }   // the jet swells: we're right beside it
       if (typeof L.cut === 'number') {
-        if (!v.paused) v.pause();                       // (e.g. the tweak bar's play button)
         L.cut += dt;
-        drawCutaway(ctx, v, earthPlaneAt(vt), cutZ(L.cut));
-        if (L.cut >= CUT.dur) { L.cut = 'done'; v.play().catch(() => {}); SFX.loopVol('jet', JET_VOL, 1.5); }
+        const c = L.cut, hold = c >= CUT.zin && c < CUT.zin + CUT.hold;
+        const rate = c < CUT.zin ? U.lerp(1, CUT.slow, U.ease(c / CUT.zin))
+          : U.lerp(CUT.slow, 1, U.ease(U.clamp((c - CUT.zin - CUT.hold) / CUT.zout)));
+        if (hold) { if (!v.paused) v.pause(); }
+        else {
+          if (Math.abs(v.playbackRate - rate) > 0.01) v.playbackRate = rate;
+          if (v.paused && !v.ended) v.play().catch(() => {});
+        }
+        drawCutaway(ctx, v, earthPlaneAt(vt), cutZ(c));
+        if (L.cut >= CUT.dur) { L.cut = 'done'; v.playbackRate = 1; if (v.paused) v.play().catch(() => {}); SFX.loopVol('jet', JET_VOL, 1.5); }
         return;
       }
       ctx.drawImage(v, 0, 0, W, H);

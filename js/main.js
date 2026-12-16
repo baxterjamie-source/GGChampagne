@@ -241,7 +241,7 @@ const Tweak = {
     // the Earth video pauses with everything else (but stays paused on resume while the cut-away runs)
     if (VID.earth && SHOTS[Intro.idx] && SHOTS[Intro.idx].name === 'earth') {
       if (p) VID.earth.pause();
-      else if (!(Intro.L && typeof Intro.L.cut === 'number')) VID.earth.play().catch(() => {});
+      else if (!(Intro.L && typeof Intro.L.cut === 'number')) VID.earth.play().catch(() => {});   // (v1.153: the cut-away restarts it itself outside its hold)
     }
     if ('speechSynthesis' in window) p ? speechSynthesis.pause() : speechSynthesis.resume();
     // v1.43: the intro's own pause/play button shows the same state
