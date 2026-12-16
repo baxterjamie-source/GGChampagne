@@ -266,6 +266,11 @@ html, body {
   opacity: .55; transition: opacity .2s; z-index: 3;
 }
 .round.music.menu-sound:hover, .round.music.menu-sound:focus-visible { opacity: .9; }
+/* v1.152 (the user: "the images in the menu circles could be bigger, especially the envelope and the music note"):
+   the ✉ and ♪ are drawn icons now, 24 px in the 36 px circle; the camera 20 → 24 px, the bottle 26 → 29 px */
+.round.menu-sound, .round.follow-btn { padding: 0; display: grid; place-items: center; }
+.round.menu-sound svg, .round.follow-btn svg { width: 24px; height: 24px; }
+#menu-sound.off::after { left: 5px; right: 5px; height: 2px; }
 
 /* ---------- Mes mots: every word so far, by category (v1.22) ---------- */
 #words, #phrases {
@@ -875,7 +880,7 @@ html, body {
 /* the 📷 between the ? bottle and the ✉ */
 .round.photo-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 92px); opacity: .55; transition: opacity .2s; z-index: 3; color: var(--gold-hi); padding: 0; display: grid; place-items: center; }
 .round.photo-btn:hover, .round.photo-btn:focus-visible { opacity: .9; }
-.round.photo-btn svg { width: 20px; height: 20px; }
+.round.photo-btn svg { width: 24px; height: 24px; }   /* v1.152: was 20 */
 #photos {
   z-index: 9; justify-content: flex-start; align-items: stretch;
   background: radial-gradient(ellipse at 50% 0%, rgba(243,198,192,.18) 0%, transparent 60%), var(--black);
@@ -925,7 +930,7 @@ html, body {
 /* the little ? bottle, left of the ✉ */
 .round.guide-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 138px); opacity: .7; transition: opacity .2s; z-index: 3; padding: 0; display: grid; place-items: center; overflow: visible; }
 .round.guide-btn:hover, .round.guide-btn:focus-visible { opacity: 1; }
-.round.guide-btn .bottle-ico { width: auto; height: 26px; }
+.round.guide-btn .bottle-ico { width: auto; height: 29px; }   /* v1.152: was 26 */
 .guide-q { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; background: var(--orange); color: var(--black); font: 800 .7rem/16px var(--sans); text-align: center; }
 .round.guide-btn.popped .bottle-ico { animation: cork-jiggle .4s ease-in-out; }
 /* the floating bottle beside S & J (first time only) */
