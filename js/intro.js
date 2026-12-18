@@ -653,6 +653,13 @@ const DOLLY_AT = 0.1;      // shot 16 starts its dolly out of the car this soon 
 // Timed on the film's clock (so ?tweak's pause holds it); Passer/stopAll stops it. vol 0.5 ≈ the jet's loudness.
 // v1.148 (the user): vol +10 % (0.5 → 0.55), and no birdsong at all from its start until its fade is done (SFX.hush).
 const ACCORDION = { in: 1, fadeIn: 2, out: 4.1, fade: 2, vol: 0.55 };
+// v1.154 (the user, 18 Dec): "insert the accordion music at the beginning of the opening video sequence as well, fade
+// in as the plane is taking off and fade out as they drive into the rain". Same track and level as the end. It fades in
+// as the plane leaves Toronto (the Earth video's move starts at 0.6 s, EARTH.timeline.move), plays on through the map
+// and the roadside chat (ducked under the woman's French line), and fades out from the moment the rain starts in
+// shot 'vines-sun-to-rain' (p 0.35 = 2.8 s). Birds are hushed while it plays (Intro.go keeps hush on while it's live).
+const OPEN_ACCORDION = { in: 0.6, fadeIn: 3, vol: 0.55, duck: 0.22, duckAt: [2.2, 7.2], out: 2.8, fade: 3 };
+function openAccordion() { if (!SFX.loops.accordion) { SFX.hush = true; SFX.loop('accordion', OPEN_ACCORDION.vol, OPEN_ACCORDION.fadeIn); } }
 const SHOTS = [
   { // E1 (v1.40). The Earth fly-over: low over Toronto, out to the globe across the Atlantic, down onto Champagne.
     // (its clock follows the video, which pauses during the cut-away at 4.8 s, so it really runs EARTH_DUR + CUT.dur)
@@ -675,6 +682,7 @@ const SHOTS = [
       }
       // the video is the clock (it may have started late, or stalled for a moment): the shot follows it
       const vt = v.currentTime;
+      once(L, 'accordion', vt >= OPEN_ACCORDION.in, openAccordion);   // v1.154: in as the plane takes off
       Intro.t = v.ended ? EARTH_DUR : Math.min(vt, EARTH_DUR - 0.001);
       // v1.41: the cut-away to S & J at their window. The video waits (paused) while it runs on its own clock.
       // v1.153 (the user, 16 Dec: "we are looking at them in flight, so when we zoom in the plane is still moving ...
@@ -710,7 +718,7 @@ const SHOTS = [
     // driver) comes in from Paris on the A4 and turns up through the vines; we zoom into the spot and it melts
     // into the roadside chat.
     name: 'map-drive', fy: 0.5, dur: MAPLEG.dur,
-    enter: (S, L) => { L.D = drivePoints(); L.rL = { fired: {}, w0: S.scroll }; },
+    enter: (S, L) => { L.D = drivePoints(); L.rL = { fired: {}, w0: S.scroll }; openAccordion(); },   // (in case the Earth video never played)
     draw: (ctx, t, dt, S, L) => {
       const D = L.D, end = D.pts[D.pts.length - 1], R = mapRect();
       const fade = U.ease(U.seg(t, ...MAPLEG.fadeIn)), p = U.ease(U.seg(t, ...MAPLEG.drive));
@@ -767,6 +775,8 @@ const SHOTS = [
       once(L, 'say', t > 2.2, () => Lessons.say(CHAT_LINE, 0.95));
       once(L, 'go', t > 4.0, () => SFX.stopLoop('idle', 3));
       once(L, 'bird2', t > 6.6, () => SFX.birdPhrase());
+      once(L, 'duck', t > OPEN_ACCORDION.duckAt[0], () => SFX.loopVol('accordion', OPEN_ACCORDION.duck, 0.6));    // v1.154: under her French
+      once(L, 'unduck', t > OPEN_ACCORDION.duckAt[1], () => SFX.loopVol('accordion', OPEN_ACCORDION.vol, 1.5));
       const speed = 520 * U.ease(U.seg(t, 4.0, 9.6));
       S.scroll += speed * dt;
       const zoom = 1 + 0.38 * (U.ease(U.seg(t, 0, 2)) - U.ease(U.seg(t, 6.0, 9.4))), fx = 700, fy = 900;
@@ -796,7 +806,12 @@ const SHOTS = [
       worried: p => U.ease(U.seg(p, 0.58, 0.72)),
     }),
     dirt: [0, 0.08],
-    tick: (t, S) => SFX.setRain(U.lerp(0, 0.5, U.seg(t / 8, 0.35, 0.8))),
+    tick: (t, S) => {
+      SFX.setRain(U.lerp(0, 0.5, U.seg(t / 8, 0.35, 0.8)));
+      // v1.154: the opening accordion fades out as the rain comes in; the birds may sing again once it's gone
+      if (t >= OPEN_ACCORDION.out && SFX.loops.accordion) SFX.stopLoop('accordion', OPEN_ACCORDION.fade);
+      if (t >= OPEN_ACCORDION.out + OPEN_ACCORDION.fade && SFX.hush) SFX.hush = false;
+    },
   },
   { // 2. Front-on: the 2CV coming towards us through the rain, both a little worried
     name: 'front-worried', fy: 0.9, dur: 4.2,
@@ -1138,7 +1153,7 @@ const Intro = {
     if (prev && prev.leave) prev.leave(this.S, this.L);   // e.g. the Earth video stops when we move on
     this.idx = i; this.t = 0;
     this.L = { fired: {} };
-    SFX.hush = false;                                      // v1.148: only the accordion's shots hush the birds
+    SFX.hush = !!SFX.loops.accordion;                      // v1.148: only the accordion's shots hush the birds (v1.154: kept on across cuts while it plays)
     const sh = SHOTS[i];
     sh.enter && sh.enter(this.S, this.L);
   },
