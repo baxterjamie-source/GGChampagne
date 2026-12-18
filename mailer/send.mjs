@@ -29,7 +29,10 @@ function torontoNow(d = new Date()) {
 }
 let now = torontoNow();
 if (arg('date')) { const d = new Date(arg('date') + 'T12:00:00'); now = { date: arg('date'), hour: +(arg('hour') ?? 7), weekday: d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) }; }
-const audience = now.hour === 7 ? 'owners' : now.hour === 8 ? 'family' : null;
+// 18 Dec 2026: GitHub starts scheduled runs hours late (11:35 am on Fri 18 Dec), so any run from 8 am on counts as
+// the family run; it sends the owners' email instead if that hasn't gone out yet (see "late runs" below). A Google
+// Apps Script in Jamie's account now starts the job at 7 and 8 am (GG-Mini/tools/wednesday-trigger.gs).
+let audience = now.hour === 7 ? 'owners' : now.hour >= 8 ? 'family' : null;
 console.log(`Toronto ${now.date} ${now.weekday} ${now.hour}:00 → ${audience || 'not a sending hour'}`);
 if (!audience && !TEST) process.exit(0);
 if (!TEST && (now.date < START || now.date > END)) { console.log('outside the season'); process.exit(0); }   // a test may run any day
@@ -154,6 +157,11 @@ if (TEST && !secs.length) {   // a test on a quiet day: show a sample of each ki
   ];
 }
 if (!secs.length) { console.log('nothing new this time'); process.exit(0); }
+// late runs: Stephanie & Jamie always get theirs first, so a family run on a morning with no owners' email sends that instead
+if (db && !TEST && audience === 'family' && !(await db.collection('champagneTrip_sendlog').doc(`${now.date}_owners`).get()).exists) {
+  audience = 'owners';
+  console.log('the owners\' email has not gone out yet → owners');
+}
 const logId = `${now.date}_${audience}`;
 if (db && !TEST) {   // never send the same morning twice (GitHub may run a schedule late or twice)
   const ref = db.collection('champagneTrip_sendlog').doc(logId);

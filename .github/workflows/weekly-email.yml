@@ -10,6 +10,11 @@ on:
       test_to:
         description: 'Send this hour''s emails to this one address only (a test)'
         required: false
+# 18 Dec 2026: GitHub runs schedules hours late, so a Google Apps Script in Jamie's account starts this job at 7 and
+# 8 am Fridays (GG-Mini/tools/email-triggers.gs). One run at a time, so a queued run sees the send log of the one before.
+concurrency:
+  group: weekly-email
+  cancel-in-progress: false
 jobs:
   send:
     runs-on: ubuntu-latest
